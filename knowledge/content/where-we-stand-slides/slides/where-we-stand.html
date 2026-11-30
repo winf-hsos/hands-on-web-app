@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>where we stand</title>
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.15.0-9e4bce">
+  <style>
+    /* deck-specific layout only, colors and sizes come from the theme */
+    /* questions and answers: the concept on the left in code font, the
+       question on the right, the answer below it in a later step; every row
+       keeps its place, so nothing moves when an answer appears */
+    .qa { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 60px; row-gap: 44px; align-items: start; }
+    .qa .tag { font-family: var(--mono); font-size: var(--tiny); color: var(--gray); padding-top: 8px; }
+    .qa .q { font-size: var(--small); color: var(--white); }
+    .qa .a { font-size: var(--small); color: var(--green); margin-top: 10px; }
+    /* the vehicle: concept, what it was on the light link, where it is everywhere;
+       every row has the height of two lines, so the rows appear one by one
+       without anything moving */
+    .vehicle { display: grid; grid-template-columns: 340px minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: 88px; column-gap: 60px; row-gap: 18px; align-items: start; font-size: var(--small); }
+    .vehicle .head { color: var(--gray); }
+    .vehicle .tag { font-family: var(--mono); font-size: var(--tiny); color: var(--gray); padding-top: 8px; }
+    .vehicle .link { color: var(--gray-light); }
+    .mono { font-family: var(--mono); }
+    .lines.spaced > div { margin-bottom: 36px; }
+    .open-list > div { display: grid; grid-template-columns: 400px minmax(0, 1fr); column-gap: 60px; margin-bottom: 40px; align-items: start; font-size: var(--small); }
+    .open-list .tag { font-family: var(--mono); font-size: var(--tiny); color: var(--gray); padding-top: 8px; }
+    /* readings spread evenly across the width, outer ones flush with the margins */
+    .slide.readings .reading-list { grid-auto-columns: max-content; justify-content: space-between; }
+    .slide.readings .reading-list > div { max-width: 540px; }
+  </style>
+</head>
+<body>
+<div class="deck"
+     data-title="where we stand"
+     data-subtitle="prof. dr. nicolas meseth"
+     data-parts='["the map", "representing information", "transferring information", "ways of working", "still open"]'>
+
+  <section class="slide title">
+    <aside class="notes">Ein Zwischenstand: Wir treten einen Schritt zurück vom Projekt und sehen nach, welche Fragen des Moduls wir inzwischen beantworten können und welche noch offen sind.</aside>
+  </section>
+
+  <section class="slide">
+    <div class="figure" id="fig-trail"></div>
+    <div class="photo-text">halfway up, it helps to see which part of the trail is already lit</div>
+    <aside class="notes">Wer einen Berg hinaufsteigt, bleibt irgendwann stehen und sieht sich um. Ein Teil des Wegs ist schon beleuchtet, das ist das Stück, das man kennt und erklären könnte; oben ist es noch dunkel. Die dreizehn Laternen sind die dreizehn Konzepte der Karte, die gleich kommt: sechs leuchten grün, weil wir sie behandelt haben, die gelbe ist das aktuelle Thema, die Protokolle, und sechs sind noch dunkel. Es geht dabei nicht um euer LiFi-Gerät, sondern um das, was für jeden Computer gilt.</aside>
+  </section>
+
+  <section class="slide agenda">
+    <aside class="notes">Fünf Teile: zuerst die Karte des Moduls, dann die beiden Fragen, auf die wir schon Antworten haben, dann die Arbeitsweisen, die überall gebraucht werden, und zum Schluss, was noch offen ist.</aside>
+  </section>
+
+  <!-- ================= part 1: the map ================= -->
+
+  <section class="slide part" data-part="the map">
+    <aside class="notes">Die Karte kennt ihr vom ersten Tag.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawMap" data-on-step="drawMap">
+    <h2>the map of the module</h2>
+    <div class="figure" id="fig-map"></div>
+    <span data-step="1"></span>
+    <aside class="notes">Die Karte vom ersten Tag. Oben die große Frage: Wie lösen Computer komplexe Probleme? Darunter vier kleinere Fragen, weil ein Computer vier Dinge mit Information macht: Er stellt sie dar, speichert sie, überträgt sie und verarbeitet sie. Unter jeder Frage die Konzepte, die dazugehören, und ganz oben die Arbeitsweisen, die man überall braucht. Am ersten Tag musste niemand eines dieser Konzepte verstehen. (Weiter) Und so sieht es jetzt aus: Grün ist, was wir behandelt haben, gelb das aktuelle Thema, grau, was noch kommt. Die erste Frage, wie Computer Information darstellen, ist ganz grün. Bei der Übertragung fehlen noch zwei Konzepte, Speichern und Verarbeiten sind noch offen. Und alle fünf Arbeitsweisen sind uns schon begegnet.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>the project is the vehicle</h2>
+    <div class="content">
+      <div class="vehicle">
+        <div class="head"></div><div class="head">on the light link</div><div class="head">in every computer</div>
+        <div class="tag" data-step="1">symbols</div><div class="link" data-step="1">colors of an <span class="keep-case">LED</span></div><div data-step="1">voltage levels in a wire, charges in a memory cell</div>
+        <div class="tag" data-step="2">code systems</div><div class="link" data-step="2">your codebook</div><div data-step="2"><span class="keep-case">ASCII</span>, <span class="keep-case">Unicode</span> and <span class="keep-case">UTF-8</span>, the <span class="keep-case">RGB</span> code of a color</div>
+        <div class="tag" data-step="3">signal and noise</div><div class="link" data-step="3">room light and scattered readings</div><div data-step="3">every cable and every radio link</div>
+        <div class="tag" data-step="4">sampling and sync</div><div class="link" data-step="4">the rate at which it breaks</div><div data-step="4">clock recovery in <span class="keep-case">USB</span> and <span class="keep-case">Ethernet</span></div>
+        <div class="tag" data-step="5">protocols</div><div class="link" data-step="5">preamble and end marker</div><div data-step="5"><span class="keep-case">TCP/IP</span> and <span class="keep-case">HTTP</span>, whenever you open a website</div>
+      </div>
+    </div>
+    <div class="punch">the light link is only the vehicle, because every computer and every network has to answer the same questions.</div>
+    <aside class="notes">Das LiFi-Projekt ist das Fahrzeug, nicht das Ziel. Alles, was ihr an euren Geräten erlebt habt, gibt es in jedem Computer und in jedem Netz: Symbole sind dort Spannungen auf einer Leitung oder Ladungen in einer Speicherzelle, euer Codebuch heißt dort ASCII oder UTF-8, und eine Farbe ist ein RGB-Code aus drei Bytes, gegen Rauschen kämpft jedes Kabel und jede Funkstrecke, den Takt muss auch USB und Ethernet aus dem Signal zurückgewinnen, und Protokolle wie TCP/IP und HTTP legen fest, wo eine Nachricht beginnt und endet, jedes Mal, wenn ihr eine Webseite öffnet. In der Klausur fragen wir nach diesen Konzepten, nicht nach eurem Gerät.</aside>
+  </section>
+
+  <!-- ================= part 2: representing information ================= -->
+
+  <section class="slide part" data-part="representing information" data-subtitle="how do computers represent information?">
+    <aside class="notes">Die erste Frage: Wie stellen Computer Information dar? Dazu vier Konzepte und zu jedem Fragen, die ihr jetzt beantworten können solltet. Erst selbst überlegen, dann weiterklicken.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>questions you can answer now</h2>
+    <div class="content" style="top: 150px">
+      <div class="qa">
+        <div class="tag">analog and digital</div>
+        <div><div class="q">why does a computer work with a few states instead of exact values?</div>
+          <div class="a" data-step="1">a small disturbance changes a value but not a state, so a digital copy does not inherit the noise</div></div>
+        <div class="tag">symbols and information</div>
+        <div><div class="q">how do we measure information?</div>
+          <div class="a" data-step="2">in bits: one bit answers one yes-or-no question that halves the choice, so one of 32 equally likely symbols carries five bits</div></div>
+        <div class="tag"></div>
+        <div><div class="q">what are a bit, a byte and a kilobyte?</div>
+          <div class="a" data-step="3">a bit has two states, a byte is eight bits and holds 256 values, and each step up, kilobyte, megabyte, gigabyte, is a thousand times more</div></div>
+      </div>
+    </div>
+    <aside class="notes">Drei Fragen; vor jedem Klick kurz zu zweit überlegen lassen. Analog und digital: Ein Computer arbeitet mit wenigen klar getrennten Zuständen, weil eine kleine Störung zwar einen Wert verändert, aber nicht den Zustand. Deshalb erbt eine digitale Kopie das Rauschen nicht. Information messen wir in Bit: Ein Bit ist die Antwort auf eine Ja-Nein-Frage, die die Auswahl halbiert. Fünf solche Fragen finden eine von 32 Möglichkeiten, also trägt eines von 32 gleich wahrscheinlichen Symbolen fünf Bit. Die Einheiten: Ein Bit hat zwei Zustände, ein Byte sind acht Bit mit zwei hoch acht gleich 256 Werten, von 0 bis 255. Kilobyte, Megabyte, Gigabyte sind jeweils das Tausendfache; wer mit 1.024 statt 1.000 rechnet, sagt korrekt Kibibyte und Mebibyte, und genau daher kommt der Unterschied zwischen der Größe auf der Festplattenpackung und der Anzeige im Betriebssystem.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>questions you can answer now</h2>
+    <div class="content" style="top: 150px">
+      <div class="qa">
+        <div class="tag">number systems</div>
+        <div><div class="q">how does binary work?</div>
+          <div class="a" data-step="1">like decimal, but with two digits, and each place is worth twice the one to its right: the binary number <span class="mono">1101</span> is <span class="mono">8 + 4 + 0 + 1</span>, the decimal number 13</div></div>
+        <div class="tag"></div>
+        <div><div class="q">why do computers use it?</div>
+          <div class="a" data-step="2">two states lie furthest apart and are the safest to tell apart, in a wire, a memory cell or a light, and longer numbers are the price</div></div>
+        <div class="tag">code systems</div>
+        <div><div class="q">what does the byte <span class="mono">0100 1000</span> mean?</div>
+          <div class="a" data-step="3">nothing, until both sides know which table applies</div></div>
+      </div>
+    </div>
+    <aside class="notes">Wieder erst überlegen, dann klicken. Binär funktioniert wie das Dezimalsystem, nur mit zwei Ziffern statt zehn: Jede Stelle ist doppelt so viel wert wie die rechts daneben, also 1, 2, 4, 8 und so weiter. Die Binärzahl 1101 ist acht plus vier plus null plus eins, die Dezimalzahl 13. Warum Computer das nutzen: Zwei Zustände liegen am weitesten auseinander und sind deshalb am sichersten zu unterscheiden, ob als Spannung auf einer Leitung, als Ladung in einer Speicherzelle oder als Licht an und aus. Der Preis sind längere Zahlen, für die Dezimalzahl 13 braucht man vier Stellen statt zwei. Codesysteme: Ein Byte bedeutet für sich nichts. Erst die Tabelle, auf die sich beide Seiten geeinigt haben, macht eine Bedeutung daraus, und genau das zeigt die nächste Folie.</aside>
+  </section>
+
+  <section class="slide readings">
+    <h2>the same eight bits</h2>
+    <div class="content">
+      <div class="given"><span class="mono">0100 1000</span></div>
+      <div class="reading-list">
+        <div data-step="1"><span class="cue">as a binary number</span>the decimal number 72</div>
+        <div data-step="2"><span class="cue">as <span class="keep-case">ASCII</span></span>the letter <span class="keep-case">H</span></div>
+        <div data-step="3"><span class="cue">as a gray value</span>a dark gray, 72 of 255</div>
+      </div>
+    </div>
+    <aside class="notes">Dieselben acht Bit, drei Lesarten. Als Binärzahl gelesen ist es die Dezimalzahl 72: 64 plus 8. In der ASCII-Tabelle steht unter 72 das große H. Und in einem Graustufenbild ist es ein dunkles Grau, 72 von 255. Welche Lesart gilt, steht nicht in den Bits, sondern in der Absprache. Das ist der Kern von Codesystemen, und es gilt für jede Datei auf jedem Rechner: Eine Datei mit der falschen Endung öffnet sich als Zeichensalat.</aside>
+  </section>
+
+
+  <!-- ================= part 3: transferring information ================= -->
+
+  <section class="slide part" data-part="transferring information" data-subtitle="how do computers transfer information?">
+    <aside class="notes">Die zweite Frage: Wie übertragen Computer Information? Hier sind wir mittendrin, drei Konzepte sind behandelt, zwei fehlen noch.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>questions you can answer now</h2>
+    <div class="content" style="top: 150px">
+      <div class="qa">
+        <div class="tag">signal and noise</div>
+        <div><div class="q">what decides how many symbols a link can tell apart?</div>
+          <div class="a" data-step="1">the distance between two symbols compared with the spread of the readings</div></div>
+        <div class="tag">sampling and sync</div>
+        <div><div class="q">why does a link break once it runs faster?</div>
+          <div class="a" data-step="2">without a shared clock small timing errors add up, and each symbol leaves room for at most half a symbol of error</div></div>
+        <div class="tag">protocols</div>
+        <div><div class="q">how does a receiver know where a message begins and where it ends?</div>
+          <div class="a" data-step="3">only from an agreement: a preamble, a length field or an end marker, and a rule for when something goes wrong</div></div>
+      </div>
+    </div>
+    <aside class="notes">Drei Fragen, wieder erst überlegen, dann klicken. Signal und Rauschen: Wie viele Symbole eine Strecke unterscheiden kann, hängt nicht an der Zahl der Farben, die die Hardware kann, sondern am Verhältnis aus dem Abstand zweier Symbole zur Streuung der Messwerte. Überlappen die Wolken, wird geraten. Abtastung und Synchronisation: Sender und Empfänger haben keine gemeinsame Uhr, also addieren sich kleine Abweichungen von Symbol zu Symbol, und Spielraum gibt es höchstens ein halbes Symbol. Je kürzer ein Symbol, desto schneller ist dieser Spielraum aufgebraucht. Protokolle: Ein Strom von Messwerten ohne Rahmen bedeutet nichts; wo eine Nachricht beginnt und endet, steht nur in einer Absprache.</aside>
+  </section>
+
+
+
+  <!-- ================= part 4: ways of working ================= -->
+
+  <section class="slide part" data-part="ways of working">
+    <aside class="notes">Neben den vier Fragen stehen auf der Karte die Arbeitsweisen, die man überall braucht, ob mit Licht, mit Daten oder mit einem KI-Assistenten.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>what you can do now</h2>
+    <ul class="checks">
+      <li data-check="1">cut a problem into pieces that each bring their own test</li>
+      <li data-check="2">describe a piece as input, processing and output</li>
+      <li data-check="3">write an algorithm down so completely that a machine can run it</li>
+      <li data-check="4">predict first, change one thing, then measure</li>
+      <li data-check="5">look at a system in layers: text from above, colors from inside</li>
+      <li data-check="6">give an <span class="keep-case">AI</span> small jobs and check its answer against a measurement</li>
+    </ul>
+    <aside class="notes">Sechs Dinge, die ihr inzwischen könnt, jedes zu einer Arbeitsweise auf der Karte. Probleme zerlegen, bis jedes Stück seinen eigenen Test mitbringt. Ein Stück als Eingabe, Verarbeitung und Ausgabe beschreiben: Eine bekannte Eingabe mit erwarteter Ausgabe ist schon ein Test. Einen Algorithmus so vollständig aufschreiben, dass eine Maschine ihn ohne Nachfragen ausführt. Messen statt raten: erst vorhersagen, dann genau eine Sache ändern, dann messen. In Schichten denken: von oben seht ihr Text, von innen Farben, und jede Schicht hat ihre eigene Absprache. Und mit KI arbeiten: kleine Aufträge, die ihren eigenen Test mitbringen, und die Antwort an einer Messung prüfen statt ihr zu glauben, weil kein Sprachmodell euren Aufbau kennt.</aside>
+  </section>
+
+  <!-- ================= part 5: still open ================= -->
+
+  <section class="slide part" data-part="still open">
+    <aside class="notes">Und was noch fehlt.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>the map of the module</h2>
+    <div class="figure" id="fig-map-open"></div>
+    <aside class="notes">Dieselbe Karte, jetzt mit dem Blick auf das, was fehlt, in Weiß. Wir wissen, wie aus der Welt Bits werden und wie Bits von einem Ort zum anderen kommen. Offen sind zwei der vier Fragen: wie Bits aufbewahrt werden, und wie eine Maschine mit ihnen rechnet. Bei der Übertragung fehlen noch Fehler und Redundanz und die Grenzen des Durchsatzes. Ohne die Verarbeitung lässt sich die große Frage oben nicht beantworten, denn lösen heißt rechnen.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>questions that are still open</h2>
+    <div class="content">
+      <div class="open-list">
+        <div><div class="tag">memory and storage</div><div>where do bits stay when the power is off?</div></div>
+        <div><div class="tag">logic and arithmetic</div><div>how does a machine add two numbers with nothing but switches?</div></div>
+        <div><div class="tag">errors and redundancy</div><div>how does a receiver notice an error, and how can it repair one?</div></div>
+        <div><div class="tag">throughput and limits</div><div>how much can a link carry at most?</div></div>
+        <div><div class="tag">compression</div><div>how can a file get smaller without losing anything?</div></div>
+        <div><div class="tag">encryption</div><div>how can a message travel openly and still stay secret?</div></div>
+      </div>
+    </div>
+    <div class="punch">we know how bits are made and moved, while how they are kept and how a machine computes with them is still open.</div>
+    <aside class="notes">Zu jedem offenen Konzept eine Frage, auf die ihr am Ende des Moduls eine Antwort haben werdet. Wo bleiben Bits, wenn der Strom weg ist? Wie addiert eine Maschine zwei Zahlen, wenn sie nur Schalter hat? Wie bemerkt ein Empfänger einen Fehler, und wie kann er ihn sogar beheben? Wie viel kann eine Strecke höchstens tragen? Wie wird eine Datei kleiner, ohne dass etwas verloren geht? Und wie kann eine Nachricht offen unterwegs sein und trotzdem geheim bleiben?</aside>
+  </section>
+
+
+  <section class="slide">
+    <h2>reflect</h2>
+    <div class="content">
+      <div class="lines spaced">
+        <div>which of the four questions could you explain to someone who has never heard of bits?</div>
+        <div data-step="1">which concept on the map is still the most unclear to you?</div>
+        <div data-step="2">where in your everyday life have you met one of these concepts without the light link?</div>
+      </div>
+    </div>
+    <aside class="notes">Drei Fragen, in Ruhe zu zweit. Die erste prüft, was wirklich sitzt: Erklären können ist die beste Probe. Die zweite sagt euch, wo ihr nachlesen solltet; zu jedem Konzept gibt es eine Lektion mit Übungsfragen im Prüfungsformat. Die dritte löst die Konzepte vom Projekt: WLAN, ein USB-Kabel, eine Datei, die sich nicht öffnen lässt.</aside>
+  </section>
+
+</div>
+<script src="../../stagekit/draw.js?v=0.15.0-9e4bce"></script>
+<script src="deck.js?v=5"></script>
+<script src="../../stagekit/stagekit.js?v=0.15.0-9e4bce"></script>
+</body>
+</html>
