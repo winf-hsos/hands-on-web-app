@@ -58,6 +58,15 @@ a { color: var(--blue); text-decoration: none; }
              box-shadow: 0 0.18em 0 var(--gray); padding: 0 0.55em; margin: 0 0.1em; white-space: nowrap; }
 .code .kw { color: var(--blue); }
 .code .num { color: var(--yellow); }
+:is(.code:not(.figcode), .overlay-code)[data-language]:not([data-hide-language])::before {
+  content: attr(data-language); display: block; margin-bottom: 0.35em;
+  color: var(--gray); font-family: var(--font); font-size: var(--small);
+}
+:is(.code, .overlay-code) .syntax-keyword { color: var(--blue); }
+:is(.code, .overlay-code) .syntax-call { color: var(--white); font-weight: bold; }
+:is(.code, .overlay-code) .syntax-number { color: var(--yellow); }
+:is(.code, .overlay-code) .syntax-string { color: var(--green); }
+:is(.code, .overlay-code) .syntax-comment { color: var(--gray); }
 /* the copy button stagekit.js adds to every code block: to the right of the
  * block, so it never covers a line; grey, white on hover, green once copied */
 .slide .code { position: relative; }
@@ -190,6 +199,43 @@ body.print .slide .code.figcode { display: none; }
 .slide.compare:not(:has(h2))::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
   background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0) 100%); pointer-events: none; }
 .slide.compare:not(:has(h2)) .footnote { color: var(--band-muted, var(--gray-light)); }
+
+/* Teaching signatures keep the prompt and reference material in one place. */
+.slide:is(.prediction, .readings, .trace, .measurement) .content {
+  top: calc(var(--margin) * 1.55); bottom: calc(var(--margin) * 1.35);
+  font-size: var(--normal); line-height: 1.25; gap: 0.85em;
+}
+.slide:is(.prediction, .readings) .cue,
+.slide:is(.prediction, .readings) .evidence {
+  display: block; font-size: var(--small); color: var(--gray);
+}
+.slide:is(.prediction, .readings) .cue { color: var(--part-color); }
+.slide.readings .given { font-size: var(--large); }
+.slide.readings .reading-list { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1em; }
+.slide.trace .content { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: var(--margin); }
+.slide.trace .trace-code { margin: 0; padding: 88px 24px 36px; list-style: none; white-space: normal;
+  border: 2px solid var(--gray-dark); border-radius: 16px; font-size: var(--normal);
+  background: color-mix(in srgb, var(--white) 4%, var(--bg)); }
+.slide.trace .trace-code::before { position: absolute; left: 1.1em; top: 0.8em; }
+.slide.trace .trace-code > :is(div, li) { box-sizing: border-box; min-height: 1.5em; line-height: 1.5;
+  padding: 0 0.3em; border-left: 5px solid transparent; white-space: pre; }
+.slide.trace .trace-code > .trace-current { border-left-color: var(--white);
+  background: color-mix(in srgb, var(--white) 12%, transparent); }
+.slide.trace .trace-code .copy { right: 0.65em; top: 0.6em; }
+body.print .slide.trace .trace-code .copy { display: block; }
+.slide.trace .trace-states { display: grid; align-items: center; min-height: 4em; }
+.slide.trace .trace-states > * { grid-area: 1 / 1; }
+.slide.trace .trace-states > [hidden] { display: block; visibility: hidden; }
+.slide.measurement .measurements { width: 100%; list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55em; }
+.slide.measurement .measurements li { display: grid; grid-template-columns: 1fr 1.6fr; align-items: center; gap: 0.8em; }
+.slide.measurement .measurements button {
+  font: inherit; color: inherit; text-align: left; background: transparent; cursor: pointer;
+  border: 2px solid var(--gray); border-radius: 0.15em; padding: 0.18em 0.4em;
+}
+.slide.measurement .measurements button[aria-expanded="true"] { color: var(--part-color); border-color: currentColor; }
+.slide.measurement .measurements button:focus-visible { outline: 4px solid var(--part-color); outline-offset: 4px; }
+.slide.measurement .measurements span { font-size: var(--small); }
+.slide.measurement .measurements .unselected { visibility: hidden; }
 
 /* a checklist: one box per line, ticked in green or left open. The tick is an
  * SVG with its own data-step (stagekit.js), drawn in when it appears one step

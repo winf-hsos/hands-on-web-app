@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>how a computer runs a program</title>
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.15.0-9e4bce">
+  <style>
+    .lines.spaced > div { margin-bottom: 36px; }
+    /* deck-specific layout only, colors and sizes come from the theme */
+    table.tt td.text { font-family: var(--font); text-align: left; }
+    table.tt th.text { text-align: left; }
+  </style>
+</head>
+<body>
+<div class="deck"
+     data-title="how a computer runs a program"
+     data-subtitle="prof. dr. nicolas meseth"
+     data-parts='["one machine, many jobs", "turing&apos;s machine", "von neumann&apos;s blueprint", "fetch, decode, execute", "starting a program"]'
+     data-live-url="https://live.hsos.uber.space"
+     data-live-series="how-a-computer-runs-a-program"
+     data-live-module="dup">
+
+  <section class="slide title">
+    <aside class="notes">Wie kann eine Maschine morgens Musik spielen, mittags einen Flyer setzen und abends ein Programm für die LED ausführen, ohne dass sich darin ein Draht ändert? Dieser Foliensatz verfolgt die Idee dahinter von Turings Maschine auf dem Papier bis zum Bauplan, nach dem fast jeder Computer gebaut ist, und lässt am Ende ein kleines Programm durch einen Spielzeugrechner laufen.</aside>
+  </section>
+
+  <section class="slide agenda">
+    <aside class="notes">Fünf Teile: was Hardware und Software trennt, Turings Maschine auf dem Papier, von Neumanns Bauplan, der Zyklus aus Holen, Dekodieren und Ausführen, und was geschieht, wenn ihr ein Programm startet.</aside>
+  </section>
+
+  <!-- ================= part 1: one machine, many jobs ================= -->
+
+  <section class="slide part" data-part="one machine, many jobs">
+    <aside class="notes">Wir beginnen bei dem Gerät, das vor euch steht.</aside>
+  </section>
+
+  <section class="slide fullbleed">
+    <img class="photo" src="img/laptop.jpg" alt="An open laptop on a dark desk at night, its screen glowing, next to it a small circuit board with a blue LED">
+    <div class="photo-text">the same laptop plays music, lays out a flyer and runs your program, so what changes inside it?</div>
+    <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
+    <aside class="notes">Kurz fragen und sammeln. Im Laptop ändert sich zwischen Musik, Flyer und LiFi-Programm kein einziger Draht, sondern nur das Programm. Das klingt selbstverständlich, ist aber eine der wichtigsten Ideen der Informatik: eine Maschine, deren Aufgabe nicht eingebaut ist, sondern ihr übergeben wird.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawHwSw" data-on-step="drawHwSw">
+    <h2>hardware and software</h2>
+    <div class="figure" id="fig-hwsw"></div>
+    <div class="punch" data-step="1">a computer gets a new job by getting a new program, not new wiring.</div>
+    <aside class="notes">Hardware ist alles, was ihr anfassen könnt: Prozessor, Speicher, Festplatte, Tastatur, Bildschirm, die LED an eurem Gerät. Im nächsten Schritt die Software: Programme, also Listen von Befehlen, die der Hardware sagen, was sie ausführen soll. Software lässt sich kopieren, ändern und löschen, ohne die Maschine anzufassen, und dieselbe Hardware führt beliebig viele Programme aus.</aside>
+  </section>
+
+  <section class="slide timeline">
+    <h2>from wiring to a stored program</h2>
+    <ol class="events">
+      <li data-date="1936">turing<span class="sub">a machine on paper reads its program from a tape</span></li>
+      <li data-date="1945" data-step="1"><span class="keep-case">ENIAC</span><span class="sub">programmed with cables and switches</span></li>
+      <li data-date="1948" data-step="2">manchester baby<span class="sub">the first program stored in electronic memory runs</span></li>
+      <li data-date="today" data-step="3">your laptop<span class="sub">program and data share one memory</span></li>
+    </ol>
+    <aside class="notes">Die Trennung gab es nicht immer. 1936 beschreibt Alan Turing eine Maschine, die es nur auf dem Papier gibt und die ihr Programm von einem Band liest; dazu gleich mehr. ENIAC, einer der ersten elektronischen Computer, wird 1945 fertig und wird programmiert, indem man Kabel steckt und Schalter stellt, und ihn auf ein neues Problem umzustellen, dauert Tage. Im selben Jahr schreibt John von Neumann den Bauplan auf, in dem das Programm im Speicher liegt. 1948 läuft in Manchester auf einer kleinen Versuchsmaschine, dem Manchester Baby, das erste Programm, das in einem elektronischen Speicher abgelegt war. Euer Laptop arbeitet heute nach genau diesem Prinzip.</aside>
+  </section>
+
+  <!-- ================= part 2: turing's machine ================= -->
+
+  <section class="slide part" data-part="turing&apos;s machine" data-subtitle="what it means to compute by rules">
+    <aside class="notes">Turing fragte 1936, was es heißt, etwas zu berechnen, indem man Regeln folgt. Seine Antwort ist eine Maschine, die so einfach ist, dass niemand bezweifeln kann, wie sie arbeitet.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>a machine that adds one</h2>
+    <div class="figure" id="fig-turing"></div>
+    <div class="punch" data-step="3">the head never knows what a number is; it only follows its table, cell by cell.</div>
+    <aside class="notes">Eine Turing-Maschine hat drei Teile: ein Band aus Zellen mit je einem Zeichen, einen Kopf, der eine Zelle liest, sie überschreiben kann und dann eine Zelle nach links oder rechts rückt, und eine Regeltabelle. Diese Maschine addiert eins zu einer Binärzahl. Sie startet im Zustand Übertrag auf der letzten Ziffer. Erster Schritt: Unter dem Kopf steht eine 1, also schreibt sie 0 und rückt nach links, die Eins wird weitergetragen. Zweiter Schritt: wieder eine 1, wieder 0, wieder nach links. Dritter Schritt: eine 0, also schreibt sie 1 und hält an. Aus der Binärzahl 1011, der Dezimalzahl 11, ist 1100 geworden, die Dezimalzahl 12. Turing behauptete, dass jede Rechnung, die ein Mensch nach Regeln ausführen kann, auch eine solche Maschine schafft, mit genug Band und Zeit. Ein Gegenbeispiel hat niemand gefunden: Alles, was euer Laptop berechnet, könnte auch eine Turing-Maschine berechnen, nur unvorstellbar langsam.</aside>
+  </section>
+
+  <section class="slide poll" data-poll="turing-plus-one">
+    <div class="poll-q">the same machine starts on the last digit of the binary number <span class="mono">0111</span>: what is on the tape when it stops?</div>
+    <ol class="poll-opts">
+      <li><span class="mono">0110</span></li>
+      <li data-correct><span class="mono">1000</span></li>
+      <li><span class="mono">1111</span></li>
+      <li><span class="mono">10000</span></li>
+    </ol>
+    <aside class="notes">Dieselben drei Regeln. Die Maschine macht aus den drei Einsen von rechts nach links Nullen, findet dann die führende 0, schreibt dort 1 und hält an: 1000. Aus der Dezimalzahl 7 wird die 8. Wer 10000 gewählt hat, hat eine Stelle zu viel, denn die Maschine hält an der ersten 0 an und braucht die leere Zelle davor nicht. Die leere Zelle braucht sie erst bei 1111: Dann schreibt sie die 1 ins Leere, und es entsteht 10000.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawUniversal" data-on-step="drawUniversal">
+    <h2>one machine for every job</h2>
+    <div class="figure" id="fig-universal"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="2">the program is no longer part of the machine; it is data that the machine reads.</div>
+    <aside class="notes">Die zweite Idee in Turings Aufsatz ist noch wichtiger. Die Regeltabelle einer Maschine lässt sich selbst als Reihe von Zeichen auf ein Band schreiben. Turing beschreibt dann eine universelle Maschine U, die eine solche Beschreibung liest und sich genau so verhält wie die beschriebene Maschine M. Die Regeln von U ändern sich nie, nur die Beschreibung auf dem Band wechselt. Das ist die Idee der Software: Die Beschreibung ist ein Programm, und U ist ein Computer, der jedes Programm ausführt, das man ihm gibt.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>what no machine can do</h2>
+    <div class="content">
+      <div class="statement">no program can decide, for every program, whether it will ever stop.</div>
+      <div class="sidenote" style="margin-top: 60px">turing showed this in the same paper, and it is a limit of every computer, not of today's technology.</div>
+    </div>
+    <aside class="notes">Im selben Aufsatz zeigt Turing auch die Grenze der Idee. Es gibt kein Programm, das für jedes beliebige Programm entscheiden kann, ob es irgendwann anhält oder ewig läuft; das heißt heute das Halteproblem. Bei einzelnen Programmen sieht man es oft sofort, aber für beliebige Programme geht es grundsätzlich nicht. Das ist keine Frage schnellerer Rechner, denn es gilt für jede Maschine, die nach Regeln rechnet.</aside>
+  </section>
+
+  <!-- ================= part 3: von neumann's blueprint ================= -->
+
+  <section class="slide part" data-part="von neumann&apos;s blueprint" data-subtitle="how real computers are built">
+    <aside class="notes">Niemand baut Computer mit einem Band, weil ein Kopf, der Zelle für Zelle rückt, viel zu langsam ist. Der Bauplan, dem echte Computer folgen, stammt von 1945.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawVonNeumann" data-on-step="drawVonNeumann">
+    <h2>the von neumann architecture</h2>
+    <div class="figure" id="fig-vn"></div>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
+    <aside class="notes">John von Neumann schrieb 1945 einen Bericht über einen Computer namens EDVAC und fasste darin zusammen, was das Team um ENIAC besprochen hatte; der Entwurf trägt deshalb seinen Namen. Er hat vier Teile. Der Prozessor führt die Befehle aus. Im nächsten Schritt der Speicher: eine lange Reihe nummerierter Zellen, in denen das Programm und seine Daten nebeneinander liegen. Das ist der Kern, nämlich Turings gespeichertes Programm, in Elektronik gebaut. Dann der Bus, das Bündel von Leitungen, über das der Prozessor eine Adresse schickt und zurückbekommt, was dort steht. Zuletzt Ein- und Ausgabe: Tastatur, Bildschirm, Netz, die Festplatte und die LED eures Geräts. Manche Mikrocontroller haben zwei getrennte Speicher für Programm und Daten; euer Laptop und euer Handy folgen von Neumanns Entwurf.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawInside" data-on-step="drawInside">
+    <h2>inside the processor</h2>
+    <div class="figure" id="fig-inside"></div>
+    <span data-step="1"></span><span data-step="2"></span>
+    <aside class="notes">Drei Teile im Prozessor. Das Steuerwerk holt den nächsten Befehl, findet heraus, was er bedeutet, und lenkt die anderen Teile. Das Rechenwerk, die ALU, rechnet und vergleicht, und es ist aus genau den Logikgattern gebaut, die zwei Bits mit einem XOR und einem AND addieren. Die Register sind eine Handvoll sehr schneller Speicherzellen im Prozessor selbst. Eines davon ist der Befehlszähler, der die Adresse des nächsten Befehls enthält.</aside>
+  </section>
+
+  <!-- ================= part 4: fetch, decode, execute ================= -->
+
+  <section class="slide part" data-part="fetch, decode, execute" data-subtitle="the cycle that runs every program">
+    <aside class="notes">Jetzt sehen wir dem Prozessor bei der Arbeit zu.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>the cycle</h2>
+    <div class="figure" id="fig-cycle"></div>
+    <div class="punch">the processor never decides anything itself: it carries out exactly what the next instruction says.</div>
+    <aside class="notes">Holen: Das Steuerwerk schickt die Adresse aus dem Befehlszähler über den Bus, bekommt den Befehl zurück und legt ihn ins Befehlsregister, und der Befehlszähler steigt um eins. Dekodieren: Das Steuerwerk findet heraus, welche Operation und welche Adresse gemeint sind. Ausführen: Wert holen, rechnen oder speichern. Dann beginnt alles von vorn, solange der Computer läuft, milliardenfach pro Sekunde.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>a toy computer with four instructions</h2>
+    <div class="content">
+      <table class="tt large">
+        <tr><th>first four bits</th><th>instruction</th><th class="text">what the processor does</th></tr>
+        <tr><td>0001</td><td class="keep-case">LOAD a</td><td class="text">copies cell a into the accumulator</td></tr>
+        <tr><td>0010</td><td class="keep-case">ADD a</td><td class="text">adds cell a to the accumulator</td></tr>
+        <tr><td>0011</td><td class="keep-case">STORE a</td><td class="text">writes the accumulator into cell a</td></tr>
+        <tr><td>0000</td><td class="keep-case">HALT</td><td class="text">stops</td></tr>
+      </table>
+      <div class="sidenote" style="margin-top: 50px">each instruction is one byte: four bits for the operation, four bits for an address.</div>
+    </div>
+    <aside class="notes">Ein Spielzeugrechner mit einem Speicher aus acht Zellen zu je acht Bit. Sein Prozessor kennt vier Befehle, jeder ein Byte lang: Die ersten vier Bits nennen die Operation, die letzten vier eine Adresse. Der Akkumulator ist ein Register für das aktuelle Ergebnis. Echte Prozessoren kennen Hunderte solcher Befehle, aber das Prinzip ist dasselbe.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>five plus three, one cycle at a time</h2>
+    <div class="figure" id="fig-toy"></div>
+    <aside class="notes">Das Programm steht in den Zellen 0 bis 3, die Zahlen 5 und 3 in den Zellen 5 und 6, das Ergebnis soll in Zelle 7. Jeder Befehl braucht zwei Klicks, erst holen und dekodieren, dann ausführen. Zyklus 1: Der Befehlszähler zeigt auf 0, der Befehl 0001 0101 wandert ins Befehlsregister, der Zähler wird 1, und dekodiert heißt das LOAD 5. Beim Ausführen kommt der Wert aus Zelle 5 in den Akkumulator. Zyklus 2: ADD 6, das Rechenwerk addiert die 3, der Akkumulator ist 8. Zyklus 3: STORE 7, die 8 steht in Zelle 7. Zyklus 4: HALT, der Prozessor hält an. Zwei Zahlen zu addieren, hat drei Befehle gebraucht, und eine Zeile Python wird zu Dutzenden oder Hunderten davon. Echte Prozessoren haben auch Sprungbefehle, die den Befehlszähler auf eine andere Adresse setzen; daraus werden am Ende if und Schleifen.</aside>
+  </section>
+
+  <section class="slide readings">
+    <h2>what does this byte mean?</h2>
+    <div class="content">
+      <div class="given mono">0001 0101</div>
+      <div class="reading-list">
+        <div data-step="1"><span class="cue">as an instruction</span><span class="keep-case">LOAD 5</span></div>
+        <div data-step="2"><span class="cue">as a number</span>the decimal number 21</div>
+        <div data-step="3"><span class="cue">what decides</span>how it is used<span class="evidence">the processor executes what the program counter points to and reads as a value what an instruction names</span></div>
+      </div>
+    </div>
+    <aside class="notes">Das Byte aus Zelle 0. Als Befehl gelesen heißt es LOAD 5, als Zahl gelesen ist es 16 plus 4 plus 1, die Dezimalzahl 21. Nichts im Speicher kennzeichnet, was gemeint ist; in den Zellen 3, 4 und 7 stand anfangs sogar dasselbe Byte 0000 0000, einmal als HALT, zweimal als Zahl 0. Was ein Byte bedeutet, hängt davon ab, wie der Prozessor es verwendet. Das ist die Stärke des gespeicherten Programms, weil ein Programm ein anderes schreiben, installieren oder übersetzen kann, und zugleich sein Risiko, weil ein fehlerhaftes oder bösartiges Programm den Prozessor Daten als Befehle ausführen lassen kann. Den Speicher davor zu schützen, ist eine Aufgabe des Betriebssystems.</aside>
+  </section>
+
+  <section class="slide number">
+    <div class="number-value">3,000,000,000</div>
+    <div class="number-text">clock ticks per second in a processor at 3 <span class="keep-case">GHz</span>, and each core finishes several instructions per tick</div>
+    <div class="footnote">1 <span class="keep-case">GHz</span> is one billion clock cycles per second</div>
+    <aside class="notes">Jeder Schritt ist winzig, und trotzdem fühlt sich ein Computer schnell an. Das liegt am Takt: Ein Prozessor mit 3 Gigahertz tickt drei Milliarden Mal pro Sekunde, und moderne Prozessoren schaffen auf jedem ihrer Kerne mehrere Befehle pro Takt.</aside>
+  </section>
+
+  <!-- ================= part 5: starting a program ================= -->
+
+  <section class="slide part" data-part="starting a program" data-subtitle="what happens when you type python blink.py">
+    <aside class="notes">Zum Schluss geht es um euer eigenes Programm.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawStart" data-on-step="drawStart">
+    <h2>from the disk into memory</h2>
+    <div class="figure" id="fig-start"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="2">your program is input to another program, as the tape is input to turing's universal machine.</div>
+    <aside class="notes">Eure Datei blink.py liegt auf der Festplatte. Die behält alles ohne Strom, ist aber viel zu langsam, als dass der Prozessor direkt von ihr arbeiten könnte. Der Arbeitsspeicher ist um ein Vielfaches schneller, vergisst aber alles ohne Strom. Wenn ihr python blink.py eintippt, lädt das Betriebssystem zuerst das Programm python von der Festplatte in den Speicher und setzt den Befehlszähler auf dessen ersten Befehl. Im nächsten Schritt öffnet python eure Datei und liest sie wie alle anderen Daten. Der Prozessor versteht dabei nur seine eigenen kurzen Befehle wie LOAD, ADD und STORE und keine einzige Zeile Python; wie daraus Befehle werden, ist eine eigene Geschichte.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>what to take away</h2>
+    <ul class="checks">
+      <li data-check="1">a new job needs a new program, not new wiring</li>
+      <li data-check="2">turing's universal machine reads another machine's description as data</li>
+      <li data-check="3">von neumann: processor, one memory for program and data, bus, input and output</li>
+      <li data-check="4">the processor repeats fetch, decode and execute, led by the program counter</li>
+      <li data-check="5">the same byte is an instruction or a number, depending on how it is used</li>
+    </ul>
+    <aside class="notes">Fünf Sätze zum Mitnehmen. Wer sie erklären kann, versteht, warum derselbe Laptop morgens Musik spielt und abends euer LiFi-Programm ausführt.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>reflect</h2>
+    <div class="content">
+      <div class="lines spaced">
+        <div>which instruction would the toy computer need to add the two numbers ten times?</div>
+        <div data-step="1">why is your laptop fast, although one line of python becomes many instructions?</div>
+        <div data-step="2">what could go wrong if a program could write into the cells of another program?</div>
+      </div>
+    </div>
+    <aside class="notes">Drei Fragen zum Weiterdenken, in Ruhe zu zweit. Bei der ersten hilft der Gedanke, dass der Befehlszähler sonst nur nach oben zählt, bei der zweiten der Takt und bei der dritten die Folie mit dem Byte, das zwei Bedeutungen hat.</aside>
+  </section>
+
+</div>
+<script src="../../stagekit/draw.js?v=0.15.0-9e4bce"></script>
+<script src="../../stagekit/anim.js?v=0.15.0-9e4bce"></script>
+<script src="deck.js?v=2"></script>
+<script src="../../stagekit/stagekit.js?v=0.15.0-9e4bce"></script>
+</body>
+</html>

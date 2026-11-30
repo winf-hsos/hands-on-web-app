@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>protocols</title>
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.15.0-9e4bce">
+  <style>
+    /* deck-specific layout only, colors and sizes come from the theme */
+    .lines.spaced > div { margin-bottom: 36px; }
+    /* code inside running text in light gray, so it stands apart from the white text */
+    .mono { color: var(--gray-light); }
+    /* "The Listener" is played on the slide: a large field shows one color
+       after the other once the start button is pressed (deck.js), the
+       codebook and the button stand beside it, the button flush with the
+       bottom of the field, and the next step shows what was sent, flush
+       with the left edge of the field. */
+    .lis-field { position: absolute; left: var(--margin); top: 190px; width: 1160px; height: 380px;
+                 box-sizing: border-box; border: 2px solid var(--gray-dark); border-radius: 12px; background: var(--bg); }
+    .lis-side { position: absolute; left: 1400px; top: 190px; height: 380px; width: 400px;
+                display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+    .lis-side .key { display: flex; align-items: center; gap: 28px; height: 72px; font-size: var(--normal); color: var(--white); }
+    .lis-side .key span:first-child { width: 56px; height: 56px; border-radius: 8px; }
+    .lis-start { font: inherit; font-size: var(--small); color: var(--white); background: none;
+                 border: 2px solid var(--white); border-radius: 8px; padding: 10px 36px; cursor: pointer; }
+    .lis-start[disabled] { color: var(--gray); border-color: var(--gray-dark); cursor: default; }
+    .lis-recap { position: absolute; left: var(--margin); top: 650px; height: 285px; }
+    .lis-recap svg { display: block; height: 100%; width: auto; }
+    .c-r { background: var(--red); } .c-g { background: var(--green); } .c-b { background: var(--blue); } .c-y { background: var(--yellow); }
+    /* lists with a symbol in front of every point */
+    .icon-list > div { display: flex; align-items: center; gap: 44px; margin-bottom: 48px; font-size: var(--normal); }
+    .icon-list svg { flex: none; width: 56px; height: 56px; fill: var(--gray-light); }
+    /* the three readings spread over the full width: first flush left, last flush right */
+    .slide.readings .reading-list { grid-auto-columns: max-content; justify-content: space-between; }
+    .slide.readings .reading-list > div { max-width: 470px; }
+    /* the receiver in the trace: nineteen lines only fit in the smallest size,
+       and the variables keep one fixed row each, so nothing moves */
+    .slide.trace .content { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .slide.trace .trace-code.tiny { font-size: var(--tiny); }
+    .trace-states .tv { display: grid; grid-template-columns: 190px 1fr; grid-auto-rows: 52px; font-size: var(--small); align-items: center; }
+    .trace-states .k { color: var(--gray); }
+    .trace-states .k.ch { color: var(--yellow); }
+    .trace-states .none { color: var(--gray-dark); }
+    .trace-states .txt { margin-left: 10px; }
+    .trace-states .note { grid-column: 1 / 3; color: var(--yellow); }
+    .sq { display: inline-block; width: 30px; height: 30px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+    .sq.s { width: 22px; margin-right: 4px; }
+    .sq.r { background: var(--red); } .sq.g { background: var(--green); } .sq.b { background: var(--blue); }
+    .sq.w { background: var(--white); } .sq.o { border: 2px solid var(--gray); box-sizing: border-box; }
+  </style>
+</head>
+<body>
+<div class="deck"
+     data-title="protocols"
+     data-subtitle="prof. dr. nicolas meseth"
+     data-parts='["where does a message start?", "the listener", "the end", "the agreement"]'
+     data-live-url="https://live.hsos.uber.space"
+     data-live-series="protocols"
+     data-live-module="dup">
+
+  <section class="slide title">
+    <aside class="notes">Bisher hat immer jemand anderes gesagt, wann es losgeht. Ab jetzt nicht mehr: Der Empfänger läuft, bevor der Sender anfängt, und sieht nur Licht. Wo eine Nachricht beginnt und wo sie aufhört, muss im Licht selbst stehen, und das ist eure Absprache.</aside>
+  </section>
+
+  <section class="slide agenda">
+    <aside class="notes">Vier Teile. Erst das Problem, dann der Anfang, den ihr selbst ausprobiert, dann das Ende, und am Schluss die Frage, was eine Absprache zu einer Absprache macht, die jemand anderes umsetzen kann.</aside>
+  </section>
+
+  <!-- ================= part 1: where does a message start? ================= -->
+
+  <section class="slide part" data-part="where does a message start?">
+    <aside class="notes">Die erste Frage ist die kleinste und zugleich die schwerste: Wo beginnt eine Nachricht, wenn niemand „jetzt“ sagt?</aside>
+  </section>
+
+  <section class="slide">
+    <img class="photo" src="img/radio.jpg" alt="The radio on the bridge of a fishing boat at night, the handset on its curly cord, the display showing channel 16, a storm outside the window">
+    <div class="photo-text" style="width: auto; white-space: nowrap">mayday, mayday, mayday</div>
+    <div class="footnote">source: <a href="https://www.law.cornell.edu/cfr/text/47/80.314" target="_blank" rel="noopener"><span class="keep-case">47 CFR § 80.314</span>, the distress call on marine radio</a></div>
+    <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
+    <aside class="notes">Quelle: die US-Vorschrift 47 CFR § 80.314, „the distress signal MAYDAY spoken three times“; sie setzt die Radio Regulations der ITU um. Ein Notruf über Seefunk beginnt immer mit dreimal „Mayday“, auf Kanal 16, den alle Schiffe abhören. Warum dreimal? Weil der Kanal rauscht und niemand weiß, wann ein Ruf beginnt. Ein einzelnes Wort geht unter oder ist Zufall, während drei gleiche Wörter hintereinander ein Muster sind, das das Rauschen nicht erzeugt. Danach hat der Ruf eine feste Form: wer ruft, wo, was ist passiert, welche Hilfe wird gebraucht. Genau vor diesem Problem steht euer Empfänger ab jetzt.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>so far, the server said "now"</h2>
+    <div class="figure" id="fig-before"></div>
+    <div class="punch">from now on nobody starts the receiver with the sender, and nobody tells it the length.</div>
+    <aside class="notes">In Challenge 2 hat der Server mit run_test zwei Dinge für euch übernommen, die man leicht übersieht. Er startet send_text und receive_text im selben Moment, also beginnt der Empfänger genau dann zu lesen, wenn die erste Farbe kommt. Und er gibt receive_text die Zahl der Zeichen, also weiß der Empfänger, wann der Satz vorbei ist. Den Takt hält euer Code, aber Anfang und Länge kommen von außen. Beides fällt jetzt weg.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>the receiver sees the room all the time</h2>
+    <div class="figure" id="fig-stream"></div>
+    <div class="punch">nothing about the readings says where the message starts or where it ends.</div>
+    <aside class="notes">Der Empfänger läuft, bevor der Sender anfängt. Er sieht dauernd Messwerte, denn der Raum ist nie dunkel: die grauen, unregelmäßigen Zellen links und rechts, ab und zu ein rötlicher Wert von einer Lampe oder einem Schatten. Irgendwo darin steckt die Nachricht. Die zwei gelben Fragezeichen sind das Programm dieser Sitzung.</aside>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="statement">a stream of readings without a frame<br>means nothing</div>
+      <div class="sidenote" style="margin-top: 60px">readings become a message once both sides know where it starts, where it ends and what it means.</div>
+    </div>
+    <aside class="notes">Der Satz der Sitzung. Diesen Rahmen liefert kein Sensor und keine Bibliothek, den vereinbart ihr.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>what a running receiver needs to know</h2>
+    <ul class="checks">
+      <li>where a message starts</li>
+      <li data-step="1">where it ends</li>
+      <li data-step="2">what to do when something goes wrong</li>
+    </ul>
+    <aside class="notes">Drei Fragen, und jede muss eure Absprache beantworten. Die Kästchen bleiben offen; am Ende von Teil 3 haken wir sie ab. Die dritte vergisst man am leichtesten, weil sie im Normalfall nie auffällt. Die erste klären wir jetzt nicht mit Folien, sondern mit euch.</aside>
+  </section>
+
+  <!-- ================= part 2: the listener ================= -->
+
+  <section class="slide part" data-part="the listener" data-subtitle="you are the receiver">
+    <aside class="notes">Jetzt seid ihr der Empfänger. Jede Farbe ist ein Buchstabe, wie beim Codebuch-Warm-up mit TEAM und MEAT: Rot M, Grün E, Blau A, Gelb T.</aside>
+  </section>
+
+  <section class="slide listener" data-round="1" data-on-show="listenerReset">
+    <h2>round one: a four-letter word is hidden in the colors</h2>
+    <div class="lis-field"></div>
+    <div class="lis-side">
+      <div>
+        <div class="key"><span class="c-r"></span><span class="keep-case">M</span></div>
+        <div class="key"><span class="c-g"></span><span class="keep-case">E</span></div>
+        <div class="key"><span class="c-b"></span><span class="keep-case">A</span></div>
+        <div class="key"><span class="c-y"></span><span class="keep-case">T</span></div>
+      </div>
+      <button type="button" class="lis-start">start</button>
+    </div>
+    <span data-step="1"></span>
+    <div class="lis-recap" data-step="1"></div>
+    <aside class="notes">Ansage nur: In den Farben steckt ein Wort aus vier Buchstaben, schreibt mit. Dann Start drücken: 15 Farben, je gut eine Sekunde. Danach den Saal fragen, welches Wort es war. Es kommen verschiedene Antworten, und alle sind vertretbar. Weiterschalten zeigt die Auflösung: In der Folge stecken MATE, TEAM, MEAT und TAME, gesendet wurde MEAT. Ohne Absprache hatte der Raum keine Chance, und euer Empfänger auch nicht.</aside>
+  </section>
+
+  <section class="slide listener" data-round="2" data-on-show="listenerReset">
+    <h2>round two: the word starts after red blue red blue red blue</h2>
+    <div class="lis-field"></div>
+    <div class="lis-side">
+      <div>
+        <div class="key"><span class="c-r"></span><span class="keep-case">M</span></div>
+        <div class="key"><span class="c-g"></span><span class="keep-case">E</span></div>
+        <div class="key"><span class="c-b"></span><span class="keep-case">A</span></div>
+        <div class="key"><span class="c-y"></span><span class="keep-case">T</span></div>
+      </div>
+      <button type="button" class="lis-start">start</button>
+    </div>
+    <span data-step="1"></span>
+    <div class="lis-recap" data-step="1"></div>
+    <aside class="notes">Dieselbe Aufgabe, aber jetzt mit einer Absprache, die vorher feststeht: Das Wort beginnt nach Rot Blau Rot Blau Rot Blau. 19 Farben. Diesmal nennt der Saal dasselbe Wort, TEAM. Woran lag es? An der vereinbarten Folge vor dem Wort.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>you just used a preamble</h2>
+    <div class="figure" id="fig-preamble-round"></div>
+    <div class="punch">a preamble carries no information; it only says "from here on".</div>
+    <aside class="notes">Erst jetzt der Name. Eine Präambel ist ein vereinbartes, auffälliges Muster vor der Nachricht, hier dieselbe Folge wie eben in Runde zwei, mit TEAM dahinter. Sie ersetzt den Server, der bisher „jetzt“ gesagt hat. Zwei Eigenschaften machen sie brauchbar: Sie ist vereinbart, und sie kommt im Rauschen nicht vor. Deshalb besteht sie aus aktiven Farben und nicht aus Hell und Dunkel, denn eine ausgeschaltete LED sieht für den Sensor genauso aus wie der Raum. Die Vorlage von Challenge 2 zeigt dieselbe Falle: Dort ist das Leerzeichen fünfmal off, und ohne Startsignal kann ein Empfänger dieses Leerzeichen nicht vom Raum unterscheiden.</aside>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="statement">could we use a single symbol for the preamble?</div>
+    </div>
+    <aside class="notes">Kurz in den Raum fragen, nicht auflösen. Sechs Symbole kosten Zeit, ein einzelnes wäre billiger. Die nächste Folie zeigt, was dann passiert.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawOneRed" data-on-step="drawOneRed">
+    <h2>one red is not a start</h2>
+    <div class="figure" id="fig-one-red"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="1">the longer the pattern, the more rarely chance builds it.</div>
+    <aside class="notes">Oben ein Empfänger, dessen Anfangsmuster ein einzelnes Rot ist: Im Raumlicht entsteht ein rötlicher Wert immer wieder von selbst, durch eine Lampe oder einen Schatten, und an jeder dieser Stellen meldet er „Nachricht beginnt“. Drei Fehlstarts, bevor die echte Nachricht überhaupt kommt. Am Sensor zu drehen hilft nicht, weil Rauschen und Signal gleich mitgehen. Im nächsten Schritt dasselbe Rauschen, aber das Muster ist Rot-Blau dreimal: Das baut der Zufall praktisch nie, und der Empfänger findet den Anfang genau einmal. Wenn die Werte rein zufällig wären, zählte nur die Länge: Jedes bestimmte Muster aus sechs Symbolen ist gleich selten. Raumlicht ist aber nicht zufällig, es ändert sich langsam und bleibt lange auf einem Wert. Sechsmal dieselbe Farbe oder sechsmal aus kann der Raum deshalb liefern, ein ständiger Wechsel zwischen zwei aktiven Farben nicht.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>what if the data looks like the start?</h2>
+    <div class="figure" id="fig-lookalike"></div>
+    <div class="punch">your specification has to say what happens then, and there is more than one good answer.</div>
+    <aside class="notes">Rot-Blau dreimal kann auch mitten in den Daten stehen. Ein Empfänger, der dauernd nach dem Muster sucht, hält das für einen neuen Anfang, verwirft, was er hatte, und beginnt mittendrin neu. Eine längere Präambel senkt nur die Wahrscheinlichkeit. Was wirklich hilft: nur im Warten nach dem Muster suchen, ein Längenfeld senden und zählen statt suchen, oder eine Farbe für den Rahmen reservieren und aus den Daten streichen. Ihr entscheidet euch für eine Antwort und schreibt sie auf.</aside>
+  </section>
+
+  <!-- ================= part 3: the end ================= -->
+
+  <section class="slide part" data-part="the end">
+    <aside class="notes">Der Anfang steht. Jetzt das andere Ende.</aside>
+  </section>
+
+  <section class="slide listener" data-round="3" data-on-show="listenerReset">
+    <h2>round three: two words of any length, each after the pattern</h2>
+    <div class="lis-field"></div>
+    <div class="lis-side">
+      <div>
+        <div class="key"><span class="c-r"></span><span class="keep-case">M</span></div>
+        <div class="key"><span class="c-g"></span><span class="keep-case">E</span></div>
+        <div class="key"><span class="c-b"></span><span class="keep-case">A</span></div>
+        <div class="key"><span class="c-y"></span><span class="keep-case">T</span></div>
+      </div>
+      <button type="button" class="lis-start">start</button>
+    </div>
+    <span data-step="1"></span>
+    <div class="lis-recap" data-step="1"></div>
+    <aside class="notes">Wieder beginnt jedes Wort nach Rot Blau Rot Blau Rot Blau, aber die Wörter dürfen jetzt beliebig lang sein. 24 Farben. Danach fragen: Welche zwei Wörter waren es? Das erste ist klar, EAT, denn danach kommt das Muster wieder. Beim zweiten gehen die Antworten auseinander: TEA, TEAM oder TEAMEAT. Gesendet wurde TEAM, aber nichts im Licht sagt, wo es aufhört: Das nächste Muster beendet das erste Wort, das letzte beendet nichts.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawFraming" data-on-step="drawFraming">
+    <h2>two ways to mark the end</h2>
+    <div class="figure" id="fig-framing"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="1">neither is the right one: you pick one and write it down.</div>
+    <aside class="notes">Zwei Möglichkeiten, beide mit HI. Oben ein Längenfeld: Nach der Präambel sagt eine Gruppe aus drei Symbolen, wie viele Zeichen folgen, und der Empfänger zählt mit. Die Zahl steht in den Ziffern der drei Farben: Rot 0, Grün 1, Blau 2, also Rot Rot Blau gleich 0 mal 9 plus 0 mal 3 plus 2 gleich 2. Unten eine Endmarke: ein vereinbartes Symbol nach dem letzten Zeichen, hier Weiß, und der Empfänger liest, bis es kommt. Im nächsten Schritt, was jede bringt und was sie kostet. Beim Längenfeld darf der Text jedes Symbol enthalten, aber das Feld muss fehlerfrei ankommen, sonst schneidet der Empfänger die ganze Nachricht falsch ab, und drei Symbole in drei Farben zählen nur bis 26. Bei der Endmarke darf die Nachricht beliebig lang sein, aber Weiß darf im Text nie vorkommen; mit drei Farben für den Text ist Weiß eine vierte Farbe, die nur das Ende markiert.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>why one white is enough at the end</h2>
+    <div class="content">
+      <div class="icon-list">
+        <div><svg viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.850-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg><span>the start has to be found in the room's light, for as long as the receiver waits, so it needs a long pattern.</span></div>
+        <div data-step="1"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.770a2 2 0 0 0-.453-.618A5.980 5.980 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></svg><span>the end comes while reading, among the sender's own symbols, and white never appears in the text.</span></div>
+        <div data-step="2"><svg viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.960 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg><span>only a disturbance in the middle of a message could look like white, and then that message is broken anyway.</span></div>
+      </div>
+    </div>
+    <aside class="notes">Die naheliegende Frage: Ist ein einzelnes Weiß nicht viel zu leicht zufällig dabei, wo wir für den Anfang sechs Symbole brauchten? Nein, weil die beiden Stellen verschieden sind. Den Anfang sucht der Empfänger im Raumlicht, und zwar die ganze Zeit, die er wartet; dort muss das Muster etwas sein, was der Raum nicht baut. Die Endmarke dagegen kommt, während er liest, und dann liest er im Takt nur die Symbole des Senders. Weiß kommt im Text nie vor, also ist es dort eindeutig. Nur eine Störung mitten in der Nachricht könnte wie Weiß aussehen, und dann ist die Nachricht ohnehin kaputt.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawCost" data-on-step="drawCost">
+    <h2>what the frame costs</h2>
+    <div class="figure" id="fig-cost"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="1">the frame costs every message the same, so short messages pay most.</div>
+    <aside class="notes">Jetzt, wo Anfang und Ende stehen, der Preis. Ein Team mit drei Farben und drei Symbolen je Zeichen, Präambel sechs Symbole, Endmarke ein Weiß. BUSY FROGS DANCE sind 16 Zeichen, also 48 Symbole Text, dazu 7 Symbole Rahmen: 55 gesendet, 7 davon ohne Text, etwa 13 Prozent. Nächster Schritt, HI: 6 Symbole Text und dieselben 7 Symbole Rahmen, also 7 von 13, etwa 54 Prozent. Die Tafel zählt Zeichen pro Sekunde, und der Rahmen ist Zeit, in der kein Zeichen ankommt. Deshalb lieber wenige lange Nachrichten als viele kurze.</aside>
+  </section>
+
+  <section class="slide readings">
+    <h2>your receiver has just recognized red</h2>
+    <div class="content">
+      <div class="given"><span class="sq r" style="width: 80px; height: 80px"></span></div>
+      <div class="reading-list">
+        <div data-step="1"><span class="cue">while waiting</span>room light, or part of the preamble</div>
+        <div data-step="2"><span class="cue">while reading</span>a symbol of the text</div>
+        <div data-step="3"><span class="cue">what decides</span>the state, not the reading</div>
+      </div>
+    </div>
+    <aside class="notes">Was soll der Empfänger mit diesem Rot anfangen? Aus dem Messwert allein lässt sich das nicht entscheiden. Solange er wartet, ist es Raumlicht oder ein Stück Präambel; solange er liest, ist dasselbe Rot ein Symbol des Texts. Derselbe Messwert verlangt je nach Vorgeschichte eine andere Reaktion, also braucht der Empfänger ein Gedächtnis: einen Zustand.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawStates" data-on-step="drawStates">
+    <h2>two states</h2>
+    <div class="figure" id="fig-states"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="2">forget the way back, and your receiver reads exactly one message.</div>
+    <aside class="notes">Zwei Zustände. Solange der Empfänger wartet, sucht er nur nach der Präambel und verwirft jede Farbe, die nicht dazu passt. Ist die Präambel vollständig, wechselt er ins Lesen, und ab da behält er jede Farbe als Text, bis die Endmarke kommt. Im letzten Schritt der wichtigste Pfeil: Die Endmarke bringt ihn zurück ins Warten, nachdem er die Nachricht ausgegeben und geleert hat. Ohne diesen Rückweg liest er genau eine Nachricht.</aside>
+  </section>
+
+  <section class="slide trace">
+    <h2>a state is only a variable</h2>
+    <div class="content">
+      <div class="code trace-code tiny" data-language="python">
+        <div>PREAMBLE = ["red", "blue", "red", "blue", "red", "blue"]</div>
+        <div>END = "white"</div>
+        <div></div>
+        <div>state = "waiting"</div>
+        <div>seen = []</div>
+        <div>message = []</div>
+        <div>while True:</div>
+        <div>    color = receive_symbol()</div>
+        <div>    if state == "waiting":</div>
+        <div>        seen = (seen + [color])[-6:]</div>
+        <div>        if seen == PREAMBLE:</div>
+        <div>            state = "reading"</div>
+        <div>    elif state == "reading":</div>
+        <div>        if color == END:</div>
+        <div>            print(message)</div>
+        <div>            state = "waiting"</div>
+        <div>            message = []</div>
+        <div>        else:</div>
+        <div>            message.append(color)</div>
+      </div>
+      <div class="trace-states">
+        <div data-line="6"><div class="tv"><span class="k">received</span><span><span class="none">[ ]</span></span><span class="k">color</span><span><span class="none">–</span></span><span class="k ch">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="none">[ ]</span></span><span class="k ch">message</span><span><span class="none">[ ]</span></span><span class="k ch">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">before the first symbol</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span></span><span class="k ch">color</span><span><span class="sq o"></span>off</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="none">[ ]</span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">the next color comes in</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span></span><span class="k">color</span><span><span class="sq o"></span>off</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">waiting: keep the last six colors</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k ch">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k ch">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k ch">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq o"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="10"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>waiting</span><span class="k ch">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">"off" has dropped out</span></div></div>
+        <div data-line="12"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k ch">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">the last six are the preamble</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="none">[ ]</span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">the next color, now in reading</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span></span><span class="k ch">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">the same red is now text</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k ch">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span></span><span class="k ch">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span></span><span class="k">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span></span><span class="k">color</span><span><span class="sq b"></span>blue</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span></span><span class="k ch">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">three symbols: H</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span></span><span class="k ch">color</span><span><span class="sq g"></span>green</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span></span><span class="k">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span></span><span class="k">color</span><span><span class="sq g"></span>green</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span></span><span class="k ch">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span></span><span class="k">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span></span><span class="k ch">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span></span><span class="k ch">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span></span><span class="k">as text</span><span class="keep-case">H</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="19"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span></span><span class="k">color</span><span><span class="sq r"></span>red</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span></span><span class="k ch">as text</span><span class="keep-case">HI</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">three more: I</span></div></div>
+        <div data-line="8"><div class="tv"><span class="k ch">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span><span class="sq w s"></span></span><span class="k ch">color</span><span><span class="sq w"></span>white</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span></span><span class="k">as text</span><span class="keep-case">HI</span><span class="k">printed</span><span><span class="none">–</span></span><span class="note">&nbsp;</span></div></div>
+        <div data-line="15"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span><span class="sq w s"></span></span><span class="k">color</span><span><span class="sq w"></span>white</span><span class="k">state</span><span>reading</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span></span><span class="k">as text</span><span class="keep-case">HI</span><span class="k ch">printed</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span><span class="txt keep-case">= HI</span></span><span class="note">the end marker: print it</span></div></div>
+        <div data-line="16"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span><span class="sq w s"></span></span><span class="k">color</span><span><span class="sq w"></span>white</span><span class="k ch">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k">message</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span></span><span class="k">as text</span><span class="keep-case">HI</span><span class="k">printed</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span><span class="txt keep-case">= HI</span></span><span class="note">the way back</span></div></div>
+        <div data-line="17"><div class="tv"><span class="k">received</span><span><span class="sq o s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq r s"></span><span class="sq b s"></span><span class="sq b s"></span><span class="sq g s"></span><span class="sq r s"></span><span class="sq r s"></span><span class="sq w s"></span></span><span class="k">color</span><span><span class="sq w"></span>white</span><span class="k">state</span><span>waiting</span><span class="k">seen</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span><span class="sq r"></span><span class="sq b"></span></span><span class="k ch">message</span><span><span class="none">[ ]</span></span><span class="k ch">as text</span><span class="keep-case"><span class="none">–</span></span><span class="k">printed</span><span><span class="sq r"></span><span class="sq b"></span><span class="sq b"></span><span class="sq g"></span><span class="sq r"></span><span class="sq r"></span><span class="txt keep-case">= HI</span></span><span class="note">ready for the next message</span></div></div>
+      </div>
+    </div>
+    <aside class="notes">Neunzehn Zeilen, und keine davon ist schwer: eine Variable state, eine Endlosschleife, je Zustand ein Zweig. receive_symbol ist eure Funktion aus Challenge 2 und gibt bei jedem Aufruf die nächste Farbe zurück, im Takt des Senders. Rechts steht in jedem Schritt jede Variable, gelb ist, was sich gerade geändert hat; received zeigt alles, was bisher ankam, und „as text“ die Nachricht nach dem Codebuch gelesen. Für jede Farbe zwei Schritte: erst receive_symbol, dann die Zeile, in der sie landet. Erst sieht der Empfänger den Raum, als off gelesen. Bei der siebten Farbe fällt off aus seen heraus, und seen ist genau die Präambel: state wird reading. Ab da ist dasselbe Rot Text und wird angehängt, drei Symbole für H, drei für I. Dann Weiß, die Endmarke: Ausgabe von HI, dann die zwei Zeilen, die bei der Abnahme am häufigsten fehlen, zurück auf waiting und message leeren. Fehlen sie, gibt der Empfänger die erste Nachricht richtig aus, bleibt aber in reading und hängt alles Weitere an.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawNoEnd" data-on-step="drawNoEnd">
+    <h2>when the end never comes</h2>
+    <div class="figure" id="fig-no-end"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="1">it does not lose this message; it loses every message from now on.</div>
+    <aside class="notes">Jetzt die dritte Frage von vorhin. Oben, was gesendet wird: Präambel, Nachricht, Endmarke Weiß, später die nächste Nachricht. Unten, was ankommt: Mitten in der ersten Nachricht hält jemand eine Hand in den Strahl, der Rest und mit ihm die Endmarke kommen nie an. Der naheliegende Gedanke: schade, diese Nachricht ist verloren. Falsch. Der Empfänger steht auf reading und sucht die Präambel gar nicht mehr, denn danach sucht er nur im Warten. Die nächste Nachricht beginnt sauber mit ihrem Muster, und er übergeht sie.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>how the receiver can notice that something went wrong</h2>
+    <div class="content">
+      <div class="icon-list">
+        <div><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>the end marker has not come after an agreed time or number of symbols</span></div>
+        <div data-step="1"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>off or room light while reading, although the sender only sends active colors</span></div>
+        <div data-step="2"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>the preamble appears again in the middle of reading</span></div>
+        <div data-step="3"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>a check at the end, such as the number of characters, does not match what arrived</span></div>
+      </div>
+    </div>
+    <span data-step="4"></span>
+    <div class="punch" data-step="4">whichever sign you choose, the abort rule is the same: discard, mark it, back to waiting.</div>
+    <aside class="notes">Die Wartezeit ist nur ein Weg. Ein Empfänger kann einen Fehler auch an Dingen erkennen, die im Normalfall nie vorkommen. Erstens die Zeit oder Zahl von Symbolen ohne Endmarke. Zweitens ein Messwert, den der Sender nie schickt: Wenn euer Codebuch nur aktive Farben verwendet, heißt off oder Raumlicht mitten im Lesen, dass der Strahl unterbrochen ist; das merkt der Empfänger sofort und nicht erst nach einer Wartezeit. Drittens die Präambel mitten im Lesen: Wenn das Muster in den Daten nicht vorkommen kann, beginnt hier eine neue Nachricht, und die alte war unvollständig. Viertens eine Prüfung am Ende, etwa die Zahl der Zeichen, die mitgeschickt wird; stimmt sie nicht, war etwas falsch. Welches Zeichen ihr auch nehmt, die Reaktion ist dieselbe: verwerfen oder als Bruchstück kennzeichnen und zurück ins Warten. Eine halbe Nachricht, die als ganze durchgeht, ist schlimmer als keine.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>what a running receiver needs to know</h2>
+    <ul class="checks">
+      <li data-check="1">where a message starts: after the preamble</li>
+      <li data-check="2">where it ends: at the end marker, or after the counted characters</li>
+      <li data-check="3">what to do when something goes wrong: an abort rule</li>
+    </ul>
+    <aside class="notes">Die drei Fragen vom Anfang, jetzt mit Antwort. Jede Antwort ist eine Entscheidung, die in eure Spezifikation gehört.</aside>
+  </section>
+
+  <!-- ================= part 4: the agreement ================= -->
+
+  <section class="slide part" data-part="the agreement">
+    <aside class="notes">Alles, was jetzt kommt, steht in einem Dokument, nicht im Code.</aside>
+  </section>
+
+  <section class="slide">
+    <div class="content">
+      <div class="statement">a protocol is an agreement someone else can implement</div>
+      <div class="sidenote" style="margin-top: 60px">symbols, start, end, timing and the failure case, all settled before the first symbol.</div>
+    </div>
+    <aside class="notes">Nichts daran versteht sich von selbst. Die Probe ist nicht, ob es zwischen euren eigenen beiden Geräten läuft. Die Probe ist, ob jemand, der euch nicht kennt, allein nach eurer Beschreibung einen Empfänger bauen kann.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawSpec" data-on-step="drawSpec">
+    <h2>the test for your specification</h2>
+    <div class="figure" id="fig-spec"></div>
+    <span data-step="1"></span>
+    <div class="punch" data-step="1">the test: could a team that has never met you build your receiver from this text alone?</div>
+    <aside class="notes">Diese Spezifikation sieht vollständig aus: Symbole, Anfang, Codebuch, Ende. Fragt den Saal, was fehlt, bevor ihr weiterschaltet. Zwei Dinge fehlen. Ohne Symboldauer kann ein fremdes Team nicht einmal die Präambel zuverlässig abtasten. Und ohne eine Regel für den Fehlerfall verhält sich jede Umsetzung anders, sobald etwas schiefgeht. Für euch sind beide selbstverständlich, und genau deshalb schreibt sie niemand auf.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>one complete example says more than a page of prose</h2>
+    <div class="figure" id="fig-hi"></div>
+    <aside class="notes">HI, ausgeschrieben als alles, was der Sender überträgt: Rot-Blau dreimal als Präambel, dann Rot Blau Blau für H und Grün Rot Rot für I nach dem Codebuch mit drei Farben, dann Weiß als Endmarke. Wer so ein Beispiel in seine Spezifikation schreibt, erspart dem anderen Team die meisten Missverständnisse, denn jede Unklarheit im Text löst sich am Beispiel auf.</aside>
+  </section>
+
+  <section class="slide">
+    <img class="photo" src="img/containers.jpg" alt="A container port at night from above, rows of stacked shipping containers under floodlights and a gantry crane lifting one container">
+    <div class="photo-text" style="width: 760px">a standard is an agreement between people, not a technical necessity</div>
+    <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
+    <aside class="notes">Der Seecontainer ist das Beispiel. Erst als sich alle auf dieselben Maße einigten, wurde daraus Welthandel, nicht weil diese Maße die besten waren, sondern weil es dieselben waren. So entstehen Standards wirklich: nicht am Reißbrett, sondern aus dem Vergleich funktionierender Lösungen. Das Transmission Control Protocol, das den größten Teil des Internetverkehrs trägt, ist 1981 genau so ein Dokument geworden, RFC 793. Was unterhalb des Rahmens liegt, Farben, Tempo, Kalibrierung, bleibt auch mit einem gemeinsamen Rahmen eure Sache.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawHttp" data-on-step="drawHttp">
+    <h2>an <span class="keep-case">HTTP</span> request is a frame, too</h2>
+    <div class="figure" id="fig-http"></div>
+    <span data-step="1"></span>
+    <span data-step="2"></span>
+    <div class="punch" data-step="1"><span class="keep-case">HTTP</span> ends its headers with an empty line and its body with a length field.</div>
+    <aside class="notes">Jedes Mal, wenn euer Browser eine Seite lädt oder ein Formular abschickt, schickt er so eine Anfrage nach dem Hypertext Transfer Protocol. Sie ist Text, Zeile für Zeile. Oben die Anfragezeile: die Methode, hier POST, also „ich schicke dir etwas“, dann der Pfad und die Version. Darunter die Kopfzeilen, je Zeile ein Name und ein Wert. Fragt den Saal, bevor ihr weiterschaltet: Woran erkennt der Server, wo die Kopfzeilen enden und wie lang der Rest ist? Antwort: Eine Leerzeile beendet die Kopfzeilen, das ist eine Endmarke, und sie geht, weil eine Kopfzeile nie leer ist. Der Rumpf dagegen darf alles enthalten, auch Leerzeilen, deshalb sagt Content-Length vorher, wie viele Bytes kommen: ein Längenfeld. HTTP verwendet also beide Wege, die ihr eben kennengelernt habt, jeweils dort, wo er passt. Im letzten Schritt: was wirklich über die Leitung geht. Anfragezeile und Kopfzeilen sind ASCII, ein Codebuch wie eures, nur mit 0 und 1 und acht Stellen: ein Byte je Zeichen, H ist die Dezimalzahl 72, also 01001000. Jede Zeile endet mit den zwei Bytes CR und LF, die Leerzeile besteht nur aus ihnen; der Server sucht also eigentlich nach CR LF CR LF. Den Rumpf kodiert, was Content-Type nennt, hier UTF-8, und Content-Length zählt Bytes, nicht Zeichen: ein ä wären zwei. Das gilt für HTTP/1.1; HTTP/2 und HTTP/3 schicken binäre Rahmen mit einem Längenfeld vorne.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawLayers" data-on-step="drawLayers">
+    <h2>frames inside frames</h2>
+    <div class="figure" id="fig-layers"></div>
+    <span data-step="1"></span>
+    <span data-step="2"></span>
+    <span data-step="3"></span>
+    <div class="punch" data-step="3">every layer puts its own frame around what the layer above hands it, with the same ideas as your receiver.</div>
+    <aside class="notes">Die Anfrage geht nicht allein durchs Netz, sondern in mehreren Rahmen ineinander, von unten nach oben aufgebaut. Ethernet im Kabel oder WLAN beginnt jeden Rahmen mit einer Präambel, sieben Bytes 10101010, genau unsere Idee, damit der Empfänger den Takt findet und weiß: jetzt geht es los. Am Ende steht eine Prüfsumme, die Prüfung am Ende. IP trägt das Paket durchs Internet; sein Kopf enthält die Adressen und die Gesamtlänge, ein Längenfeld. TCP nummeriert jedes Byte; der Empfänger bestätigt, was angekommen ist, und was fehlt, schickt der Sender noch einmal. Das ist die Antwort auf die Frage, was bei einem Fehler geschieht. TCP liefert einen Strom von Bytes ohne Nachrichtengrenzen, und deshalb braucht HTTP ganz oben wieder seinen eigenen Rahmen. Jede Schicht stellt sich unsere drei Fragen selbst: wo beginnt es, wo endet es, was tun bei Fehlern.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>what to take away</h2>
+    <ul class="checks">
+      <li data-check="1">a stream of readings without a frame means nothing</li>
+      <li data-check="2">a preamble of active colors, several symbols long, marks the start</li>
+      <li data-check="3">length field or end marker: each has its price</li>
+      <li data-check="4">the frame costs every message the same symbols</li>
+      <li data-check="5">a state decides what a reading means, and the way back matters</li>
+      <li data-check="6">without an abort rule one break costs every later message</li>
+    </ul>
+    <aside class="notes">Sechs Sätze zum Mitnehmen, und jeder davon gehört als Entscheidung in eure Spezifikation.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>reflect</h2>
+    <div class="content">
+      <div class="lines spaced">
+        <div>which of your colors could you reserve for the end, and what does that cost your codebook?</div>
+        <div data-step="1">how would your receiver notice that a message broke off?</div>
+        <div data-step="2">what would a team that never met you need to know to build your receiver?</div>
+      </div>
+    </div>
+    <aside class="notes">Drei Fragen, in Ruhe zu zweit. Die erste führt zurück zur Endmarke, die zweite zu den Zeichen für einen Fehler und die dritte zur Probe für die Spezifikation.</aside>
+  </section>
+
+</div>
+<script src="../../stagekit/draw.js?v=0.15.0-9e4bce"></script>
+<script src="../../stagekit/anim.js?v=0.15.0-9e4bce"></script>
+<script src="figures.js?v=6"></script>
+<script src="deck.js?v=5"></script>
+<script src="../../stagekit/stagekit.js?v=0.15.0-9e4bce"></script>
+</body>
+</html>
