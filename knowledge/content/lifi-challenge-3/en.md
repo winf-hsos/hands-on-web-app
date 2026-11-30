@@ -495,8 +495,10 @@ and starts too early, or while waiting it measures right on the changes of
 color and never recognizes the preamble. A receiver that takes darkness for
 the end cuts the message at the first space if the codebook sends it as all
 off. The receiver does not recognize the end and the run stops after 15
-seconds, or `receive_message` returns too late and misses the beginning of the
-next message, which can come after only two seconds. And a variable outside
+seconds. If it recognizes the end only long after the last letter, say after
+several seconds of darkness, the run does not get slower, because the clock
+stops with the sender, but it comes close to the limit of 15 seconds. And a
+variable outside
 `receive_message` that keeps the state of the previous message mixes it into
 the next one.
 

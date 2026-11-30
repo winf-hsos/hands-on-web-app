@@ -507,9 +507,10 @@ Präambel und beginnt zu früh, oder er misst im Warten genau auf den
 Farbwechseln und erkennt die Präambel nie. Ein Empfänger, der Dunkelheit für
 das Ende hält, schneidet die Nachricht am ersten Leerzeichen ab, wenn das
 Codebuch es als lauter Aus sendet. Der Empfänger erkennt das Ende nicht, und der Lauf
-bricht nach 15 Sekunden ab, oder `receive_message` kehrt zu spät zurück und
-verpasst den Anfang der nächsten Nachricht, die schon nach zwei Sekunden
-kommen kann. Und eine Variable außerhalb von `receive_message`, die den Stand
+bricht nach 15 Sekunden ab. Erkennt er es erst lange nach dem letzten
+Zeichen, etwa nach mehreren Sekunden Dunkelheit, wird der Lauf dadurch nicht
+langsamer, weil die Uhr beim Sender stoppt, aber er kommt der Grenze von 15
+Sekunden nahe. Und eine Variable außerhalb von `receive_message`, die den Stand
 der vorigen Nachricht behält, mischt ihn in die nächste.
 
 **Für Schnelle:** Macht die Marken so kurz, wie es eure Messungen erlauben,
