@@ -476,6 +476,14 @@ Kalibrierung nach der Reihenfolge geht, dazu `SYMBOL_RATE`, `CODEBOOK` und
 anderen Teams braucht. Eure eigene `listener.py` bleibt, wie sie ist, denn
 sie ist der Sender, den das andere Team liest.
 
+**Vor dem Interop-Lauf testen.** In die neue Datei kommt auch ein
+`send_message` nach der Spezifikation des anderen Teams. Dann läuft die Datei
+für sich wie gewohnt, ohne `partner=`, also mit `simulate=True`, mit `text=`
+oder mit beiden Geräten an einem Laptop. Liest euer Empfänger eure eigene
+Fassung des fremden Senders, habt ihr die Spezifikation verstanden. Scheitert
+der Interop-Lauf trotzdem, zeigt der Unterschied zwischen eurem
+`send_message` und dem des anderen Teams, wo die Spezifikation unklar war.
+
 **Den Interop-Test starten.** Er braucht zwei Laptops mit je einem Gerät, und
 beide brauchen WLAN. Jede Seite trägt in die letzte Zeile den Namen des
 jeweils anderen Teams ein, so wie er auf der
@@ -492,9 +500,7 @@ empfangende Team startet die nachgebaute Datei und antwortet `r`. Der
 Kursserver paart die beiden Laptops, und der Test läuft wie gewohnt mit
 Kalibrierung, drei Nachrichten vom Server und geheimer Pause. Danach tauscht
 ihr die Rollen, sodass das andere Team sendet und eures empfängt. `text=` und
-`simulate=True` gehen mit `partner=` nicht, deshalb sollte euer eigenes Paar
-aus Sender und Empfänger fehlerfrei laufen, bevor ihr mit dem anderen Team
-testet.
+`simulate=True` gehen mit `partner=` nicht, dafür ist der Test davor da.
 
 Kommen alle drei Nachrichten eines Laufs ohne Fehler an, hakt die
 Challenge-Tafel unter Challenge 3 von selbst „read another team“ beim

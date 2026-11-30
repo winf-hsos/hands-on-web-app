@@ -464,6 +464,14 @@ order, as well as `SYMBOL_RATE`, `CODEBOOK` and `LENGTH`, and write
 `receive_message` with everything the other team's method needs. Your own
 `listener.py` stays as it is, because it is the sender the other team reads.
 
+**Testing before the interop run.** The new file also gets a `send_message`
+that follows the other team's specification. Then the file runs on its own as
+usual, without `partner=`, that is with `simulate=True`, with `text=` or with
+both devices on one laptop. Once your receiver reads your own version of the
+other team's sender, you have understood the specification. If the interop
+run still fails, the difference between your `send_message` and the other
+team's shows where the specification was unclear.
+
 **Running the interop test.** It takes two laptops with one device each, and
 both need WLAN. Each side enters the name of the other team in its last line,
 as it appears on the
@@ -480,8 +488,7 @@ receiving team starts the file it built and answers `r`. The course server
 pairs the two laptops, and the test runs as usual with the calibration, three
 messages from the server and the secret pause. Then you swap roles, so that
 the other team sends and yours receives. `text=` and `simulate=True` do not
-work with `partner=`, so your own pair of sender and receiver should run
-without errors before you test with the other team.
+work with `partner=`, which is what the test before is for.
 
 When all three messages of a run arrive without a mistake, the challenge
 board ticks "read another team" for the receiving team and "was read" for the
