@@ -10,7 +10,7 @@ topics: [working-with-the-computer, programming-with-python]
 modules: [dup]
 project: lifi
 status: published
-updated: 2026-11-08
+updated: 2026-11-30
 ---
 
 Ein Modul ist in Python ein Stück fertiger Programmcode, das ihr mit einer
@@ -289,6 +289,34 @@ holt nur einen Satz vom Server, und `text="HELLO WORLD"` schickt ab Version
 0.9.1 euren eigenen Text, eine Liste von Texten nacheinander. Ein Lauf mit
 eigenem Text braucht beide Geräte an einem Laptop und fragt den Server nicht,
 und jedes Zeichen darin muss im `CODEBOOK` stehen.
+
+### Der Test für Challenge 3
+
+Ab Version 0.10.0 führt `run_test` mit `listen=True` den Test für
+[[lifi-challenge-3]] aus. An die Stelle von `send_text` und `receive_text`
+treten in der letzten Zeile `send_message` und `receive_message`, und der
+Empfänger bekommt weder einen gemeinsamen Start noch die Zahl der Zeichen:
+
+```python static
+def send_message(text):         # Anfang markieren, send_text(text), Ende markieren
+    ...
+
+def receive_message():          # warten, Anfang erkennen, bis zum Ende lesen
+    return ""
+
+run_test(send_message, receive_message, calibrate, symbols=COLORS, codebook=CODEBOOK,
+         gain=GAIN, integration_time=INTEGRATION_TIME, listen=True)
+```
+
+Nach der Kalibrierung kommen drei Nachrichten aus einem bis fünf Wörtern. Für
+jede ruft `run_test` zuerst `receive_message` auf, und der Sender beginnt erst
+nach einer geheimen Pause, vor der ersten Nachricht 3 bis 15 Sekunden, vor
+jeder weiteren 2 bis 6, während die LED aus ist. Die Uhr läuft vom Beginn des
+Senders, bis `send_message` zurückkehrt. Kehrt `receive_message` nicht binnen
+15 Sekunden nach dem Ende des Senders zurück, bricht der Lauf ab und kann
+nicht zählen. Zum Üben gibt es `messages=1`, `text=` wie in Challenge 2 und
+`simulate=True`, das den ganzen Test ohne Gerät mit einer simulierten LED und
+einem simulierten Sensor ausführt; auch diese Läufe zählen nie.
 
 ## Das Messprotokoll und das Cockpit
 

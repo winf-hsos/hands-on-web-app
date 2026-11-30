@@ -3,7 +3,7 @@ title: "The course module `lifi_hardware`"
 summary: >-
   What the Python module lifi_hardware takes off your hands and what it deliberately leaves visible, how you address LED and sensor with it, and what its measurement log records.
 translation_of: de
-based_on: 2026-11-08
+based_on: 2026-11-30
 ---
 
 In Python, a module is a piece of finished program code that you pull into
@@ -283,6 +283,34 @@ Two arguments help with practising, and runs with them never count:
 one after the other. A run with your own text needs both devices on one laptop
 and does not ask the server, and every character in it has to be in the
 `CODEBOOK`.
+
+### The test for challenge 3
+
+From version 0.10.0 on, `run_test` with `listen=True` runs the test for
+[[lifi-challenge-3]]. In the last line `send_message` and `receive_message`
+take the place of `send_text` and `receive_text`, and the receiver gets
+neither a shared start nor the number of characters:
+
+```python static
+def send_message(text):         # mark the beginning, send_text(text), mark the end
+    ...
+
+def receive_message():          # wait, recognize the beginning, read until the end
+    return ""
+
+run_test(send_message, receive_message, calibrate, symbols=COLORS, codebook=CODEBOOK,
+         gain=GAIN, integration_time=INTEGRATION_TIME, listen=True)
+```
+
+After the calibration come three messages of one to five words. For each one
+`run_test` first calls `receive_message`, and the sender begins only after a
+secret pause, 3 to 15 seconds before the first message and 2 to 6 before each
+of the others, while the LED is off. The clock runs from the start of the
+sender until `send_message` returns. If `receive_message` has not returned
+within 15 seconds after the sender finished, the run stops and cannot count.
+For practicing there are `messages=1`, `text=` as in challenge 2, and
+`simulate=True`, which runs the whole test without any device, with a
+simulated LED and a simulated sensor; these runs never count either.
 
 ## The measurement log and the cockpit
 
