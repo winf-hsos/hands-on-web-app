@@ -380,18 +380,20 @@ measurements again when another team is to implement your protocol.
 
 ## Two teams, one protocol
 
-The first step is followed by a second one: your receiver reads the messages
-of another team's sender, and their receiver reads yours. For that, each team
-writes down its method in the template `protocol-template.md` and hands it to
-the other team. Nicolas announces when the pairs are formed.
+The first step is followed by a second one, the interop test: your receiver
+reads the messages of another team's sender, and their receiver reads yours.
+For that, each team writes down its method in the template
+`protocol-template.md` and hands it to the other team. Nicolas announces when
+the pairs are formed.
 
 The template asks exactly about what you forget when you describe your own
-protocol: what happens if the preamble happens to appear inside the message,
-which characters are allowed at all, and how the end is recognized. The most
-useful part is section 8, the complete example, because whoever does not
-understand your text usually understands the example. The check is the same
-as in the lesson [[protocols]]: in your mind, cross out everything you know
-but have not written down, and see whether what remains is enough.
+protocol: in which order the colors stand in `COLORS`, what happens if the
+preamble happens to appear inside the message, which characters are allowed
+at all, and how the end is recognized. The most useful part is section 8, the
+complete example, because whoever does not understand your text usually
+understands the example. The check is the same as in the lesson
+[[protocols]]: in your mind, cross out everything you know but have not
+written down, and see whether what remains is enough.
 
 ```markdown file=protocol-template.md
 # Protocol specification of team ___
@@ -402,22 +404,20 @@ but have not written down, and see whether what remains is enough.
 
 ## 1. The symbols
 
-How many symbols do you use, and which ones are they?
+How many symbols do you use, and which ones are they? List them in the order of your `COLORS`: `run_test` shows them in this order during the calibration, so the other team's `COLORS` needs the same colours in the same order.
 
-| Symbol | Colour values (r, g, b) |
-|---|---|
-| 0 | |
-| 1 | |
+| Symbol | Name in `COLORS` | Colour values (r, g, b) |
+|---|---|---|
+| 0 | | |
+| 1 | | |
 
 ## 2. Calibration
 
-How does it run? How many repetitions per symbol, in which order, how long is each symbol shown?
-
-How does the receiver recognise that the calibration is over and the actual message begins?
+`run_test` shows every colour of `COLORS` once and hands the readings to `calibrate`; that part is the same for everybody. What does your `calibrate` make of the readings, and how does your `receive_symbol` decide which colour it sees? Which `GAIN` and `INTEGRATION_TIME` work for you?
 
 ## 3. Time
 
-How many symbols per second? How long is a symbol shown, and are there pauses in between?
+How many symbols per second (`SYMBOL_RATE`)? How long is a symbol shown, and are there pauses in between?
 
 How do you make sure that sender and receiver still match up even after many symbols?
 
@@ -455,6 +455,41 @@ This example is the most useful part of the whole specification. Whoever does no
 
 Everything you noticed yourselves: quirks, limits, things that can go wrong.
 ```
+
+**Building the receiver for the other team.** Copy your `listener.py` to a new
+file in the same folder, named after the other team, for example
+`listener_team_07.py`. In it, take over from their specification `COLORS`,
+with the same colors in the same order, because the calibration goes by the
+order, as well as `SYMBOL_RATE`, `CODEBOOK` and `LENGTH`, and write
+`receive_message` with everything the other team's method needs. Your own
+`listener.py` stays as it is, because it is the sender the other team reads.
+
+**Running the interop test.** It takes two laptops with one device each, and
+both need WLAN. Each side enters the name of the other team in its last line,
+as it appears on the
+[challenge board](https://lifi.hsos.uber.space/challenges); the course module
+can do that from version 0.11.0 on ([[lifi-hardware]]):
+
+```python static
+run_test(send_message, receive_message, calibrate, symbols=COLORS, codebook=CODEBOOK,
+         gain=GAIN, integration_time=INTEGRATION_TIME, listen=True, partner="team-07")
+```
+
+The sending team starts its own `listener.py` and answers `s`, and the
+receiving team starts the file it built and answers `r`. The course server
+pairs the two laptops, and the test runs as usual with the calibration, three
+messages from the server and the secret pause. Then you swap roles, so that
+the other team sends and yours receives. `text=` and `simulate=True` do not
+work with `partner=`, so your own pair of sender and receiver should run
+without errors before you test with the other team.
+
+When all three messages of a run arrive without a mistake, the challenge
+board ticks "read another team" for the receiving team and "was read" for the
+sending team under challenge 3, by itself. The interop runs appear in both
+teams' cockpits and count neither for the ranking nor for the tick of
+challenge 3. If a message comes out wrong, the mistake can sit in the
+specification as well as in the code: compare section 8 with what the
+receiver read, and talk to the other team.
 
 You do not have to keep anything else, but it helps: your series of
 measurements from task 3 and a list of the mistakes you ran into on the way.

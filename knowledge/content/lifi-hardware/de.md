@@ -318,6 +318,17 @@ nicht zählen. Zum Üben gibt es `messages=1`, `text=` wie in Challenge 2 und
 `simulate=True`, das den ganzen Test ohne Gerät mit einer simulierten LED und
 einem simulierten Sensor ausführt; auch diese Läufe zählen nie.
 
+Ab Version 0.11.0 führt `partner="team-07"` in der letzten Zeile den
+Interop-Test von Challenge 3 mit einem anderen Team aus. Beide Laptops, je
+mit einem Gerät und im WLAN, nennen das andere Team so, wie es auf der
+Challenge-Tafel steht, und der Kursserver paart sie: Die eine Seite sendet mit
+ihrer eigenen `listener.py` und antwortet `s`, die andere empfängt mit einem
+Empfänger, der nach der Spezifikation des anderen Teams gebaut ist, und
+antwortet `r`; danach tauschen sie die Rollen. Ein Lauf mit drei fehlerfreien
+Nachrichten hakt auf der Tafel „read another team“ und „was read“ ab, für die
+Rangfolge zählt er aber nicht. `text=` und `simulate=True` gehen mit
+`partner=` nicht.
+
 ## Das Messprotokoll und das Cockpit
 
 Alles, was euer Gerät macht, schreibt das Kursmodul in eine Datei namens

@@ -312,6 +312,16 @@ For practicing there are `messages=1`, `text=` as in challenge 2, and
 `simulate=True`, which runs the whole test without any device, with a
 simulated LED and a simulated sensor; these runs never count either.
 
+From version 0.11.0 on, `partner="team-07"` in the last line runs the interop
+test of challenge 3 with another team. Both laptops, one device each and both
+in the WLAN, name the other team as it appears on the challenge board, and the
+course server pairs them: one side sends with its own `listener.py` and
+answers `s`, the other receives with a receiver built from the other team's
+specification and answers `r`, and then they swap roles. A run with three
+error-free messages ticks "read another team" and "was read" on the board, but
+it does not count for the ranking. `text=` and `simulate=True` do not work
+with `partner=`.
+
 ## The measurement log and the cockpit
 
 Everything your device does, the course module writes to a file called
