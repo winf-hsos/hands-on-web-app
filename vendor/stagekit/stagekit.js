@@ -30,7 +30,7 @@
   "use strict";
 
   // set by tools/release.py; tools/sync.py and tools/export.py read it from here
-  const VERSION = "0.15.0";
+  const VERSION = "0.17.0";
 
   const $ =(sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -77,7 +77,10 @@
    *   compare    <div class="compare-view" data-stops="50 15 85"><img><img></div>,
    *              before and after with a line between them (see below)
    *   checklist  <ul class="checks"><li data-checked>…</li><li data-check="1">…</li><li>…</li></ul>,
-   *              boxes ticked from the start, on a step, or left open
+   *              boxes ticked from the start, on a step, or left open;
+   *              data-mark="pro|con|problem|idea|caution|stop|do|dont|question|
+   *              info|goal" puts a symbol in
+   *              place of the box, two lists stand side by side
    *
    * stagekit only wraps the pieces of number and quote into a .content block
    * and adds the quotation mark; compare is built further down; everything
@@ -111,20 +114,6 @@
       if (step) state.dataset.step = String(step);
     });
   });
-  // Each observation has its own addressable frame. Picking a measurement uses
-  // the same navigation path as arrows, jumps and the embedded control bar.
-  $$(".slide.measurement .measurements > li", deck).forEach((item) => {
-    const button = $(":scope > button", item);
-    const result = $(":scope > span", item);
-    if (!button || !result) return;
-    const step = Array.from(item.parentElement.children).indexOf(item) + 1;
-    result.dataset.step = String(step);
-    button.addEventListener("click", () => show(index, step));
-    button.addEventListener("keydown", (event) => {
-      // Let the native button activate on Space while it has keyboard focus.
-      if (event.key === " ") event.stopPropagation();
-    });
-  });
   function teachingStep(s) {
     if (s.classList.contains("trace")) {
       const states = $$(".trace-states > [data-line]", s);
@@ -134,36 +123,69 @@
         line.classList.toggle("trace-current", i + 1 === Number(current?.dataset.line));
       });
     }
-    if (s.classList.contains("measurement")) {
-      $$(".measurements > li", s).forEach((item) => {
-        const result = $(":scope > span", item);
-        const button = $(":scope > button", item);
-        if (!result || !button) return;
-        const selected = Number(result.dataset.step) === s._step;
-        // Reserve the result's place even when another observation is chosen.
-        result.classList.toggle("unselected", !selected);
-        button.setAttribute("aria-expanded", String(selected));
-      });
-    }
   }
   // a checklist: each item gets a box, and a tick drawn in SVG, so the export's
   // step check sees nothing move. data-checked ticks it from the start,
   // data-check="2" on step 2; the tick then carries the data-step itself.
+  // Instead of a box an item can carry a symbol: data-mark on the item, or on
+  // the list for all its items. The symbols are line drawings in the colour of
+  // their meaning (stagekit.css); a marked item has no click.
+  const MARKS = {
+    pro: '<path d="M12 4.5v15M4.5 12h15"/>',
+    con: '<path d="M4.5 12h15"/>',
+    problem: '<path d="M13.5 2.5 5.5 13.5h6L10 21.5l8.5-11.5h-6z"/>',
+    idea: '<path d="M9 17c0-3-3.5-4.5-3.5-8.5a6.5 6.5 0 0 1 13 0c0 4-3.5 5.5-3.5 8.5zM9.75 20.5h4.5"/>',
+    caution: '<path d="M12 3 22 20.5H2z M12 9.5v5 M12 17.6v.1"/>',
+    stop: '<path d="M8.2 2.8h7.6l5.4 5.4v7.6l-5.4 5.4H8.2l-5.4-5.4V8.2z M7.5 12h9"/>',
+    do: '<path d="M5 12.5 10 17.5 19 7"/>',
+    dont: '<path d="M6 6l12 12M18 6 6 18"/>',
+    question: '<circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.5-1.5 1.1-1.5 2.1M12 17.2v.1"/>',
+    info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.8M12 7.4v.1"/>',
+    goal: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+  };
+  // Two or more lists on one slide stand side by side, each with its data-title
+  // above it: pros next to cons rather than mixed in one list.
+  $$(".slide.checklist", deck).forEach((s) => {
+    const lists = $$(":scope > ul.checks", s);
+    if (lists.length < 2) return;
+    const row = document.createElement("div");
+    row.className = "check-columns";
+    s.insertBefore(row, lists[0]);
+    lists.forEach((ul) => {
+      const col = document.createElement("div");
+      col.className = "check-column";
+      if (ul.dataset.mark) col.dataset.mark = ul.dataset.mark;
+      if (ul.dataset.title) col.insertAdjacentHTML("afterbegin", `<div class="check-title">${ul.dataset.title}</div>`);
+      // a list that appears on a step brings its title along
+      if (ul.dataset.step) { col.dataset.step = ul.dataset.step; delete ul.dataset.step; }
+      col.appendChild(ul);
+      row.appendChild(col);
+    });
+  });
   $$(".slide.checklist ul.checks", deck).forEach((ul) => {
     const items = $$(":scope > li", ul);
-    ul.classList.toggle("dense", items.length > 5);
+    // side by side, all lists take the small size as soon as one needs it
+    const row = ul.closest(".check-columns");
+    const longest = row ? Math.max(...$$("ul.checks", row).map((l) => $$(":scope > li", l).length)) : items.length;
+    ul.classList.toggle("dense", longest > 5);
     ul.dataset.noAdvance = "1";
     items.forEach((li) => {
-      if ($(".check-box", li)) return;
-      const at = Number(li.dataset.check) > 0 ? Number(li.dataset.check) : undefined;
-      const tick = '<svg class="check-tick" viewBox="0 0 24 24" aria-hidden="true"' +
-                   (at !== undefined ? ` data-step="${at}"` : "") + '><path d="M5 12.5 L10 17.5 L19 7"/></svg>';
-      li.classList.toggle("open", li.dataset.checked === undefined && li.dataset.check === undefined);
+      if ($(".check-box, .mark", li)) return;
       // the text and its .sub stay together as one block next to the box
       const text = document.createElement("span");
       text.className = "check-text";
       while (li.firstChild) text.appendChild(li.firstChild);
       li.append(text);
+      const mark = li.dataset.mark || ul.dataset.mark;
+      if (MARKS[mark]) {
+        li.classList.add("marked", "mark-" + mark);
+        li.insertAdjacentHTML("afterbegin", `<span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true">${MARKS[mark]}</svg></span>`);
+        return;
+      }
+      const at = Number(li.dataset.check) > 0 ? Number(li.dataset.check) : undefined;
+      const tick = '<svg class="check-tick" viewBox="0 0 24 24" aria-hidden="true"' +
+                   (at !== undefined ? ` data-step="${at}"` : "") + '><path d="M5 12.5 L10 17.5 L19 7"/></svg>';
+      li.classList.toggle("open", li.dataset.checked === undefined && li.dataset.check === undefined);
       li.insertAdjacentHTML("afterbegin", `<span class="check-box">${tick}</span>`);
       // in the talk a click on an item ticks it or takes the tick away; the
       // slide forgets this when it is reached again
@@ -1041,6 +1063,46 @@
       slide.appendChild(box);
     });
     block.appendChild(b);
+  });
+
+  // --- links open in a new tab ---------------------------------------------------
+  // A deck often runs in a player or an iframe, and many sites refuse to be shown
+  // inside one; a link to another site therefore opens in its own tab. A target
+  // the deck sets itself stays.
+  $$(".slide a[href]", deck).forEach((a) => {
+    if (a.hasAttribute("target") || !/^https?:/i.test(a.getAttribute("href"))) return;
+    a.target = "_blank";
+    a.rel = (a.rel ? a.rel + " " : "") + "noopener";
+  });
+
+  // --- no word alone on the last line ----------------------------------------------
+  // (Nicolas, 30.11.2026) The last two words of every text block are joined by a
+  // no-break space, so a wrapped text never ends with a single word on its own
+  // line. Where the text fits on fewer lines nothing moves. Code, drawings and
+  // controls keep their text as written; two long words stay apart, so a narrow
+  // column does not overflow.
+  const NO_ORPHAN_SKIP = ".code, pre, code, kbd, svg, .figure, .notes, .mono, .number-value, " +
+                         "script, style, textarea, input, button, select, .location, .counter";
+  const BLOCKISH = /^(block|list-item|flex|grid|table-cell|flow-root|inline-block)$/;
+  const blockCache = new Map();
+  const isBlock = (el) => {
+    if (!blockCache.has(el)) blockCache.set(el, BLOCKISH.test(getComputedStyle(el).display));
+    return blockCache.get(el);
+  };
+  const blockOf = (n) => { let e = n.parentElement; while (e && !isBlock(e)) e = e.parentElement; return e; };
+  slides.forEach((s) => {
+    // the last text with words in each block (a .sub below a checklist item is
+    // a block of its own, so the item's text ends before it)
+    const last = new Map();
+    const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest(NO_ORPHAN_SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let n; (n = walker.nextNode());) if (/\S/.test(n.data)) last.set(blockOf(n), n);
+    last.forEach((node) => {
+      const m = node.data.match(/(\S+)[ \t\n]+(\S+)(\s*)$/);
+      if (!m || m[1].length + m[2].length > 24) return;
+      node.data = node.data.slice(0, m.index) + m[1] + " " + m[2] + m[3];
+    });
   });
 
   // --- print view --------------------------------------------------------------

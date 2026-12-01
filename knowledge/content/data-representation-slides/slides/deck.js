@@ -35,18 +35,18 @@ const STAY = DECISION.map((v) => v === "stay");
 const FIRST_RIGHT = PRIZE.map((p, k) => p === CHOICE[k]);
 
 /* --- slide: four shapes of data ------------------------------------------------
- * Figure 1680 x 660 (has-punch). Cells 56 x 40 on a pitch of 44, five rows from
- * y 60 down to 496; the text column of the data frame is 140 wide ("switch" in
- * the code font at 32 is 115). x: scalar 138, vector 518, matrix 838/898/958,
+ * Figure 1680 x 660 (has-punch). Cells 56 x 48 on a pitch of 52 (a 40 high cell
+ * cut the digits at 32), five rows from y 60 down to 316; the text column of the
+ * data frame is 140 wide ("switch" in the code font at 32 is 115). x: scalar 138, vector 518, matrix 838/898/958,
  * data frame 1230/1290/1350/1410..1550; the span 138..1550 sits in the middle.
  * The names stand under each shape at y 560. */
 (function () {
-  const Y = (k) => 60 + 44 * k;
-  const column = (name, x, v, w = 56) => d.g(name, ...v.values.map((val, k) => cellBox(x, Y(k), w, 40, val, v.type)));
+  const Y = (k) => 60 + 52 * k;
+  const column = (name, x, v, w = 56) => d.g(name, ...v.values.map((val, k) => cellBox(x, Y(k), w, 48, val, v.type)));
   const name = (n, cx, text) => d.g(n, d.label(cx, 0, text, { size: 32, anchor: "middle", centerY: 560 }));
   el("fig-shapes").innerHTML = d.svg(1680, 660,
-    cellBox(138, Y(0), 56, 40, 2, "double"), name("lab-scalar", 166, "scalar value"),
-    ...PRIZE.map((val, k) => d.g("v" + k, cellBox(518, Y(k), 56, 40, val, "double"))), name("lab-vector", 546, "vector"),
+    cellBox(138, Y(0), 56, 48, 2, "double"), name("lab-scalar", 166, "scalar value"),
+    ...PRIZE.map((val, k) => d.g("v" + k, cellBox(518, Y(k), 56, 48, val, "double"))), name("lab-vector", 546, "vector"),
     column("m0", 838, VECTORS[0]), column("m1", 898, VECTORS[1]), column("m2", 958, VECTORS[2]), name("lab-matrix", 926, "matrix"),
     column("f0", 1230, VECTORS[0]), column("f1", 1290, VECTORS[1]), column("f2", 1350, VECTORS[2]), column("f3", 1410, VECTORS[3], 140),
     name("lab-frame", 1390, "data frame"));
