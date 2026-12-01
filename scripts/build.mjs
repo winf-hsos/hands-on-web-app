@@ -128,7 +128,8 @@ function clientIndex(site, lang) {
       url: site.url(c, lang),
       title: site.localize(c, lang).title,
       items: site.courseSteps(c).filter((s) => !s.optional).map((s) => s.id),
-      all: site.courseSteps(c).map((s) => s.id),
+      // for the module filter of the content list: what it shows, embedded quizzes and slides included
+      all: site.withEmbeds(site.courseSteps(c).map((s) => s.id)),
     })),
   };
 }

@@ -91,8 +91,15 @@ export function finder(site, lang, { areas = false } = {}) {
     .sort((a, b) => site.localize(a, lang).title.localeCompare(site.localize(b, lang).title, lang));
   // Where each item is linked, for the path and project filters.
   const pathsOf = new Map(site.listed.map((i) => [i.id, []]));
-  for (const path of site.paths) for (const s of site.pathSteps(path)) pathsOf.get(s.id)?.push(path.id);
+  for (const path of site.paths) for (const id of site.withEmbeds(site.pathSteps(path).map((s) => s.id))) pathsOf.get(id)?.push(path.id);
   const projectsOf = new Map(site.listed.map((i) => [i.id, [...new Set(site.inProjects(i.id, lang).map((r) => r.project.id))]]));
+  // what a project item embeds (its slides, its quiz) belongs to the project as well
+  for (const [id, projects] of [...projectsOf]) {
+    for (const e of site.withEmbeds([id])) {
+      const list = projectsOf.get(e);
+      for (const p of projects) if (list && !list.includes(p)) list.push(p);
+    }
+  }
   const linked = (docs, of) => docs.filter((d) => [...of.values()].some((ids) => ids.includes(d.id)));
   const choices = (docs) => [['', t(lang, 'all')], ...docs.map((d) => [d.id, site.localize(d, lang).title])];
   const select = (name, label, options, { hidden = false } = {}) =>

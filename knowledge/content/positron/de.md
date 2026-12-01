@@ -18,7 +18,7 @@ license: Elastic License 2.0
 level: 1
 duration: 12
 topics: [reproducible-work, programming-with-r, programming-with-python]
-modules: [ea, dup]
+modules: [ea, pmg]
 areas: [ds, cs]
 status: published
 updated: 2026-11-01

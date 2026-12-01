@@ -150,6 +150,13 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
   const embedsOf = (doc) => (embedded.get(doc.id) ?? []).map((id) => item.get(id)).filter(Boolean);
   /** The lessons on this site that embed an item. */
   const lessonsOf = (id) => sections.content.filter((d) => embedded.get(d.id)?.includes(id) && item.has(d.id));
+  /** Ids and everything they embed, at any depth: a module, path or project
+      shows a lesson with its slides and its quiz, so its filters find them too. */
+  const withEmbeds = (ids) => {
+    const out = new Set(ids);
+    for (const id of out) for (const e of embedded.get(id) ?? []) if (item.has(e)) out.add(e);
+    return [...out];
+  };
 
   /** Outgoing relations and the computed inverse ones. */
   function relations(doc, lang) {
@@ -234,6 +241,7 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
     embedBody,
     embedsOf,
     lessonsOf,
+    withEmbeds,
     markdown,
     script,
     datasetsOf,
