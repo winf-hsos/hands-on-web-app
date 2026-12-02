@@ -27,9 +27,6 @@
     .lis-recap { position: absolute; left: var(--margin); top: 650px; height: 285px; }
     .lis-recap svg { display: block; height: 100%; width: auto; }
     .c-r { background: var(--red); } .c-g { background: var(--green); } .c-b { background: var(--blue); } .c-y { background: var(--yellow); }
-    /* lists with a symbol in front of every point */
-    .icon-list > div { display: flex; align-items: center; gap: 44px; margin-bottom: 48px; font-size: var(--normal); }
-    .icon-list svg { flex: none; width: 56px; height: 56px; fill: var(--gray-light); }
     /* the three readings spread over the full width: first flush left, last flush right */
     .slide.readings .reading-list > div { max-width: 470px; }
     /* the receiver in the trace: nineteen lines only fit in the smallest size,
@@ -73,8 +70,8 @@
 
   <section class="slide">
     <img class="photo" src="img/radio.jpg" alt="The radio on the bridge of a fishing boat at night, the handset on its curly cord, the display showing channel 16, a storm outside the window">
-    <div class="photo-text" style="width: auto; white-space: nowrap">mayday, mayday, mayday</div>
-    <div class="footnote">source: <a href="https://www.law.cornell.edu/cfr/text/47/80.314" target="_blank" rel="noopener"><span class="keep-case">47 CFR § 80.314</span>, the distress call on marine radio</a></div>
+    <div class="photo-text">mayday, mayday, mayday</div>
+    <div class="footnote">source: <a href="https://www.law.cornell.edu/cfr/text/47/80.314"><span class="keep-case">47 CFR § 80.314</span>, the distress call on marine radio</a></div>
     <div class="footnote right">image: ai-generated (gpt-image-2.5-flare)</div>
     <aside class="notes">Quelle: die US-Vorschrift 47 CFR § 80.314, „the distress signal MAYDAY spoken three times“; sie setzt die Radio Regulations der ITU um. Ein Notruf über Seefunk beginnt immer mit dreimal „Mayday“, auf Kanal 16, den alle Schiffe abhören. Warum dreimal? Weil der Kanal rauscht und niemand weiß, wann ein Ruf beginnt. Ein einzelnes Wort geht unter oder ist Zufall, während drei gleiche Wörter hintereinander ein Muster sind, das das Rauschen nicht erzeugt. Danach hat der Ruf eine feste Form: wer ruft, wo, was ist passiert, welche Hilfe wird gebraucht. Genau vor diesem Problem steht euer Empfänger ab jetzt.</aside>
   </section>
@@ -95,7 +92,7 @@
 
   <section class="slide">
     <div class="content">
-      <div class="statement">a stream of readings without a frame<br>means nothing</div>
+      <div class="statement">a stream of readings without a frame means nothing</div>
       <div class="sidenote" style="margin-top: 60px">readings become a message once both sides know where it starts, where it ends and what it means.</div>
     </div>
     <aside class="notes">Der Satz der Sitzung. Diesen Rahmen liefert kein Sensor und keine Bibliothek, den vereinbart ihr.</aside>
@@ -211,15 +208,13 @@
     <aside class="notes">Zwei Möglichkeiten, beide mit HI. Oben ein Längenfeld: Nach der Präambel sagt eine Gruppe aus drei Symbolen, wie viele Zeichen folgen, und der Empfänger zählt mit. Die Zahl steht in den Ziffern der drei Farben: Rot 0, Grün 1, Blau 2, also Rot Rot Blau gleich 0 mal 9 plus 0 mal 3 plus 2 gleich 2. Unten eine Endmarke: ein vereinbartes Symbol nach dem letzten Zeichen, hier Weiß, und der Empfänger liest, bis es kommt. Im nächsten Schritt, was jede bringt und was sie kostet. Beim Längenfeld darf der Text jedes Symbol enthalten, aber das Feld muss fehlerfrei ankommen, sonst schneidet der Empfänger die ganze Nachricht falsch ab, und drei Symbole in drei Farben zählen nur bis 26. Bei der Endmarke darf die Nachricht beliebig lang sein, aber Weiß darf im Text nie vorkommen; mit drei Farben für den Text ist Weiß eine vierte Farbe, die nur das Ende markiert.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide checklist">
     <h2>why one white is enough at the end</h2>
-    <div class="content">
-      <div class="icon-list">
-        <div><svg viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.850-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg><span>the start has to be found in the room's light, for as long as the receiver waits, so it needs a long pattern.</span></div>
-        <div data-step="1"><svg viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.770a2 2 0 0 0-.453-.618A5.980 5.980 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></svg><span>the end comes while reading, among the sender's own symbols, and white never appears in the text.</span></div>
-        <div data-step="2"><svg viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.960 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></svg><span>only a disturbance in the middle of a message could look like white, and then that message is broken anyway.</span></div>
-      </div>
-    </div>
+    <ul class="checks">
+      <li data-mark="info">the start has to be found in the room's light, for as long as the receiver waits, so it needs a long pattern.</li>
+      <li data-mark="idea" data-step="1">the end comes while reading, among the sender's own symbols, and white never appears in the text.</li>
+      <li data-mark="caution" data-step="2">only a disturbance in the middle of a message could look like white, and then that message is broken anyway.</li>
+    </ul>
     <aside class="notes">Die naheliegende Frage: Ist ein einzelnes Weiß nicht viel zu leicht zufällig dabei, wo wir für den Anfang sechs Symbole brauchten? Nein, weil die beiden Stellen verschieden sind. Den Anfang sucht der Empfänger im Raumlicht, und zwar die ganze Zeit, die er wartet; dort muss das Muster etwas sein, was der Raum nicht baut. Die Endmarke dagegen kommt, während er liest, und dann liest er im Takt nur die Symbole des Senders. Weiß kommt im Text nie vor, also ist es dort eindeutig. Nur eine Störung mitten in der Nachricht könnte wie Weiß aussehen, und dann ist die Nachricht ohnehin kaputt.</aside>
   </section>
 
@@ -322,16 +317,14 @@
     <aside class="notes">Jetzt die dritte Frage von vorhin. Oben, was gesendet wird: Präambel, Nachricht, Endmarke Weiß, später die nächste Nachricht. Unten, was ankommt: Mitten in der ersten Nachricht hält jemand eine Hand in den Strahl, der Rest und mit ihm die Endmarke kommen nie an. Der naheliegende Gedanke: schade, diese Nachricht ist verloren. Falsch. Der Empfänger steht auf reading und sucht die Präambel gar nicht mehr, denn danach sucht er nur im Warten. Die nächste Nachricht beginnt sauber mit ihrem Muster, und er übergeht sie.</aside>
   </section>
 
-  <section class="slide has-punch">
+  <section class="slide checklist has-punch">
     <h2>how the receiver can notice that something went wrong</h2>
-    <div class="content">
-      <div class="icon-list">
-        <div><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>the end marker has not come after an agreed time or number of symbols</span></div>
-        <div data-step="1"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>off or room light while reading, although the sender only sends active colors</span></div>
-        <div data-step="2"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>the preamble appears again in the middle of reading</span></div>
-        <div data-step="3"><svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41 4.157 8.5z"/></svg><span>a check at the end, such as the number of characters, does not match what arrived</span></div>
-      </div>
-    </div>
+    <ul class="checks" data-mark="problem">
+      <li>the end marker has not come after an agreed time or number of symbols</li>
+      <li data-step="1">off or room light while reading, although the sender only sends active colors</li>
+      <li data-step="2">the preamble appears again in the middle of reading</li>
+      <li data-step="3">a check at the end, such as the number of characters, does not match what arrived</li>
+    </ul>
     <span data-step="4"></span>
     <div class="punch" data-step="4">whichever sign you choose, the abort rule is the same: discard, mark it, back to waiting.</div>
     <aside class="notes">Die Wartezeit ist nur ein Weg. Ein Empfänger kann einen Fehler auch an Dingen erkennen, die im Normalfall nie vorkommen. Erstens die Zeit oder Zahl von Symbolen ohne Endmarke. Zweitens ein Messwert, den der Sender nie schickt: Wenn euer Codebuch nur aktive Farben verwendet, heißt off oder Raumlicht mitten im Lesen, dass der Strahl unterbrochen ist; das merkt der Empfänger sofort und nicht erst nach einer Wartezeit. Drittens die Präambel mitten im Lesen: Wenn das Muster in den Daten nicht vorkommen kann, beginnt hier eine neue Nachricht, und die alte war unvollständig. Viertens eine Prüfung am Ende, etwa die Zahl der Zeichen, die mitgeschickt wird; stimmt sie nicht, war etwas falsch. Welches Zeichen ihr auch nehmt, die Reaktion ist dieselbe: verwerfen oder als Bruchstück kennzeichnen und zurück ins Warten. Eine halbe Nachricht, die als ganze durchgeht, ist schlimmer als keine.</aside>
