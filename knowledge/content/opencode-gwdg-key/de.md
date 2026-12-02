@@ -2,9 +2,9 @@
 title: OpenCode mit eigenem GWDG-Schlüssel
 summary: >-
   Mit deiner Hochschulkennung erzeugst du bei der GWDG einen kostenlosen
-  Schlüssel, legst ihn in eine Datei auf deinem Laptop und sagst OpenCode, wo
-  er liegt. Danach arbeitet OpenCode mit Sprachmodellen, die auf den Servern
-  der GWDG laufen.
+  Schlüssel, machst OpenCode in seiner Einstellungsdatei die GWDG bekannt und
+  gibst den Schlüssel in der App ein. Danach arbeitet OpenCode mit
+  Sprachmodellen, die auf den Servern der GWDG laufen.
 translation_of: en
 based_on: 2026-12-02
 ---
@@ -41,21 +41,22 @@ dauert etwa eine Viertelstunde.
 
 > [!IMPORTANT]
 > Der Schlüssel ist wie ein Passwort: Wer ihn hat, arbeitet unter deinem Namen
-> und verbraucht deine Limits. Schick ihn niemandem, leg ihn in keinen
-> Projektordner und füge ihn in keinen Chat ein, auch nicht in den mit
-> OpenCode. Ist er in falsche Hände geraten, klicke auf das Symbol mit den zwei
-> Pfeilen daneben: Der Schlüssel bekommt einen neuen Wert, und der alte gilt
-> nicht mehr.
+> und verbraucht deine Limits. Schick ihn niemandem, leg ihn in keine Datei
+> und füge ihn in keinen Chat ein, auch nicht in den mit OpenCode; sein
+> einziger Platz ist das Schlüsselfeld in Schritt 3. Ist er in falsche Hände
+> geraten, klicke auf das Symbol mit den zwei Pfeilen daneben: Der Schlüssel
+> bekommt einen neuen Wert, und der alte gilt nicht mehr.
 
 Ein paar Regeln der Seite: Du kannst bis zu zehn Schlüssel gleichzeitig haben
 und bis zu zehn neue am Tag erzeugen, und ein Schlüssel lässt sich nicht
 löschen, nur widerrufen.
 
-## 2. Den Schlüssel in eine Datei legen
+## 2. OpenCode die GWDG bekannt machen
 
-OpenCode liest den Schlüssel aus einer kleinen Textdatei in seinem
-Einstellungsordner, außerhalb jedes Projekts. Kopiere den Schlüssel vorher mit
-dem Kopiersymbol.
+OpenCode kennt viele Anbieter von sich aus, die GWDG aber nicht, und deshalb
+stellst du sie ihm einmal in der Einstellungsdatei `opencode.jsonc` vor. Die
+Datei liegt im Ordner `.config/opencode` in deinem Benutzerordner, außerhalb
+jedes Projekts.
 
 **Unter Windows** öffnest du PowerShell und legst den Ordner an:
 
@@ -66,53 +67,25 @@ New-Item -ItemType Directory -Force "$HOME\.config\opencode"
 und öffnest dann die Datei im Editor:
 
 ```powershell
-notepad "$HOME\.config\opencode\saia-key.txt"
+notepad "$HOME\.config\opencode\opencode.jsonc"
 ```
 
-Der Editor fragt, ob er die Datei anlegen soll; klicke auf *Ja*. Füge den
-Schlüssel ein, speichere mit Strg + S und schließe den Editor.
+Fragt der Editor, ob er die Datei anlegen soll, klicke auf *Ja*.
 
-**Auf dem Mac** öffnest du das Terminal und legst Ordner und leere Datei an:
+**Auf dem Mac** öffnest du das Terminal und legst Ordner und Datei an:
 
 ```bash
-mkdir -p ~/.config/opencode && touch ~/.config/opencode/saia-key.txt
+mkdir -p ~/.config/opencode && touch ~/.config/opencode/opencode.jsonc
 ```
 
 und öffnest dann die Datei in TextEdit:
 
 ```bash
-open -e ~/.config/opencode/saia-key.txt
-```
-
-TextEdit öffnet die leere Datei. Füge den Schlüssel ein, speichere mit Cmd + S
-und schließe TextEdit.
-
-> [!EXPECTED]
-> Die Datei `saia-key.txt` enthält den Schlüssel und sonst nichts. Ein
-> Zeilenumbruch dahinter schadet nicht.
-
-## 3. OpenCode die GWDG bekannt machen
-
-Welche Anbieter es gibt, liest OpenCode aus seiner Einstellungsdatei
-`opencode.jsonc` im selben Ordner. Öffne sie unter Windows mit
-
-```powershell
-notepad "$HOME\.config\opencode\opencode.jsonc"
-```
-
-und auf dem Mac, indem du sie zuerst anlegst, falls es sie noch nicht gibt:
-
-```bash
-touch ~/.config/opencode/opencode.jsonc
-```
-
-und dann in TextEdit öffnest:
-
-```bash
 open -e ~/.config/opencode/opencode.jsonc
 ```
 
-Ist die Datei neu oder leer, füge diesen Text ein, speichere und schließe sie:
+Ist die Datei neu oder leer, füge diesen Text ein, speichere mit Strg + S oder
+Cmd + S und schließe den Editor:
 
 ```json
 {
@@ -122,8 +95,7 @@ Ist die Datei neu oder leer, füge diesen Text ein, speichere und schließe sie:
       "name": "GWDG SAIA",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "https://chat-ai.academiccloud.de/v1",
-        "apiKey": "{file:~/.config/opencode/saia-key.txt}"
+        "baseURL": "https://chat-ai.academiccloud.de/v1"
       },
       "models": {
         "qwen3-coder-next": { "name": "Qwen3 Coder Next" },
@@ -137,21 +109,38 @@ Ist die Datei neu oder leer, füge diesen Text ein, speichere und schließe sie:
 
 Steht in der Datei schon etwas, ergänzt du nur den Block `"providers"`
 innerhalb der äußeren geschweiften Klammern, mit einem Komma nach der Zeile
-davor. Die Zeile mit `apiKey` sagt OpenCode, dass der Schlüssel in deiner
-Datei steht, und so taucht der Schlüssel selbst in dieser Datei nie auf.
+davor. Der Schlüssel kommt nicht in diese Datei; du gibst ihn im nächsten
+Schritt in OpenCode ein.
+
+## 3. Den Schlüssel in OpenCode eingeben
+
+Beende OpenCode und starte es neu. Öffne dann die *Einstellungen* (Strg + ,
+oder Cmd + ,) und wähle **Anbieter**. *GWDG SAIA* steht schon unter
+*Verbundene Anbieter*, markiert mit *Konfiguration*, braucht aber noch deinen
+Schlüssel.
+
+1. Klicke unten auf der Seite auf **Mehr Anbieter anzeigen**.
+2. Tippe `gwdg` in das Suchfeld und wähle unter *Dienste* **GWDG SAIA**.
+
+![Der Dialog Integrationen von OpenCode, gesucht nach gwdg, mit GWDG SAIA unter Dienste](media/opencode-connect-list.de.jpg)
+
+3. Kopiere den Schlüssel auf der Seite der GWDG mit dem Kopiersymbol, füge ihn
+   in das Feld *API-Schlüssel für GWDG SAIA* ein und klicke auf **Weiter**.
+
+![Der Dialog Verbinden GWDG SAIA mit dem leeren Feld API-Schlüssel für GWDG SAIA und dem Knopf Weiter](media/opencode-connect-key.de.jpg)
+
+OpenCode bewahrt den Schlüssel in einer eigenen Datei auf deinem Laptop auf,
+außerhalb jedes Projekts, und so gibst du ihn nur einmal ein.
 
 ## 4. Ein Modell wählen und ausprobieren
 
-Beende OpenCode und starte es neu. Öffne dann die *Einstellungen* (Strg + ,
-oder Cmd + ,) und sieh dir **Anbieter** und **Modelle** an.
-
-![Die Liste Verbundene Anbieter in den Einstellungen von OpenCode, darunter GWDG SAIA](media/opencode-providers.de.jpg)
+Wähle in denselben Einstellungen **Modelle**.
 
 ![Die Einstellungsseite Modelle mit der Gruppe GWDG SAIA und ihren drei Modellen GLM 5.3 Flash, Qwen 3.6 35B A3B und Qwen3 Coder Next, alle eingeschaltet](media/opencode-models.de.jpg)
 
 > [!EXPECTED]
-> *GWDG SAIA* steht unter *Verbundene Anbieter*, und unter *Modelle* enthält
-> die Gruppe *GWDG SAIA* drei Modelle.
+> Unter *Modelle* enthält die Gruppe *GWDG SAIA* drei Modelle, alle
+> eingeschaltet.
 
 Öffne ein Projekt, beginne eine neue Sitzung und klicke auf das Modell unter
 dem Eingabefeld. Tippe `gwdg`, damit nur die Modelle der GWDG zu sehen sind,
@@ -196,8 +185,9 @@ fest; Einzelheiten stehen in ihrer
 
 ## Wenn es nicht klappt
 
-- **Invalid API key:** Die Datei `saia-key.txt` enthält nicht den Schlüssel.
-  Öffne sie noch einmal, lösche alles und füge den Schlüssel neu ein.
+- **Invalid API key:** Der Schlüssel wurde nicht vollständig kopiert. Öffne
+  den Dialog aus Schritt 3 noch einmal, füge den Schlüssel neu ein und klicke
+  auf *Weiter*.
 - **GWDG SAIA erscheint nicht:** Prüfe, ob die Datei `opencode.jsonc` heißt
   und nicht `opencode.jsonc.txt` und ob sie im Ordner `.config\opencode` in
   deinem Benutzerordner liegt. Ein fehlendes Komma oder eine fehlende Klammer

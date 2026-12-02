@@ -53,11 +53,10 @@ the terminal and as a desktop app; we use the **desktop app**.
    in LM Studio appear by themselves once its local server is running.
 
 > [!IMPORTANT]
-> An API key is like a password, and every answer costs money with it.
-> Send it to nobody, put it in no file in the folder and paste it into no
-> chat, not even the one with OpenCode. It belongs only in the field under
-> *Providers* or, for the GWDG, in the file described on
-> [[opencode-gwdg-key]], where it stays on your laptop.
+> An API key is like a password, and with a paid provider every answer costs
+> money. Send it to nobody, put it in no file in the folder and paste it into
+> no chat, not even the one with OpenCode. It belongs only in the key field
+> under *Providers*, where it stays on your laptop.
 
 ## Working with it
 
