@@ -60,22 +60,30 @@ ten new ones per day, and a key cannot be deleted, only revoked.
 OpenCode reads the key from a small text file in its settings folder, outside
 of every project. Copy the key with the clipboard icon first.
 
-**On Windows,** open PowerShell and type these two lines one after the
-other:
+**On Windows,** open PowerShell and create the folder:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.config\opencode"
+```
+
+and then open the file in Notepad:
+
+```powershell
 notepad "$HOME\.config\opencode\saia-key.txt"
 ```
 
 Notepad asks whether it should create the file; click *Yes*. Paste the key,
 save with Ctrl + S and close Notepad.
 
-**On a Mac,** open the Terminal and type:
+**On a Mac,** open the Terminal and create the folder and the empty file:
 
 ```bash
-mkdir -p ~/.config/opencode
-touch ~/.config/opencode/saia-key.txt
+mkdir -p ~/.config/opencode && touch ~/.config/opencode/saia-key.txt
+```
+
+and then open the file in TextEdit:
+
+```bash
 open -e ~/.config/opencode/saia-key.txt
 ```
 
@@ -95,10 +103,15 @@ the same folder. Open it on Windows with
 notepad "$HOME\.config\opencode\opencode.jsonc"
 ```
 
-and on a Mac with
+and on a Mac by creating it first, in case it does not exist yet:
 
 ```bash
 touch ~/.config/opencode/opencode.jsonc
+```
+
+and then opening it in TextEdit:
+
+```bash
 open -e ~/.config/opencode/opencode.jsonc
 ```
 
@@ -157,12 +170,10 @@ Then ask a first question, such as which model is answering.
 > After a few seconds the answer appears, and below the input field it says
 > *GWDG SAIA / Qwen3 Coder Next*.
 
-**Which model?** Take Qwen3 Coder Next. In our test in December 2026 it solved
-the flyer task of the experiment [[from-chat-to-agent]] without an error in
-under a minute. GLM 5.3 Flash managed it as well but took about six minutes,
-and Qwen 3.6 35B A3B needed many attempts to get the PDF right. All three can
-call tools, so all three work as an agent. Models from OpenAI or Anthropic
-cannot be reached with this key.
+**Which model?** Take Qwen3 Coder Next unless an experiment names another
+one: it is built for working with code and files, answers quickly and calls
+tools reliably. All three models can call tools, so all three work as an
+agent. Models from OpenAI or Anthropic cannot be reached with this key.
 
 ## Limits
 

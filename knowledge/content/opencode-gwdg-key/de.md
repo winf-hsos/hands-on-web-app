@@ -57,22 +57,30 @@ OpenCode liest den Schlüssel aus einer kleinen Textdatei in seinem
 Einstellungsordner, außerhalb jedes Projekts. Kopiere den Schlüssel vorher mit
 dem Kopiersymbol.
 
-**Unter Windows** öffnest du PowerShell und tippst diese beiden Zeilen
-nacheinander:
+**Unter Windows** öffnest du PowerShell und legst den Ordner an:
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.config\opencode"
+```
+
+und öffnest dann die Datei im Editor:
+
+```powershell
 notepad "$HOME\.config\opencode\saia-key.txt"
 ```
 
 Der Editor fragt, ob er die Datei anlegen soll; klicke auf *Ja*. Füge den
 Schlüssel ein, speichere mit Strg + S und schließe den Editor.
 
-**Auf dem Mac** öffnest du das Terminal und tippst:
+**Auf dem Mac** öffnest du das Terminal und legst Ordner und leere Datei an:
 
 ```bash
-mkdir -p ~/.config/opencode
-touch ~/.config/opencode/saia-key.txt
+mkdir -p ~/.config/opencode && touch ~/.config/opencode/saia-key.txt
+```
+
+und öffnest dann die Datei in TextEdit:
+
+```bash
 open -e ~/.config/opencode/saia-key.txt
 ```
 
@@ -92,10 +100,15 @@ Welche Anbieter es gibt, liest OpenCode aus seiner Einstellungsdatei
 notepad "$HOME\.config\opencode\opencode.jsonc"
 ```
 
-und auf dem Mac mit
+und auf dem Mac, indem du sie zuerst anlegst, falls es sie noch nicht gibt:
 
 ```bash
 touch ~/.config/opencode/opencode.jsonc
+```
+
+und dann in TextEdit öffnest:
+
+```bash
 open -e ~/.config/opencode/opencode.jsonc
 ```
 
@@ -154,13 +167,11 @@ Stell dann eine erste Frage, etwa welches Modell antwortet.
 > Nach ein paar Sekunden erscheint die Antwort, und unter dem Eingabefeld steht
 > *GWDG SAIA / Qwen3 Coder Next*.
 
-**Welches Modell?** Nimm Qwen3 Coder Next. In unserem Test im Dezember 2026
-hat es die Flyer-Aufgabe aus dem Experiment [[from-chat-to-agent]] in unter
-einer Minute ohne Fehler gelöst. GLM 5.3 Flash schaffte sie auch, brauchte
-aber etwa sechs Minuten, und Qwen 3.6 35B A3B kam erst nach vielen Anläufen zu
-einer fehlerfreien PDF. Alle drei können Werkzeuge aufrufen und taugen damit
-als Agent. Modelle von OpenAI oder Anthropic erreichst du mit diesem Schlüssel
-nicht.
+**Welches Modell?** Nimm Qwen3 Coder Next, wenn ein Experiment kein anderes
+nennt: Es ist für die Arbeit mit Code und Dateien gebaut, antwortet schnell
+und ruft Werkzeuge zuverlässig auf. Alle drei Modelle können Werkzeuge
+aufrufen und taugen damit als Agent. Modelle von OpenAI oder Anthropic
+erreichst du mit diesem Schlüssel nicht.
 
 ## Limits
 
