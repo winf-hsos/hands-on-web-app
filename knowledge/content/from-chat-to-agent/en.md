@@ -20,7 +20,7 @@ level: 1
 duration: 90
 topics: [ai-agents]
 relations:
-  see_also: [opencode, lm-studio, ai-agents, tools-skills-commands]
+  see_also: [opencode, lm-studio, ai-agents, tools-skills-commands, opencode-gwdg-key]
 modules: [aai]
 areas: [ai]
 status: published
@@ -110,13 +110,18 @@ OpenCode brings no language model of its own. It sends what you type to a
 provider and shows you the answer, so before the first question it has to
 know where the models are.
 
-6. Connect OpenAI. In OpenCode, open *Settings* (Ctrl + , or Cmd + ,), then
-   *Providers*, click *+ Connect* next to OpenAI, choose *API key* and paste
-   the key you got for the class. The key is like a password, and every
-   answer costs money with it, so paste it nowhere else.
+6. Connect a model in the cloud. Create a free key of your own at the GWDG
+   and connect OpenCode to it, as the page [[opencode-gwdg-key]] shows step
+   by step. Wherever this experiment says `GPT-6 Luna`, choose **Qwen3 Coder
+   Next** from *GWDG SAIA* instead; the results under *What should happen?*
+   come from our tests with GPT-6 Luna, so yours can differ in the details.
+   If your course gave you a key for OpenAI, you can connect OpenAI instead:
+   in *Settings* (Ctrl + , or Cmd + ,) → *Providers*, click *+ Connect* next
+   to OpenAI, choose *API key* and paste the key.
 
 > [!EXPECTED]
-> Under *Connected providers*, OpenAI is listed.
+> Under *Connected providers*, GWDG SAIA is listed, or OpenAI if you
+> connected that.
 
 7. Look at the same list again with LM Studio's server running. You do not
    connect LM Studio yourself: OpenCode looks for its server at

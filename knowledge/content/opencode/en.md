@@ -18,11 +18,11 @@ level: 1
 duration: 10
 topics: [ai-agents]
 relations:
-  see_also: [ai-agents, lm-studio, from-chat-to-agent]
+  see_also: [ai-agents, lm-studio, from-chat-to-agent, opencode-gwdg-key]
 modules: [aai]
 areas: [ai]
 status: published
-updated: 2026-11-25
+updated: 2026-12-02
 ---
 
 OpenCode is an [[ai-agents|AI agent]] that works in a folder on your laptop.
@@ -44,17 +44,20 @@ the terminal and as a desktop app; we use the **desktop app**.
 2. **Open a folder.** OpenCode always works in one folder, which it calls a
    project. On the left is the list **Projects**: click the folder icon with
    the plus (*Add project*), choose the folder and then **New session**.
-3. **Connect a model.** Click **Settings** below the project list and then
-   **Providers** on the left. Click **+ Connect** next to the provider, for
-   example OpenAI, choose **API key** and paste the key. If the provider is
-   not in the list, click *Show more providers* first. Models in LM Studio
-   appear by themselves once its local server is running.
+3. **Connect a model.** In our courses you use the language models of the
+   GWDG with a free key of your own; the page [[opencode-gwdg-key]] shows
+   step by step how to create it and connect OpenCode to it. Another
+   provider, such as OpenAI, you connect under **Settings** → **Providers**:
+   click **+ Connect** next to it, choose **API key** and paste the key. If
+   the provider is not in the list, click *Show more providers* first. Models
+   in LM Studio appear by themselves once its local server is running.
 
 > [!IMPORTANT]
 > An API key is like a password, and every answer costs money with it.
 > Send it to nobody, put it in no file in the folder and paste it into no
 > chat, not even the one with OpenCode. It belongs only in the field under
-> *Providers*, where it stays on your laptop.
+> *Providers* or, for the GWDG, in the file described on
+> [[opencode-gwdg-key]], where it stays on your laptop.
 
 ## Working with it
 
