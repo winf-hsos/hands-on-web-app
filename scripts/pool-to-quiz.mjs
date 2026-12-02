@@ -8,9 +8,9 @@
 // The front matter and any text before the first question stay as they are;
 // the questions themselves come from the pool, in the order of the list, so
 // that a question is changed in the pool and nowhere else. A question that is
-// not released (`status: released` or `piloted`), not marked for quizzes
-// (`quiz: true`) or an exam variant is refused, since it must never reach the
-// site (see refusal below). When a body changes, the lead's `updated` and
+// not released (`status: released` or `piloted`) or not marked for quizzes
+// (`quiz: true`) is refused, since it must never reach the site (see refusal
+// below). When a body changes, the lead's `updated` and
 // the translation's `based_on` become today.
 //
 // Usage: node scripts/pool-to-quiz.mjs [--check] [--pools <folder>] [quiz-id …]
@@ -59,17 +59,18 @@ export function loadPools(folder) {
 }
 
 // Nicolas, 2026-12-02: a question appears anywhere only once it is released,
-// and on the site only when Markwise marks it for quizzes; practice (test
-// exams) and exam are separate uses that do not bring a question here.
-// `piloted` comes after the release, from a live quiz, so it counts as released.
+// and on the site only when Markwise marks it for quizzes. Markwise knows two
+// uses, `exam` and `quiz`; only `quiz` counts here, also for an exam variant.
+// The old field `public` is ignored: Markwise reads it as `quiz` but writes
+// the new name only when the question is saved there, so an unsaved file with
+// `public: true` is not a quiz question yet. `piloted` comes after the
+// release, from a live quiz, so it counts as released.
 export const RELEASED = new Set(['released', 'piloted']);
-export const QUIZ_FIELD = 'quiz';
 
 /** Why a question may not go onto the site, or null. */
 export function refusal(q) {
   if (!RELEASED.has(q.status)) return `${q.id} is not released (status: ${q.status}); only released questions reach the site`;
-  if (q[QUIZ_FIELD] !== true) return `${q.id} is not meant for quizzes (${QUIZ_FIELD}: ${q[QUIZ_FIELD]}); mark it as quiz in Markwise`;
-  if (q.variant_of) return `${q.id} is an exam variant of ${q.variant_of}`;
+  if (q.quiz !== true) return `${q.id} is not meant for quizzes (quiz: ${q.quiz}); mark it as quiz in Markwise`;
   if (!['single', 'multiple'].includes(q.type)) return `${q.id} has type ${q.type}; a quiz only takes single and multiple`;
   return null;
 }
