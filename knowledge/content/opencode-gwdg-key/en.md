@@ -14,7 +14,7 @@ relations:
   see_also: [opencode, from-chat-to-agent, lm-studio]
 modules: [aai, dup, pmg]
 areas: [ai, cs, ds]
-status: draft
+status: published
 updated: 2026-12-02
 ---
 
