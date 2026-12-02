@@ -3,7 +3,8 @@
 // the quizzes, `/quizzes/<code>.json` holds one with its questions, so that the
 // live quiz in Classroom Live can run a quiz of the platform in a session.
 // Built from the same Markdown as the page, so the two never differ; only
-// public questions reach the knowledge base (scripts/pool-to-quiz.mjs).
+// released questions marked for quizzes reach the knowledge base
+// (scripts/pool-to-quiz.mjs).
 import { quizQuestions } from './quiz-export.mjs';
 import { SITE_ORIGIN } from './exercise-script.mjs';
 import { isoDay } from './i18n.mjs';

@@ -655,9 +655,11 @@ pool's `images/` copied to `media/`, its code as a static box (`python` and
 `r`; other languages as plain boxes), its reasons below the options and its
 `takeaway` as the explanation. A question of `type: multiple` ends in
 „(Mehrere richtige Antworten möglich.)“ or “(Several answers may be
-correct.)”. Only questions with `public: true` are taken; one that is only for
-exams, an exam variant or retired is refused, so that no exam question reaches
-the site. When a body changes, the lead's `updated` and the translation's
+correct.)”. Only a question that is released (`status: released`, or
+`piloted` after a live quiz) and marked for quizzes in Markwise (`quiz: true`)
+is taken; a draft, a retired question, one meant only for test exams or exams,
+and an exam variant are refused, so that no exam question reaches the site
+(Nicolas, 2026-12-02). When a body changes, the lead's `updated` and the translation's
 `based_on` become today. `--check` only reports which quizzes differ from the
 pools, and the build rejects a quiz whose questions are not exactly those of
 its list. The pools lie in OneDrive, which the build on GitHub cannot reach;
@@ -699,7 +701,7 @@ one card per question with the question and its options on the front and the
 correct options with their reasons and the explanation on the back. The German
 CSV is separated by semicolons and the English one by commas, as spreadsheets
 in each language expect, and both begin with a byte order mark so that Excel
-reads them as UTF-8. Since only public questions reach the knowledge base, no
+reads them as UTF-8. Since only released quiz questions reach the knowledge base, no
 exam question can end up in a download. A quiz embedded in a lesson shows the
 same line, with links to the files on the quiz's own page (Nicolas,
 2026-11-04).

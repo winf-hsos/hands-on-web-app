@@ -7,8 +7,8 @@ import { quizQuestions } from '../src/build/quiz-export.mjs';
 const question = {
   id: 'hcs-099',
   type: 'multiple',
-  public: true,
-  status: 'draft',
+  quiz: true,
+  status: 'released',
   stem: { de: 'Welche Werte gibt es? (Mehrere richtige Antworten möglich.)\n\nDas Programm:\n', en: 'Which values are there?\n\nThe program:\n' },
   code: { de: 'print("kalt")\n', en: 'print("cold")\n' },
   code_language: 'python',
@@ -47,9 +47,12 @@ test('a pool question becomes a quiz question with its id, code, reasons and tak
 
 test('questions that must not reach the site are refused', () => {
   assert.equal(refusal(question), null);
-  assert.match(refusal({ ...question, public: false }), /not public/);
+  assert.equal(refusal({ ...question, status: 'piloted' }), null);
+  for (const status of ['draft', 'retired', undefined]) assert.match(refusal({ ...question, status }), /not released/);
+  // practice (test exams) and exam alone do not bring a question onto the site
+  assert.match(refusal({ ...question, quiz: undefined, public: true, exam: true }), /not meant for quizzes/);
+  assert.match(refusal({ ...question, quiz: false }), /not meant for quizzes/);
   assert.match(refusal({ ...question, variant_of: 'hcs-001' }), /exam variant/);
-  assert.match(refusal({ ...question, status: 'retired' }), /retired/);
 });
 
 test('a quiz becomes JSON for the live quiz, without the sentence on several answers', () => {
