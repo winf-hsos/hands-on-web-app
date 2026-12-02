@@ -3,17 +3,17 @@ type: experiment
 code: 5040
 title: From chat to agent
 summary: >-
-  You set up OpenCode with a model in the cloud and one on your laptop, chat
+  You set up OpenCode with a model in a data center and one on your laptop, chat
   with both as in ChatGPT, turn the chat into an agent that writes files,
   looks things up and runs programs, and watch a small model fail where a
   larger one succeeds.
 objectives:
   intro: "In this experiment you take your first steps with OpenCode, and afterwards you can:"
   goals:
-    - "connect OpenCode to OpenAI and to LM Studio, open a folder as a project and start a session"
+    - "connect OpenCode to the GWDG and to LM Studio, open a folder as a project and start a session"
     - "tell a chat from an agent by what the agent can do: read and write files, look things up and run programs"
     - "set up an agent for a folder with an AGENTS.md and find out which tools it has, in the session and in the log of LM Studio"
-    - "compare a small model on your laptop with a larger model in the cloud on the same task, and switch the model in the middle of a session"
+    - "compare a small model on your laptop with a larger model in a data center on the same task, and switch the model in the middle of a session"
     - "explain what the context window is, why an agent fills it before you have typed a word, and what happens when it is full"
     - "use the commands of OpenCode that you need every day, and let an agent work in a browser"
 level: 1
@@ -24,7 +24,7 @@ relations:
 modules: [aai]
 areas: [ai]
 status: published
-updated: 2026-11-25
+updated: 2026-12-02
 ---
 
 A chat in the browser answers, and some chats can also search the web or run
@@ -33,9 +33,10 @@ see the files on your laptop and cannot use your programs. An
 [[ai-agents|AI agent]] works where your files are, because it calls tools on
 your computer and looks at their results before it answers. In this experiment you
 meet the agent you will work with from now on, [[opencode|OpenCode]], and use
-it with two very different language models: `gpt-6-luna` from OpenAI, which
-runs in the cloud, and `gemma-4-e2b` from Google, which runs in
-[[lm-studio|LM Studio]] on your own laptop.
+it with two very different language models: Qwen3 Coder Next, which runs on
+the servers of the GWDG, a computing center for science in Göttingen, and
+`gemma-4-e2b` from Google, which runs in [[lm-studio|LM Studio]] on your own
+laptop.
 
 The thread through the experiment is the Lindenhof farm shop, a small
 self-service shop on a farm whose owner Jeff wants a flyer with this week's
@@ -46,7 +47,8 @@ give the same shop an agent of its own.
 
 What comes out depends on the model and on chance, because a language model
 does not answer the same way twice. The results under *What should happen?*
-are those of our tests in November 2026; yours will differ in the details.
+are those of our tests in November and December 2026; yours will differ in
+the details.
 
 The slides lead through the experiment, from the first chat to the agent in
 a browser.
@@ -110,18 +112,16 @@ OpenCode brings no language model of its own. It sends what you type to a
 provider and shows you the answer, so before the first question it has to
 know where the models are.
 
-6. Connect a model in the cloud. Create a free key of your own at the GWDG
-   and connect OpenCode to it, as the page [[opencode-gwdg-key]] shows step
-   by step. Wherever this experiment says `GPT-6 Luna`, choose **Qwen3 Coder
-   Next** from *GWDG SAIA* instead; the results under *What should happen?*
-   come from our tests with GPT-6 Luna, so yours can differ in the details.
-   If your course gave you a key for OpenAI, you can connect OpenAI instead:
-   in *Settings* (Ctrl + , or Cmd + ,) → *Providers*, click *+ Connect* next
-   to OpenAI, choose *API key* and paste the key.
+6. Connect a model in a data center. Create a free key of your own at the
+   GWDG and connect OpenCode to it, as the page [[opencode-gwdg-key]] shows
+   step by step. In this experiment you use the model **Qwen3 Coder Next**
+   from *GWDG SAIA*. If you have an OpenAI API key of your own, which you
+   would have to create at OpenAI and pay for yourself, you can use
+   `GPT-6 Luna` instead: in *Settings* (Ctrl + , or Cmd + ,) → *Providers*,
+   click *+ Connect* next to OpenAI, choose *API key* and paste the key.
 
 > [!EXPECTED]
-> Under *Connected providers*, GWDG SAIA is listed, or OpenAI if you
-> connected that.
+> Under *Connected providers*, GWDG SAIA is listed.
 
 7. Look at the same list again with LM Studio's server running. You do not
    connect LM Studio yourself: OpenCode looks for its server at
@@ -145,7 +145,8 @@ know where the models are.
 
 ## A chat, as in ChatGPT
 
-9. Choose `GPT-6 Luna` in the model picker below the input field and ask:
+9. Choose `Qwen3 Coder Next` in the model picker below the input field and
+   ask:
 
    ```text
    What could a small farm shop offer in December? Give me five products with a fair price each.
@@ -153,17 +154,19 @@ know where the models are.
 
 > [!EXPECTED]
 > An answer as you know it from ChatGPT, with a list of products and prices.
-> At the top right of the window, OpenCode now shows how many tokens the
-> session holds and what it has cost so far.
+> In our test, Qwen3 Coder Next first searched the web on its own, which you
+> see in the grey lines above the answer, and then listed Christmas products
+> such as stollen and gingerbread. At the top right of the window, OpenCode
+> now shows how many tokens the session holds and what it has cost so far,
+> which with the GWDG stays at zero.
 
 10. Click the model picker again, switch to `Gemma 4 E2B` under *LM Studio*
     and ask the same question in the same session.
 
 > [!EXPECTED]
 > The answer comes more slowly, and you may hear your laptop's fan, because
-> the model now runs on it. The costs at the top right do not grow, since a
-> model on your own laptop costs nothing per answer, and nothing you typed
-> left your computer.
+> the model now runs on it. This time nothing you typed left your computer,
+> while with Qwen3 Coder Next every message went to the GWDG.
 
 So far OpenCode has behaved like a chat. The next sections show what makes
 it an agent.
@@ -174,7 +177,7 @@ An agent works in a folder and should know what the folder is for. OpenCode
 reads a file `AGENTS.md` in the folder at the start of every session and puts
 its content in front of everything you type.
 
-11. Switch back to `GPT-6 Luna` and create the file with a command: type
+11. Switch back to `Qwen3 Coder Next` and create the file with a command: type
     `/init` in the input field and send it.
 
 > [!EXPECTED]
@@ -238,7 +241,7 @@ its content in front of everything you type.
 
 ## The agent acts
 
-Now give the agent work in your folder. Use `GPT-6 Luna` for this
+Now give the agent work in your folder. Use `Qwen3 Coder Next` for this
 section, and look at the grey lines between your message and the answer,
 such as *Used 1 Write*: a click on them unfolds every tool call with what went
 in and what came out.
@@ -262,10 +265,11 @@ in and what came out.
 
 > [!EXPECTED]
 > The agent searches the web, opens a page and answers with a source. In our
-> test it searched twice, read the seasonal calendar of regional-saisonal.de
-> and named kale, Brussels sprouts, leeks and lamb's lettuce. Check the
-> source yourself: the agent read a real page, but whether it read it
-> correctly is up to you to judge.
+> test it searched once, read a page of an Italian potato grower about the
+> fruit and vegetables of December and added Savoy cabbage and leeks to
+> `offers.md`. Check the source yourself: the agent read a real page, but
+> whether a page from Italy is a good source for the German season is up to
+> you to judge.
 
 17. Let the agent write and run a program:
 
@@ -275,14 +279,17 @@ in and what came out.
 
 > [!EXPECTED]
 > The agent writes `prices.py`, runs it with `shell` and shows what the
-> program printed. If the program fails at first, the agent reads the error
-> message, changes the file and runs it again, on your laptop and with the
-> Python you installed there.
+> program printed. If something fails at first, the agent reads the error
+> message, changes the file or the command and runs it again, on your laptop
+> and with the Python you installed there. In our test on Windows the first
+> command failed, because the agent joined two commands with `&&`, which
+> Windows PowerShell does not accept; it ran them one after the other instead
+> and showed the price list with the honey reduced to 5.85 euros.
 
 ## A small and a larger model
 
 A model on your laptop is free and private, but it is much smaller than the
-models in the cloud. You see the difference best on a task that has to be
+models in a data center. You see the difference best on a task that has to be
 exactly right, such as a file for a program that accepts no mistakes.
 
 18. Switch to `Gemma 4 E2B` and ask in the same session:
@@ -301,19 +308,21 @@ exactly right, such as a file for a program that accepts no mistakes.
 > said that the compiler or its tools were the problem, not its file. No PDF
 > came out.
 
-19. Switch to `GPT-6 Luna` in the same session and ask:
+19. Switch to `Qwen3 Coder Next` in the same session and ask:
 
     ```text
     Fix the error.
     ```
 
 > [!EXPECTED]
-> OpenCode marks the switch in the session with *Switched to GPT-6 Luna*.
-> The larger model reads `flyer.typ`, rewrites it in real Typst, compiles it
-> and reports that `flyer.pdf` was created, in our test within about 15
-> seconds. Open the PDF. The larger model needed no more explanation than
-> *Fix the error*, because the whole session, with the small model's
-> attempts and Typst's messages, was still in its context.
+> OpenCode marks the switch in the session with *Switched to Qwen3 Coder
+> Next*. The larger model rewrites `flyer.typ` in real Typst and compiles it.
+> In our test its first two attempts still had errors, a missing comma and a
+> page setting that Typst does not know, but it read each of Typst's
+> messages, corrected exactly what they named and reported after about 16
+> seconds that `flyer.pdf` was created. Open the PDF. The larger model needed
+> no more explanation than *Fix the error*, because the whole session, with
+> the small model's attempts, was still in its context.
 
 ## The context window
 
@@ -342,7 +351,8 @@ conversation so far and every file the agent has read. When you loaded
 > Now the model answers. At the top right, OpenCode shows that the session
 > already holds about ten thousand tokens.
 
-22. Switch to `GPT-6 Luna`, go back to the session with the flyer and type
+22. Switch to `Qwen3 Coder Next`, go back to the session with the flyer and
+    type
     `/compact`.
 
 > [!EXPECTED]
@@ -383,7 +393,7 @@ OpenCode, not a message for the model. Type `/` to see all of them.
 The desktop app of OpenCode has a browser of its own, and a larger model can
 work in it: open pages, read them, follow links and fill in forms.
 
-24. With `GPT-6 Luna`, ask:
+24. With `Qwen3 Coder Next`, ask:
 
     ```text
     Open https://hands-on-computer-science.de in the browser and tell me what the start page offers.
@@ -414,7 +424,7 @@ careful with, because such an agent can do everything you can.
 
 ## Extensions
 
-1. **A letter in Word.** Ask `GPT-6 Luna` to write a short letter from Jeff
+1. **A letter in Word.** Ask `Qwen3 Coder Next` to write a short letter from Jeff
    to the supplier Bee Garden as `letter.docx`, ordering 12 more jars of
    honey before Christmas, with Python and the package `python-docx`. The
    agent may have to install the package first, with
@@ -439,8 +449,8 @@ careful with, because such an agent can do everything you can.
 - The small model blamed the compiler for its own mistake. What would have
   helped it, and when is a small model on your laptop the better choice
   anyway?
-- What leaves your laptop when you work with `GPT-6 Luna`, and what when you
-  work with `Gemma 4 E2B`?
+- What leaves your laptop when you work with `Qwen3 Coder Next`, and what
+  when you work with `Gemma 4 E2B`?
 - Which of the agent's tools would you allow without asking, and which only
   after it asks you first?
 

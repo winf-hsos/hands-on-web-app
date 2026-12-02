@@ -3,7 +3,9 @@
 // longest line: characters x size x 0.6, plus 20 on each side. Boxes at the edge of the area are inset by
 // 2, half the stroke, so that their frame is not cut off.
 // Numbers and tool calls are those of real runs (OpenCode 2.4.1 with gpt-6-luna and with gemma-4-e2b in
-// LM Studio 0.4.28), read in the session and in the server log of LM Studio.
+// LM Studio 0.4.28), read in the session and in the server log of LM Studio. The experiment now uses
+// qwen3-coder-next at the GWDG instead of gpt-6-luna; the slide with the two providers shows that setup,
+// while the runs keep the model they were made with.
 const d = window.draw;
 const el = (id) => document.getElementById(id);
 const W = 1680, H = 804, HP = 660;
@@ -61,32 +63,32 @@ function figChatAgent() {
   steps("fig-chat-agent", ["agent"]);
 }
 
-// OpenCode on the laptop with two providers: OpenAI outside the laptop, LM Studio on it.
+// OpenCode on the laptop with two providers: the GWDG outside the laptop, LM Studio on it.
 function figProviders() {
   const parts = [], props = [];
   parts.push(d.line(940, 210, 940, 380, { color: c.light, width: 3 }));
-  parts.push(d.line(462, 380, 1238, 380, { color: c.light, width: 3 }));
+  parts.push(d.line(542, 380, 1238, 380, { color: c.light, width: 3 }));
   parts.push(d.box(600, 4, 1076, 500, "", { border: c.dark, dashed: true, rx: 18, fill: "none" }));
-  // the two places: a laptop at the top left of its frame, a cloud above the model at OpenAI
+  // the two places: a laptop at the top left of its frame, a cloud above the model at the GWDG
   parts.push(d.icon(630, 18, 56, ICON_LAPTOP, { color: c.gray }));
   parts.push(d.label(700, 0, "your laptop", { size: 20, color: c.gray, centerY: 46 }));
-  parts.push(d.icon(172, 170, 120, ICON_CLOUD, { color: c.gray }));
+  parts.push(d.icon(212, 170, 120, ICON_CLOUD, { color: c.gray }));
   // "OpenCode": 8 x 48 x 0.6 = 230, box 360
   parts.push(d.box(760, 90, 360, 120, "", { border: c.blue, width: 3 }));
   parts.push(d.label(940, 0, "OpenCode", { size: 48, anchor: "middle", centerY: 150, keepCase: true }));
-  // "gpt-6-luna": 10 x 28.8 = 288, box 460
-  parts.push(d.box(2, 310, 460, 140, "", { border: c.light }));
-  parts.push(d.label(232, 0, "gpt-6-luna", { size: 48, mono: true, anchor: "middle", centerY: 362, keepCase: true }));
-  parts.push(d.label(232, 0, "at OpenAI, in the cloud", { size: 20, color: c.gray, anchor: "middle", centerY: 418, keepCase: true }));
+  // "qwen3-coder-next": 16 x 28.8 = 461, box 540
+  parts.push(d.box(2, 310, 540, 140, "", { border: c.light }));
+  parts.push(d.label(272, 0, "qwen3-coder-next", { size: 48, mono: true, anchor: "middle", centerY: 362, keepCase: true }));
+  parts.push(d.label(272, 0, "at the GWDG in Göttingen", { size: 20, color: c.gray, anchor: "middle", centerY: 418, keepCase: true }));
   // "in LM Studio at 127.0.0.1:1234": 30 x 12 = 360, "gemma-4-e2b": 11 x 28.8 = 317, box 420
   parts.push(d.box(1238, 310, 420, 140, "", { border: c.light }));
   parts.push(d.label(1448, 0, "gemma-4-e2b", { size: 48, mono: true, anchor: "middle", centerY: 362, keepCase: true }));
   parts.push(d.label(1448, 0, "in LM Studio at 127.0.0.1:1234", { size: 20, color: c.gray, anchor: "middle", centerY: 418, keepCase: true }));
   // "your text leaves the laptop": 27 x 19.2 = 518
-  ["larger and stronger", "costs money per token", "your text leaves the laptop"].forEach((t, i) =>
+  ["larger and stronger", "free with a key of your own", "your text leaves the laptop"].forEach((t, i) =>
     props.push(d.label(2, 0, t, { size: 32, color: c.white, centerY: 590 + i * 64 })));
   // "small, 4.4 GB on disk": 21 x 19.2 = 403, column 440
-  ["small, 4.4 GB on disk", "free and private", "slower, more mistakes"].forEach((t, i) =>
+  ["small, 4.4 GB on disk", "private", "slower, more mistakes"].forEach((t, i) =>
     props.push(d.label(1238, 0, t, { size: 32, color: c.white, centerY: 590 + i * 64, keepCase: true })));
   el("fig-providers").innerHTML = d.svg(W, H, ...parts, d.g("props", props.join("")));
   steps("fig-providers", ["props"]);

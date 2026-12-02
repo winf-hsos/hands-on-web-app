@@ -5,7 +5,7 @@ summary: >-
   Begründung. Die Fragen stammen aus dem Pool des Moduls und haben das Format
   seiner Klausur.
 translation_of: en
-based_on: 2026-11-25
+based_on: 2026-12-02
 ---
 
 ## Was macht aus einem Sprachmodell in OpenCode einen Agenten? {#fca-001}
@@ -35,8 +35,8 @@ based_on: 2026-11-25
 - [x] OpenCode, das den Aufruf liest, den das Modell geschrieben hat, und ihn ausführt.
   > Richtig: Ein Sprachmodell erzeugt nur Text. Es schreibt auf, welches Werkzeug es mit welchen Eingaben aufrufen will; OpenCode führt den Aufruf aus und meldet das Ergebnis zurück.
 - [ ] Das Sprachmodell selbst, weil es Zugriff auf die Festplatte des Laptops hat.
-  > Das Modell hat keinen Zugriff auf irgendetwas. Bei gpt-6-luna läuft es sogar auf einem Rechner von OpenAI, weit weg von deiner Festplatte.
-- [ ] Der Anbieter des Modells, also OpenAI oder LM Studio, der die Antwort berechnet.
+  > Das Modell hat keinen Zugriff auf irgendetwas. Bei qwen3-coder-next läuft es sogar auf einem Rechner der GWDG in Göttingen, weit weg von deiner Festplatte.
+- [ ] Der Anbieter des Modells, also die GWDG oder LM Studio, der die Antwort berechnet.
   > Der Anbieter berechnet nur den Text der Antwort. Werkzeuge führt er nicht aus, er kennt nur ihre Beschreibungen aus der Anfrage.
 - [ ] Niemand, bis du den Vorschlag des Modells kopierst und selbst speicherst.
   > So arbeitet ein Chat. Im Agenten Build ist write erlaubt, die Datei steht danach ohne dein Zutun im Ordner.
@@ -85,16 +85,16 @@ based_on: 2026-11-25
 - [ ] Das Kontextfenster des kleinen Modells ist zu klein für eine ganze Flyer-Datei.
   > Ein Flyer hat ein paar hundert Zeichen. Wäre der Kontext zu klein, gäbe es eine Fehlermeldung von LM Studio, nicht von Typst.
 
-## Nachdem gemma-4-e2b am Typst-Flyer gescheitert ist, wechselst du in derselben Sitzung zu gpt-6-luna und schreibst nur „Fix the error.“ Warum genügt das? {#fca-008}
+## Nachdem gemma-4-e2b am Typst-Flyer gescheitert ist, wechselst du in derselben Sitzung zu qwen3-coder-next und schreibst nur „Fix the error.“ Warum genügt das? {#fca-008}
 
-- [ ] gpt-6-luna kennt die Datei flyer.typ aus seinem Training.
+- [ ] qwen3-coder-next kennt die Datei flyer.typ aus seinem Training.
   > Die Datei ist eben erst in deinem Ordner entstanden. Kein Modell kann sie aus dem Training kennen.
 - [ ] OpenCode erklärt dem neuen Modell den Fehler in einer eigenen Nachricht.
   > OpenCode schreibt keine Erklärungen. Es markiert nur den Wechsel des Modells und schickt die Sitzung weiter wie bisher.
 - [x] Mit jeder Anfrage geht die ganze Sitzung mit, also auch die Versuche des kleinen Modells und die Fehlermeldungen von Typst.
-  > Richtig: Das Modell merkt sich nichts, aber OpenCode schickt alles mit. So sieht gpt-6-luna, was schiefging, liest die Datei, ändert sie und kompiliert, in unserem Test in etwa 15 Sekunden.
-- [ ] Ein Wechsel des Modells startet eine neue Sitzung, in der gpt-6-luna alle Dateien neu einliest.
-  > Der Wechsel bleibt in derselben Sitzung, und das ist der Punkt: In einer neuen Sitzung wüsste gpt-6-luna nicht, welcher Fehler gemeint ist.
+  > Richtig: Das Modell merkt sich nichts, aber OpenCode schickt alles mit. So sieht qwen3-coder-next, was schiefging, schreibt die Datei neu, kompiliert sie und korrigiert, was Typst meldet, in unserem Test in etwa 16 Sekunden.
+- [ ] Ein Wechsel des Modells startet eine neue Sitzung, in der qwen3-coder-next alle Dateien neu einliest.
+  > Der Wechsel bleibt in derselben Sitzung, und das ist der Punkt: In einer neuen Sitzung wüsste qwen3-coder-next nicht, welcher Fehler gemeint ist.
 
 ## Was bewirkt der Befehl /compact in einer langen Sitzung? {#fca-009}
 
@@ -129,13 +129,13 @@ based_on: 2026-11-25
 - [ ] /export, das die Sitzung als Datei speichert.
   > /export sichert die Sitzung zum Nachlesen, startet aber nichts neu.
 
-## Du arbeitest im Ordner lindenhof einmal mit gpt-6-luna und einmal mit gemma-4-e2b in LM Studio. Was verlässt dabei deinen Laptop? {#fca-012}
+## Du arbeitest im Ordner lindenhof einmal mit qwen3-coder-next und einmal mit gemma-4-e2b in LM Studio. Was verlässt dabei deinen Laptop? {#fca-012}
 
-- [ ] Bei gpt-6-luna nur deine getippten Nachrichten, nie der Inhalt von Dateien.
-  > Was der Agent mit read liest, steht als Ergebnis in der Sitzung und geht mit jeder weiteren Anfrage an OpenAI.
+- [ ] Bei qwen3-coder-next nur deine getippten Nachrichten, nie der Inhalt von Dateien.
+  > Was der Agent mit read liest, steht als Ergebnis in der Sitzung und geht mit jeder weiteren Anfrage an die GWDG.
 - [ ] Bei gemma-4-e2b gehen die Anfragen an Google, weil das Modell von Google stammt.
   > Google hat das Modell gebaut, aber es läuft in LM Studio auf deinem Laptop. Die Anfragen gehen an 127.0.0.1, also an den eigenen Rechner.
-- [x] Bei gpt-6-luna jede Anfrage mit Systemprompt, Nachrichten und allem, was der Agent gelesen hat; bei gemma-4-e2b nichts.
-  > Richtig: Das größere Modell rechnet bei OpenAI, also muss die ganze Anfrage dorthin. Das kleine rechnet auf deinem Laptop, dafür ist es langsamer und macht mehr Fehler.
+- [x] Bei qwen3-coder-next jede Anfrage mit Systemprompt, Nachrichten und allem, was der Agent gelesen hat; bei gemma-4-e2b nichts.
+  > Richtig: Das größere Modell rechnet bei der GWDG, also muss die ganze Anfrage dorthin. Das kleine rechnet auf deinem Laptop, dafür ist es langsamer und macht mehr Fehler.
 - [ ] In beiden Fällen nichts, weil OpenCode auf dem Laptop läuft.
-  > OpenCode läuft zwar lokal, aber es schickt die Anfragen an den Anbieter des Modells, und gpt-6-luna läuft bei OpenAI.
+  > OpenCode läuft zwar lokal, aber es schickt die Anfragen an den Anbieter des Modells, und qwen3-coder-next läuft bei der GWDG.

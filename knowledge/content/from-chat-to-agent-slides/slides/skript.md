@@ -28,12 +28,15 @@ wants to call, and OpenCode carries the call out.
 
 **One app, two models.** OpenCode brings no language model of its own. It
 sends what you type to a provider and shows the answer. We connect two:
-OpenAI with `gpt-6-luna`, a larger model in the cloud, which needs the key of
-the class, and LM Studio with `gemma-4-e2b`, a small model on the laptop.
+the GWDG with `qwen3-coder-next`, a larger model in the computing center in
+Göttingen, for which you create a free key of your own with your university
+login, and LM Studio with `gemma-4-e2b`, a small model on the laptop.
 LM Studio needs no connecting, since OpenCode finds its server at
-`127.0.0.1:1234` by itself. With `gpt-6-luna`, everything you type leaves the
-laptop; with `gemma-4-e2b` it stays there, but the small model is slower and
-makes more mistakes.
+`127.0.0.1:1234` by itself. With `qwen3-coder-next`, everything you type
+leaves the laptop; with `gemma-4-e2b` it stays there, but the small model is
+slower and makes more mistakes. Anyone with an OpenAI key of their own can use
+`gpt-6-luna` instead of `qwen3-coder-next`, but has to create and pay for that
+key themselves.
 
 **Four words you meet in OpenCode.** A *project* is a folder on the laptop,
 and the agent reads and writes only there. A *session* is one conversation
@@ -103,7 +106,10 @@ the file. Switched to `gpt-6-luna` in the same session, the prompt *Fix the
 error.* was enough: the larger model read the file, edited it and compiled it,
 and `flyer.pdf` was there after about 15 seconds. It needed no more
 explanation, because the whole session with every attempt and every error
-message was still in its context.
+message was still in its context. With `qwen3-coder-next` from the GWDG, the
+model of the experiment, it worked as well in our test, only in three
+attempts: it read each of Typst's messages, corrected exactly the error named,
+and the PDF was there after about 16 seconds.
 
 **The flyer of the larger model.** The PDF from our test is plain but
 correct, with a title, a subtitle and three offers with their prices. One
@@ -169,5 +175,5 @@ agent can do everything you can, so it should get only what the task needs.
   you have to check its work?
 - The small model blamed the compiler for its own mistake: what would have
   helped it?
-- What leaves your laptop when you work with `gpt-6-luna`, and what when you
+- What leaves your laptop when you work with `qwen3-coder-next`, and what when you
   work with `gemma-4-e2b`?

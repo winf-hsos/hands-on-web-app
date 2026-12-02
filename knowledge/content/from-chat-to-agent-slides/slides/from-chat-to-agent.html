@@ -74,7 +74,7 @@
   <section class="slide">
     <h2>one app, two models</h2>
     <div class="figure" id="fig-providers"></div>
-    <aside class="notes">OpenCode bringt kein eigenes Sprachmodell mit. Es schickt eure Eingaben an einen Anbieter und zeigt die Antwort. Wir verbinden zwei: OpenAI mit gpt-6-luna, ein großes Modell in der Cloud, dafür braucht ihr den Schlüssel aus dem Kurs; und LM Studio mit gemma-4-e2b, ein kleines Modell auf eurem eigenen Laptop. LM Studio müsst ihr nicht verbinden: Läuft sein Server, findet OpenCode ihn unter 127.0.0.1:1234 von selbst. Der gestrichelte Rahmen ist euer Laptop: Mit luna verlässt alles, was ihr schreibt, den Rechner, mit gemma bleibt es dort. Dafür ist gemma langsamer und macht mehr Fehler, wie wir gleich sehen.</aside>
+    <aside class="notes">OpenCode bringt kein eigenes Sprachmodell mit. Es schickt eure Eingaben an einen Anbieter und zeigt die Antwort. Wir verbinden zwei: die GWDG mit qwen3-coder-next, ein großes Modell im Rechenzentrum in Göttingen, für das ihr euch mit eurer Hochschulkennung einen eigenen, kostenlosen Schlüssel erzeugt; und LM Studio mit gemma-4-e2b, ein kleines Modell auf eurem eigenen Laptop. LM Studio müsst ihr nicht verbinden: Läuft sein Server, findet OpenCode ihn unter 127.0.0.1:1234 von selbst. Der gestrichelte Rahmen ist euer Laptop: Mit qwen verlässt alles, was ihr schreibt, den Rechner, mit gemma bleibt es dort. Dafür ist gemma langsamer und macht mehr Fehler, wie wir gleich sehen. Wer einen eigenen Schlüssel bei OpenAI hat, kann statt qwen auch gpt-6-luna nehmen, muss diesen Schlüssel aber selbst erzeugen und bezahlen.</aside>
   </section>
 
   <section class="slide">
@@ -208,7 +208,7 @@ on his farm. Customers weigh, pay and take their goods themselves.
     <div class="figure" id="fig-attempts"></div>
     <div class="punch">the larger model needed only three words, because the whole session with every error message was still in its context.</div>
     <div class="footnote">real runs in <span class="keep-case">OpenCode</span> 2.4.1, the answer of gemma-4-e2b shortened</div>
-    <aside class="notes">Oben, was gemma-4-e2b getan hat: Es schreibt die Datei, kompiliert, bekommt den Fehler, schreibt die Datei fünfmal neu, ohne zu kompilieren, kompiliert wieder, Fehler, schreibt zweimal neu, Fehler. Jedes Mal Markdown. Zum Schluss entschuldigt es sich und sucht den Fehler beim Compiler und bei den Werkzeugen, nicht bei sich. Dann wechseln wir in derselben Sitzung auf gpt-6-luna und schreiben nur „Fix the error.“ Luna liest die Datei, ändert sie, kompiliert, fertig, in etwa 15 Sekunden. Mehr Erklärung brauchte es nicht, weil die ganze Sitzung mit allen Versuchen und Fehlermeldungen im Kontext stand.</aside>
+    <aside class="notes">Oben, was gemma-4-e2b getan hat: Es schreibt die Datei, kompiliert, bekommt den Fehler, schreibt die Datei fünfmal neu, ohne zu kompilieren, kompiliert wieder, Fehler, schreibt zweimal neu, Fehler. Jedes Mal Markdown. Zum Schluss entschuldigt es sich und sucht den Fehler beim Compiler und bei den Werkzeugen, nicht bei sich. Dann wechseln wir in derselben Sitzung auf gpt-6-luna und schreiben nur „Fix the error.“ Luna liest die Datei, ändert sie, kompiliert, fertig, in etwa 15 Sekunden. Mehr Erklärung brauchte es nicht, weil die ganze Sitzung mit allen Versuchen und Fehlermeldungen im Kontext stand. Mit qwen3-coder-next von der GWDG, dem Modell aus dem Experiment, klappte es in unserem Test ebenso, nur brauchte es drei Anläufe: Es las jede Meldung von Typst, korrigierte genau den genannten Fehler, und nach etwa 16 Sekunden war das PDF da.</aside>
   </section>
 
   <section class="slide">
@@ -302,7 +302,7 @@ on his farm. Customers weigh, pay and take their goods themselves.
       <div class="lines spaced">
         <div>what could the agent do that a chat in the browser cannot, and where did you have to check its work?</div>
         <div data-step="1">the small model blamed the compiler for its own mistake: what would have helped it?</div>
-        <div data-step="2">what leaves your laptop when you work with gpt-6-luna, and what when you work with gemma-4-e2b?</div>
+        <div data-step="2">what leaves your laptop when you work with qwen3-coder-next, and what when you work with gemma-4-e2b?</div>
       </div>
     </div>
   </section>
