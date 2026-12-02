@@ -94,6 +94,7 @@ Cmd + S and close the editor:
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
+  "shell": "powershell",
   "providers": {
     "saia": {
       "name": "GWDG SAIA",
@@ -111,9 +112,11 @@ Cmd + S and close the editor:
 }
 ```
 
-If the file already holds settings, add only the block `"providers"` inside
-the outer braces, with a comma after the line before it. The key does not go
-into this file; you enter it in OpenCode in the next step.
+The line with `shell` makes OpenCode run its commands in PowerShell on
+Windows; on a Mac, leave it out. If the file already holds settings, add only
+the missing lines inside the outer braces, with a comma after the line before
+each of them. The key does not go into this file; you enter it in OpenCode in
+the next step.
 
 ## 3. Enter the key in OpenCode
 

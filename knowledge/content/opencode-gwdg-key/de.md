@@ -90,6 +90,7 @@ Cmd + S und schließe den Editor:
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
+  "shell": "powershell",
   "providers": {
     "saia": {
       "name": "GWDG SAIA",
@@ -107,10 +108,11 @@ Cmd + S und schließe den Editor:
 }
 ```
 
-Steht in der Datei schon etwas, ergänzt du nur den Block `"providers"`
-innerhalb der äußeren geschweiften Klammern, mit einem Komma nach der Zeile
-davor. Der Schlüssel kommt nicht in diese Datei; du gibst ihn im nächsten
-Schritt in OpenCode ein.
+Die Zeile mit `shell` sorgt dafür, dass OpenCode unter Windows seine Befehle
+in PowerShell ausführt; auf dem Mac lässt du sie weg. Steht in der Datei schon
+etwas, ergänzt du nur die fehlenden Zeilen innerhalb der äußeren geschweiften
+Klammern, mit einem Komma nach der Zeile davor. Der Schlüssel kommt nicht in
+diese Datei; du gibst ihn im nächsten Schritt in OpenCode ein.
 
 ## 3. Den Schlüssel in OpenCode eingeben
 
