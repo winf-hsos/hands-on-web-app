@@ -1,53 +1,90 @@
 ---
 name: daily-closing
-description: 'Load this skill for cash questions and closing: how much cash the shop took (cash sales), how much was counted in the cash box, whether the box is right, or /daily-closing. Load it before reading till tools.'
+description: Daily cash closing procedure for the Lindenhof farm shop
 ---
 
-# Daily closing
+# Daily closing of the Lindenhof farm shop
 
-## 1. Choose the workflow before calling any till tool
+This skill handles the daily cash closing procedure at the self-service till.
 
-| Owner asks | Workflow |
-| --- | --- |
-| “How much cash did we take?” or asks for cash sales | **Sales only**: read the register log and report `cash_sales_eur`. This is not the counted cash or expected cash. |
-| “How much was counted?” or asks for the amount physically in the box | **Count only**: read the cash count and report `counted_cash_eur`. This alone does not tell you whether the box is right. |
-| “Is the cash box right?” or asks to check/reconcile it without closing | **Check**: read both tools and reconcile; do not write. |
-| `/daily-closing` or asks to close the day or record its closing | **Close**: read both tools, reconcile, and write the closing even if it is outside tolerance. |
+## Rules
 
-## 2. Read only the data needed
+- Every morning the cash box starts with 100.00 EUR of change.
+- Customers pay cash into the box or by card at the self-service till; card payments never reach the box.
+- Whoever brings back a glass bottle or jar takes 0.15 EUR of deposit out of the box.
+- A difference of up to 2.00 EUR either way is acceptable; anything more must be reported.
 
-Use the requested day as `D` in `YYYY-MM-DD`. If the owner did not specify a day or said “today,” use `D = ""` on the first read: the till resolves it to the shop's today. For an ambiguous date ask the owner before proceeding.
+## Step-by-step procedure
 
-1. **Sales only, Check, Close:** call `till_register_log` with `{"date": D}`. Take `cash_sales_eur` from this result. For **Sales only**, report it as cash sales for the result's `date` and stop. Otherwise also take `card_sales_eur` and `returned_bottles_and_jars` (already the combined item count). Set `D` to the returned `date` before the next call.
-2. **Count only, Check, Close:** call `till_cash_count` with `{"date": D}`. Take `counted_cash_eur` from this result. For **Count only**, report it as counted cash for the result's `date` and stop. For **Check** or **Close**, the two results must have the same `date`.
-3. If a required read fails, a required field is missing, or a returned date does not match the requested day (when explicit) or the other result, stop and ask the owner to resolve it. Do not guess or write an incomplete closing.
+Follow these steps exactly in this order:
 
-## 3. Reconcile in integer cents (no tool call)
+### Step 1: Load the register log
 
-1. Convert `cash_sales_eur` and `counted_cash_eur` to integer cents by multiplying by 100 (e.g. `234.7` euros is `23470` cents). Save card sales separately for reporting and writing. **Never add card sales to the box.**
-2. `refund_cents = returned_bottles_and_jars × 15`. Each item refunds €0.15 from the box.
-3. `subtotal_cents = 10000 + cash_sales_cents`. The opening float is €100.00.
-4. `expected_cents = subtotal_cents − refund_cents`.
-5. `difference_cents = counted_cents − expected_cents`. A negative number means a shortage.
-6. Check against the original inputs before proceeding: `expected_cents − 10000 + refund_cents = cash_sales_cents` and `expected_cents + difference_cents = counted_cents`. If either fails, redo the arithmetic from the tool values. If you cannot verify it, report the problem instead of writing unverified figures.
-7. If `-200 <= difference_cents <= 200`, use note `Within tolerance`. Otherwise use `Outside tolerance — check cash discrepancy` and flag it to the owner. Exactly ±€2.00 is within tolerance.
+Call the tool `register_log(date)` with the given date (YYYY-MM-DD format). This returns:
+- `cash_sales_eur`: cash sales in euros
+- `card_sales_eur`: card sales in euros
+- `deposit_returns`: number of bottles/jars returned
 
-Example (not live data): cash sales €234.70, 8 returns, counted €331.50. Refund `8 × 15 = 120`; subtotal `10000 + 23470 = 33470`; expected `33470 − 120 = 33350`; difference `33150 − 33350 = -200` cents. Expected €333.50, difference −€2.00, within tolerance.
+### Step 2: Load the cash count
 
-## 4. Record only a Close, then report
+Call the tool `cash_count(date)` with the same date (YYYY-MM-DD format). This returns:
+- `counted_cash_eur`: the actual cash counted in the box at end of day
 
-- **Check:** skip the write and report the figures below.
-- **Close:** call `till_write_cashbook` once, with exactly the keys below. Use numeric euros, not strings or cents: divide each computed cents value by 100. Copy cash sales, card sales and counted cash from their respective reads.
+### Step 3: Calculate expected cash
 
-  | Argument | Value |
-  | --- | --- |
-  | `date` | `D`, the matching date from the reads |
-  | `cash_sales_eur` | Register log's `cash_sales_eur` |
-  | `card_sales_eur` | Register log's `card_sales_eur` |
-  | `deposit_refunds_eur` | `refund_cents / 100` |
-  | `expected_cash_eur` | `expected_cents / 100` |
-  | `counted_cash_eur` | Cash count's `counted_cash_eur` |
-  | `difference_eur` | `difference_cents / 100`, with its sign |
-  | `note` | The tolerance note from step 3 |
+Calculate the expected cash in the box using this exact formula:
 
-Report the date, cash and card sales, refunds, expected cash, counted cash, and signed difference, with two decimal places. Say whether the difference needs attention. For **Close**, say it was recorded only if the tool returned `written: true`; otherwise report that the write was not confirmed. Do not retry the write automatically.
+```
+expected_cash_eur = 100.00 + cash_sales_eur - (deposit_returns × 0.15)
+```
+
+Where:
+- 100.00 is the morning change
+- cash_sales_eur is from Step 1
+- deposit_returns is from Step 1
+
+### Step 4: Calculate the difference
+
+Calculate the difference:
+
+```
+difference_eur = counted_cash_eur - expected_cash_eur
+```
+
+Where:
+- counted_cash_eur is from Step 2
+- expected_cash_eur is from Step 3
+
+### Step 5: Check the tolerance
+
+Check if the difference is acceptable:
+- If difference_eur is between -2.00 and +2.00 (inclusive): acceptable
+- Otherwise: not acceptable, report to the owner
+
+### Step 6: Create a note
+
+Create a short note:
+- If difference is acceptable: "OK" or "within tolerance"
+- If difference is not acceptable: describe the discrepancy, e.g. "Short by X EUR" or "Over by X EUR"
+
+### Step 7: Write the cash book entry
+
+Call the tool `write_cashbook(date, cash_sales_eur, card_sales_eur, deposit_refunds_eur, expected_cash_eur, counted_cash_eur, difference_eur, note)` with these arguments:
+
+- `date`: the given date (YYYY-MM-DD)
+- `cash_sales_eur`: from Step 1
+- `card_sales_eur`: from Step 1
+- `deposit_refunds_eur`: deposit_returns from Step 1 × 0.15
+- `expected_cash_eur`: from Step 3
+- `counted_cash_eur`: from Step 2
+- `difference_eur`: from Step 4
+- `note`: from Step 6
+
+### Step 8: Report the result
+
+Tell the owner:
+- The date
+- Cash sales, card sales, deposit refunds
+- Expected cash, counted cash, difference
+- Whether the difference is acceptable or not
+- Confirm that the entry was written to the cash book

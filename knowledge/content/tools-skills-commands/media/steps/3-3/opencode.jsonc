@@ -1,6 +1,16 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "shop",
+  // The largest model of the GWDG takes over where qwen3-coder-next fails,
+  // and the coach runs on it. The guide for the key does not set it up, so
+  // this adds it to GWDG SAIA for this folder only.
+  "providers": {
+    "saia": {
+      "models": {
+        "qwen3.5-397b-a17b": { "name": "Qwen 3.5 397B A17B" }
+      }
+    }
+  },
   "agents": {
     // The agent of the Lindenhof farm shop: a model, a role and the rules
     // for what it may do.

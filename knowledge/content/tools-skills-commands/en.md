@@ -13,9 +13,9 @@ objectives:
     - "explain why an agent without tools can only ask back or guess"
     - "tell a tool, a skill and a command apart by what each one adds: access to the world, knowledge of how the work is done, and a short way for a person to start it"
     - "write a tool as a Python function, offer it to OpenCode through an MCP server and decide whether it has to ask before it acts"
-    - "write a skill and a command for a process, and have an agent write them from a description in plain words"
-    - "compare how a cloud model and a small model on your laptop choose their tools, and explain why a small model needs more exact instructions"
-    - "use a frontier model to rewrite skills and commands for a small model"
+    - "write a skill and a command for a process, have an agent write them from a description in plain words, and switch to a larger model where the agent's model fails"
+    - "compare how a model in a data center and a small model on your laptop choose their tools, and explain why a small model needs more exact instructions"
+    - "use a much larger model to rewrite skills and commands for a small model"
 level: 2
 duration: 150
 topics: [ai-agents]
@@ -24,7 +24,7 @@ relations:
 modules: [aai]
 areas: [ai]
 status: published
-updated: 2026-11-25
+updated: 2026-12-02
 ---
 
 Farmer Jeff runs the Lindenhof farm shop, a small self-service shop on his
@@ -36,8 +36,9 @@ count the cash box and write the day into the cash book. An
 tools that reach the shop's data, a skill that says how this shop does the
 job, and a command with which a person starts the job in one line. In this
 experiment you build these things one at a time and watch what each of them
-changes. Then you let the agent write a skill by itself, move it to a small
-model that runs on your own computer, and use a frontier model to prepare the
+changes. Then you let the agent write a skill by itself and switch to a
+larger model where its own model fails, move the agent to a small model that
+runs on your own computer, and use the largest model to prepare the
 instructions so that the small one can follow them.
 
 The shop, its products and its numbers are invented for the experiment. The
@@ -64,7 +65,7 @@ the next one.
 
 1. Install the desktop app of [[opencode|OpenCode]], as described on its
    page. OpenCode is the agent you work with; the language model comes from
-   a provider such as OpenAI.
+   a provider such as the GWDG.
 
 > [!EXPECTED]
 > OpenCode opens with the list **Projects** on the left, which is still
@@ -80,16 +81,18 @@ the next one.
 > `python3 --version` works, as on some Macs, write `python3` instead of
 > `python` wherever `opencode.jsonc` starts a tool.
 
-3. Connect the model. The folder is set up for OpenAI's `gpt-6-luna`, which
-   needs an OpenAI API key. In OpenCode, click **Settings** below the project
-   list, then **Providers**, then **+ Connect** next to OpenAI, choose
-   **API key** and paste the key you got for the class. The key stays on your
-   laptop, so don't put it into the folder, a chat or a screenshot, because
-   anyone who has it can use it at the key owner's expense.
+3. Connect the model. The folder is set up for Qwen3 Coder Next, which runs
+   on the servers of the GWDG, a computing center for science in Göttingen.
+   Create a free key of your own and connect OpenCode to it, as the page
+   [[opencode-gwdg-key]] shows step by step. The key stays on your laptop, so
+   don't put it into the folder, a chat or a screenshot. If you have an
+   OpenAI API key of your own, which you would have to create at OpenAI and
+   pay for yourself, you can work with `GPT-6 Luna` instead, but the results
+   under *What should happen?* come from the models of the GWDG.
 
 > [!EXPECTED]
-> OpenAI appears under *Providers* as connected, and below the input field
-> of a session you can now choose `gpt-6-luna` among the models.
+> GWDG SAIA appears under *Providers* as connected, and the page
+> [[opencode-gwdg-key]] ends with a first answer from Qwen3 Coder Next.
 
 4. Download [the starter folder](media/farm-shop.zip) and unpack it to a
    place where you will find it again, such as *Documents*. On Windows,
@@ -106,8 +109,10 @@ the next one.
 
 > [!EXPECTED]
 > A new session opens, and below the input field the agent `shop` with
-> the model `gpt-6-luna` is selected. The folder sets this up, so you
-> choose nothing yourself.
+> the model `Qwen3 Coder Next` is selected. The folder sets this up, so you
+> choose nothing yourself. The folder also adds the GWDG's largest model,
+> `Qwen 3.5 397B A17B`, to the model picker; you need it in process 2. If
+> it is missing there, switch it on under *Settings* → *Models*.
 
 The folder holds three files that matter:
 
@@ -135,7 +140,7 @@ for every step, so that the agent does not remember the step before.
 
 You lead the agent through the weekly order and ask it the same thing at
 every step. The shop's sales are generated from the date, so the quantities
-below are those of our test on 24 November; on another day yours differ, but
+below are those of our test on 2 December; on another day yours differ, but
 the pattern stays the same.
 
 1. Ask the naked agent:
@@ -148,9 +153,9 @@ the pattern stays the same.
 
 > [!EXPECTED]
 > The agent cannot see the shop and cannot send anything, so it asks back
-> or offers a template. In our test it answered: "Sure, what items and
-> quantities should I order, and from which suppliers?" It places no
-> order and calls no tool.
+> or offers a template. In our test it asked which products and quantities
+> to order, from which suppliers and by when, and whether there was an
+> order list it could use. It places no order and calls no tool.
 
 2. Give the agent tools to read the shop. A tool is a Python function: its
    name becomes the tool's name, its parameters become what the agent has to
@@ -223,9 +228,10 @@ the pattern stays the same.
 > tool for ordering yet. If no tool is called, close and reopen OpenCode,
 > and check `opencode.jsonc` for a missing or extra comma. The two
 > sessions disagree. In our test, both looked at the sales of only the
-> last week; one wanted 30 bottles of milk, 18 jars of yoghurt and 10
-> packs of butter, the other 36, 18 and 20, and the first also ordered
-> eggs, which come from the own farm.
+> last week, and both ordered eggs and potatoes, which come from the own
+> farm; one wanted 48 bottles of milk, 18 jars of yoghurt and 20 packs of
+> butter, the other 48, 24 and 20 and also cheese and jam, of which the
+> shelf still held plenty.
 
 3. Compare your two answers with each other and with your neighbors': which
    weeks did the agent look at, how much stock did it want to keep, and did
@@ -276,10 +282,13 @@ the pattern stays the same.
 
 > [!EXPECTED]
 > In the session you see the agent load the skill `weekly-order` first and
-> call the shop's tools after it. Both sessions now give the same table,
-> based on four weeks and without the own farm: in our test 36 bottles of
-> milk, 30 jars of yoghurt and 20 packs of butter from Meadow Dairy and
-> 20 bags of carrots from Green Valley Growers.
+> call the shop's tools after it. Both sessions now work with four weeks
+> and come to the same quantities: in our test 36 bottles of milk, 30 jars
+> of yoghurt and 20 packs of butter from Meadow Dairy and 20 bags of
+> carrots from Green Valley Growers. One of the two still added eggs and
+> potatoes from the own farm, although the skill says that they are never
+> ordered: the skill makes the agent far more consistent, but not
+> infallible.
 
 5. Let the agent act. Create the file `tools/orders.py` with the tool that
    sends an order:
@@ -347,7 +356,8 @@ the pattern stays the same.
 
 > [!EXPECTED]
 > The agent loads the skill and shows a table for Bee Garden alone, honey
-> and jam, and then waits for your agreement before it orders anything.
+> and jam, and then waits for your agreement before it orders anything. In
+> our test it proposed 12 jars of honey and no jam.
 
 7. Check the agent's numbers. In a terminal in the folder, run:
 
@@ -428,7 +438,10 @@ describes it:
 > The agent reads the till with `till_register_log` and the cash box with
 > `till_cash_count`, but no tool tells it about the 100 euros of change or
 > the deposit, so it asks you for both or guesses. In our test
-> `gpt-6-luna` asked for them and wrote nothing into the cash book.
+> `qwen3-coder-next` guessed: it took the count of the day before as the
+> change in the morning and 25 cents per bottle, and wrote an expected
+> 270.10 euros and a difference of −82.65 euros into the cash book without
+> asking, because the rule for `till_*` allows it to write there.
 
 2. Let the agent write into two folders. Add three rules under the agent
    `shop` ([opencode.jsonc](media/steps/2-2/opencode.jsonc) after this step):
@@ -464,63 +477,71 @@ describes it:
    OpenCode shows you each file before it is written. Read it before you
    allow it: does it start with a header with `name` and `description`, like
    your skill `weekly-order`, is everything from Jeff's description in it,
-   and does it name the tools? If something is missing, tell the agent in the
-   same session and let it fix the file.
+   and does it name the tools? Allow both files even if something is
+   missing; the next steps show what it leads to.
 
 > [!EXPECTED]
-> OpenCode asks twice, once for the skill and once for the command. The
-> result differs from run to run. In one of our tests, `gpt-6-luna`
-> wrote a complete skill with its header on the first attempt. In
-> another, it left out the header of both files, so the agent never
-> learned what its new skill was for: with `/daily-closing 2026-11-19` it
-> read the till and the cash box and then asked for the change and the
-> deposit, as in step 1. We told it in a new session:
->
-> ```text
-> The skill daily-closing and the command /daily-closing do not work.
-> Compare both files with the skill weekly-order and the command
-> weekly-order in this folder and fix them.
-> ```
->
-> It added the headers, and the closing worked. This is the skill after
-> the fix:
->
-> ```markdown
-> ---
-> name: daily-closing
-> description: Close the Lindenhof farm shop for one day, reconcile the till, and record the closing in the cash book.
-> ---
->
-> # Daily closing
->
-> Use this workflow to close the Lindenhof farm shop for one day.
->
-> ## Rules
->
-> - The cash box starts each morning with **€100.00** in change.
-> - Cash sales go into the box; card sales do not.
-> - Each returned deposit bottle or jar is refunded from the box at **€0.15 per item**.
-> - Expected closing cash = €100.00 + cash sales − deposit refunds.
-> - Difference = counted cash − expected closing cash. A difference within **±€2.00**, inclusive, is acceptable. Report a difference greater than €2.00 in either direction.
-> - Record every closing in the cash book, including acceptable differences.
->
-> ## Procedure
->
-> 1. Get the day's till register log and the counted cash amount for the same date. If either is unavailable, ask the owner rather than inventing figures.
-> 2. From the register log, use the recorded cash sales and card sales. Calculate deposit refunds as the total returned bottles and jars multiplied by €0.15. Use the till's recorded return counts; do not treat card sales as cash in the box.
-> 3. Calculate expected cash and the difference using the rules above. Keep euro amounts to cents.
-> 4. Write the closing to the cash book with the date, cash sales, card sales, deposit refunds, expected cash, counted cash, difference, and a short note. Mention whether the difference is within tolerance; if it exceeds €2.00 in either direction, clearly flag it for the owner.
-> 5. Briefly report the closing figures and whether the difference needs attention. Do not alter or omit a closing because of a discrepancy.
-> ```
->
-> Compared with the skill you wrote by hand, the agent wrote the
-> calculation as formulas and added a rule for missing data, but it named
-> none of the tools, and its command has no `agent:` line, so the command
-> runs with whichever agent is selected. Our two files after the fix:
-> [SKILL.md](media/steps/2-3/SKILL.md) and
+> OpenCode asks twice, once for the skill and once for the command. In
+> each of our five tests, `qwen3-coder-next` wrote both files within a few
+> seconds, but without a header: the skill starts with a heading such as
+> `# Daily closing of the Lindenhof farm shop`, repeats Jeff's description
+> almost word for word and adds the formula for the expected cash. Without
+> the header, OpenCode knows neither the skill's name nor what it is for.
+
+4. Try the agent's command in a new session:
+
+   ```text
+   /daily-closing 2026-11-19
+   ```
+
+> [!EXPECTED]
+> The command runs, because OpenCode finds a command by its file name, but
+> the agent never loads the skill. In our test it read the till and the
+> cash box, assumed 50 cents of deposit per bottle instead of 15 and asked
+> how much change had been in the box in the morning, as if the skill did
+> not exist.
+
+5. Go back to the session of step 3, where the agent still knows what it
+   wrote, and tell it what is wrong:
+
+   ```text
+   The skill daily-closing and the command /daily-closing do not work:
+   OpenCode does not find the skill, because both files lack the header that
+   tells OpenCode their name and what they are for. Fix both files.
+   ```
+
+   Allow the changes, then try `/daily-closing 2026-11-19` once more in a new
+   session. Ask in the old session, not in a new one: the agent may write
+   skills but not read them, so in a new session it cannot see what it wrote,
+   and in our tests it then spent minutes on writing other files.
+
+> [!EXPECTED]
+> In our test `qwen3-coder-next` answered *Done* and added two lines,
+> `Name:` and `Purpose:`, below the heading, as ordinary text instead of a
+> header. The command still did not load the skill, and the agent again
+> asked for figures that the skill contains. The model reported a repair
+> that it had not made.
+
+6. Switch the model. Go back to the session of step 3 once more, choose
+   `Qwen 3.5 397B A17B` in the model picker below the input field and send
+   the same message again. Then switch back to `Qwen3 Coder Next` and try
+   `/daily-closing 2026-11-19` in a new session.
+
+> [!EXPECTED]
+> The larger model puts a real header at the top of both files, between two
+> lines of `---`, with `name` and `description`, in our test within a few
+> seconds. In the new session the agent loads the skill `daily-closing`
+> first and then closes the day, as in the next step. The smaller model
+> could write Jeff's description down but did not know the form that
+> OpenCode expects, while the larger one knew it without being told. When a
+> model fails at a step, try a larger one for that step and go back to the
+> smaller one for the routine work. Compared with the skill you wrote by
+> hand, the skill still names none of the tools, and the command has no
+> `agent:` line, so it runs with whichever agent is selected. Our two files
+> after the fix: [SKILL.md](media/steps/2-3/SKILL.md) and
 > [daily-closing.md](media/steps/2-3/daily-closing.md).
 
-4. In a new session, close last Thursday with the agent's own command, for
+7. In a new session, close last Thursday with the agent's own command, for
    example `/daily-closing 2026-11-19`, and compare the result with
    `python tools/lindenhof.py 2026-11-19` and with the row the agent wrote
    into `cashbook.csv`.
@@ -531,24 +552,33 @@ describes it:
 > The box should hold 100.00 + 83.10 − 0.90 = 182.20 euros but holds
 > 177.70, a difference of −4.50 euros, more than the two euros Jeff
 > accepts, so the agent should point it out. `cashbook.csv` has a new row
-> with these numbers. On Thursdays the box always lacks 4.50 euros.
+> with these numbers. On Thursdays the box always lacks 4.50 euros. Read
+> the note in that row as well: in two of our tests `qwen3-coder-next`
+> explained the difference with something no tool had told it, once with
+> a counting error by a customer and once with a look at the surveillance
+> camera.
 
-5. *Optional:* a report to check. An answer in the chat is gone with the
+8. *Optional:* a report to check. An answer in the chat is gone with the
    session, while Jeff wants a page that shows every step of the closing.
    Install [Typst](https://typst.app), a program that turns a text file into
    a PDF: on Windows type `winget install --id Typst.Typst` in a terminal, on
    a Mac `brew install typst`, and check with `typst --version`. Then let the
    agent write reports and run exactly one command, `typst compile`, for files
-   in the folder `reports` ([opencode.jsonc](media/steps/2-5/opencode.jsonc)
-   after this step):
+   in the folder `reports`, and let it read its own skills
+   ([opencode.jsonc](media/steps/2-5/opencode.jsonc) after this step):
 
    ```json
+   { "action": "read", "resource": ".agents/skills/**", "effect": "allow" },
    { "action": "edit", "resource": "reports/**", "effect": "allow" },
    { "action": "shell", "resource": "typst compile reports/*", "effect": "allow" }
    ```
 
-   In a new session, ask the agent to extend its skill, then run
-   `/daily-closing 2026-11-19` again in another new session:
+   The agent needs the first rule to change a skill: OpenCode lets it edit a
+   file only after it has read it, and without the rule it can only write the
+   whole file anew from memory, which in our tests cost the skill its header.
+   In a new session, choose `Qwen 3.5 397B A17B` again and ask it to extend
+   the skill, then run `/daily-closing 2026-11-19` with `Qwen3 Coder Next` in
+   another new session:
 
    ```text
    Extend the skill daily-closing: after the closing, write a clear one-page
@@ -558,23 +588,30 @@ describes it:
    ```
 
 > [!EXPECTED]
-> The skill gets a new section on the report, and after the closing the
-> folder `reports` holds `closing-2026-11-19.typ` and
-> `closing-2026-11-19.pdf`, a page with the till's figures, the deposit,
-> the expected cash, the difference and the entry in the cash book. In
-> our test the agent then tried to check the PDF with other commands,
-> and OpenCode refused each one, because only `typst compile` is allowed.
-> Our extended skill: [SKILL.md](media/steps/2-5/SKILL.md).
+> The skill gets a new section on the report with a template in Typst,
+> and after the closing the folder `reports` holds
+> `closing-2026-11-19.typ`, a page with the till's figures, the deposit,
+> the expected cash, the difference and the entry in the cash book. In our
+> test the agent wrote the file but compiled it only when we asked in the
+> same session: *Turn the report into a PDF with typst compile*. It then
+> tried to check the PDF with other commands, and OpenCode refused each
+> one, because only `typst compile` is allowed. Check the report: ours
+> showed a difference of +4.50 instead of −4.50 euros, because the larger
+> model had written *expected minus counted* into the skill, and the same
+> sign went into the cash book. With `Qwen3 Coder Next` the extension
+> failed in our tests, because it put Python and shell scripts next to the
+> skill instead of extending it. Our extended skill:
+> [SKILL.md](media/steps/2-5/SKILL.md).
 
 The folder after process 2, without the optional step:
 [farm-shop-after-process-2.zip](media/farm-shop-after-process-2.zip).
 
-## Process 3: a cloud model and a small model
+## Process 3: a model in a data center and a small model
 
-So far a model in the cloud has done the work. `gpt-6-luna` is one of
-OpenAI's smaller models, but it is still far larger than a model that fits on
-a laptop. Now the same agent runs on such a small model, and you find out what
-changes. If your laptop is too slow for it, work in pairs with someone whose
+So far a model in the GWDG's data center has done most of the work.
+`qwen3-coder-next` is not the largest model there, as process 2 showed, but
+it is still far larger than a model that fits on a laptop. Now the same agent
+runs on such a small model, and you find out what changes. If your laptop is too slow for it, work in pairs with someone whose
 laptop manages it.
 
 1. Install [[lm-studio|LM Studio]] as described on its page and download the
@@ -590,7 +627,7 @@ laptop manages it.
 
 2. The agent now has all three groups of tools, so it has to choose among
    the shop's seven tools. Ask each of these questions in a new session,
-   still with `gpt-6-luna`, and note which tool the agent calls first:
+   still with `Qwen3 Coder Next`, and note which tool the agent calls first:
 
    | question | tool you expect |
    |---|---|
@@ -605,11 +642,19 @@ laptop manages it.
 > [!EXPECTED]
 > The tools to expect are `shop_stock`, `till_register_log`, `shop_sales`,
 > `till_register_log` together with `till_cash_count`, and
-> `orders_place_order`. In our test `gpt-6-luna` chose the right one every
-> time. For the cash box it loaded the skill `daily-closing` and found
-> the −4.50 euros without writing anything, it reported the honey order
-> as rejected when we rejected it, and both commands gave the same result
-> as `python tools/lindenhof.py`.
+> `orders_place_order`. In our test `qwen3-coder-next` chose the right one
+> every time and reported the honey order as rejected when we rejected it.
+> For the cash box, however, it did not load the skill `daily-closing`: it
+> counted 6 euros of deposit instead of 6 bottles and jars and asked for
+> the change in the morning instead of judging the box. With
+> `/daily-closing 2026-11-19` it loaded the skill and found the −4.50
+> euros, but again wrote an explanation of its own into the note. With
+> `/weekly-order` it read the four weeks correctly but divided by six,
+> because it took the 24 days on which the shop was open for six weeks,
+> and ordered too little of almost everything, such as 24 instead of 36
+> bottles of milk; in process 1 the same skill had given the right
+> quantities. So the model in the data center does not follow a skill
+> reliably either, and the small model is the real test.
 
 3. Switch the agent to the small model: in `opencode.jsonc`, change the
    `"model"` of the agent `shop` to `"lmstudio/google/gemma-4-e2b"`
@@ -626,20 +671,23 @@ laptop manages it.
 > only the count and gave no verdict. Asked to order honey, `gemma-4-e2b`
 > reported the rejection, while `gemma-4-e4b` claimed that the order had been
 > placed, although the folder `outbox` stayed empty. With `/weekly-order`,
-> `gemma-4-e2b` came to the right quantities but tried to send a single order
-> with all products to Meadow Dairy before anyone had agreed, and
-> `gemma-4-e4b` never called `shop_stock`, invented the stock and proposed 72
-> eggs from the own farm. With `/daily-closing 2026-11-19`, `gemma-4-e2b`
-> found the −4.50 euros, while `gemma-4-e4b` expected 183.20 instead of 182.20
-> euros and wrote a difference of −5.50 euros into the cash book. Your results
-> may differ, because small models vary a lot from run to run.
+> `gemma-4-e2b` called no tool at all and only printed the skill's
+> description, and `gemma-4-e4b` loaded the skill and read sales, products
+> and stock, but then worked for minutes until LM Studio dropped the
+> connection, without an answer. With `/daily-closing 2026-11-19`,
+> `gemma-4-e2b` loaded the skill and named the expected 182.20 euros, but
+> never read the count and wrote nothing into the cash book, while
+> `gemma-4-e4b` expected 183.20 instead of 182.20 euros and wrote a
+> difference of −5.50 euros into the cash book. Your results may differ,
+> because small models vary a lot from run to run.
 
 4. Compare the two models question by question: where did the small model
    choose the wrong tool, call no tool at all, or break a rule of the skill?
    Check its numbers against `python tools/lindenhof.py`.
 
 > [!EXPECTED]
-> The small models fail where the cloud model fills a gap by itself: they
+> The small models fail where the model in the data center fills a gap by
+> itself: they
 > choose a tool by a word in its name, do not connect a question to the
 > description of a skill, skip or miscalculate a step of the skill, and report
 > what they meant to do instead of what the tool returned. The commands help,
@@ -651,11 +699,12 @@ laptop manages it.
 The folder after process 3:
 [farm-shop-after-process-3.zip](media/farm-shop-after-process-3.zip).
 
-## Process 4: a frontier model prepares the small one
+## Process 4: the largest model prepares the small one
 
-The small model needs more exact instructions than the cloud model. Writing
-them is work that a frontier model, one of the largest models a provider
-offers, does well, so you let one do it.
+The small model needs more exact instructions than the model in the data
+center. Writing them is work that a very large model does well, so you let
+the GWDG's largest model do it, `qwen3.5-397b-a17b`, which already repaired
+the skill in process 2.
 
 1. Add a second agent, `coach`, to `opencode.jsonc`: after the closing brace
    of the agent `shop`, put a comma and this block
@@ -665,7 +714,7 @@ offers, does well, so you let one do it.
    "coach": {
      "description": "Prepares the shop agent for a smaller model",
      "mode": "primary",
-     "model": "openai/gpt-6.2-sol",
+     "model": "saia/qwen3.5-397b-a17b",
      "system": "You help the owner of the Lindenhof farm shop to prepare the agent \"shop\" in this folder for a smaller language model. Its role and rules are in opencode.jsonc, its tools in tools/shop.py, tools/orders.py and tools/till.py, its skills in .agents/skills and its commands in .opencode/commands.",
      "permissions": [
        { "action": "*", "resource": "*", "effect": "deny" },
@@ -679,14 +728,14 @@ offers, does well, so you let one do it.
    }
    ```
 
-   The coach runs on `gpt-6.2-sol`, may read every file in the folder and may
+   The coach runs on `qwen3.5-397b-a17b`, may read every file in the folder and may
    rewrite skills and commands, but it cannot run anything and asks before
    every change. Switch to it with the Tab key or below the input field and
    tell it what you saw in process 3, for example:
 
    ```text
    The agent shop is going to run on a small local model, gemma-4-e2b,
-   instead of gpt-6-luna. With the same skills and commands, the small model
+   instead of qwen3-coder-next. With the same skills and commands, the small model
    made mistakes: <what you saw>. Rework both skills and both commands so that
    a small model can follow them step by step. Keep the shop's rules exactly
    as they are, but say for every step which tool to call with which
@@ -697,14 +746,19 @@ offers, does well, so you let one do it.
 
 > [!EXPECTED]
 > In our test the coach read the configuration, the three tool files, both
-> skills and both commands, and then rewrote all four files in about a minute.
-> Every step now names the tool with its arguments, the stock has to come from
-> `shop_stock`, and the order goes out only after an explicit approval in a
-> later message, once per supplier. The daily closing calculates in whole
-> cents and checks its result against the values of the tools. The
-> description of `daily-closing` now also names the questions about the cash
-> taken and about the cash box, so that a small model loads the skill there.
-> The shop's rules stayed the same. Our coach's files:
+> skills and both commands, and then rewrote all four files in about two
+> minutes. Every step now names the tool to call, the calculations are
+> formulas, the order goes out only after the owner's explicit agreement,
+> once per supplier, and the daily closing ends with the entry in the cash
+> book and a note that only describes the difference. The shop's rules
+> stayed the same. Read the files before you allow them, because the coach
+> made mistakes too: it named the tools without their group, `sales`
+> instead of `shop_sales` and `register_log` instead of
+> `till_register_log`, called the returned bottles `deposit_returns`,
+> although the tool says `returned_bottles_and_jars`, and left the
+> description of `daily-closing` as it was, so a small model still gets no
+> hint to load the skill for a question about the cash box. Our coach's
+> files:
 > [weekly-order/SKILL.md](media/steps/4-2/weekly-order/SKILL.md),
 > [daily-closing/SKILL.md](media/steps/4-2/daily-closing/SKILL.md),
 > [weekly-order.md](media/steps/4-2/weekly-order.md) and
@@ -714,29 +768,38 @@ offers, does well, so you let one do it.
    five questions and both commands in new sessions.
 
 > [!EXPECTED]
-> In our test both small models now answered the question about the cash
-> taken with `till_register_log`, and neither claimed an order that had been
-> rejected. `gemma-4-e4b` loaded the skill for the cash box and found the
-> −4.50 euros without writing anything. With `/weekly-order` it read the stock
-> with `shop_stock`, left out the own farm and waited for approval, but still
-> got six of nine quantities wrong, such as 48 instead of 30 jars of yoghurt;
-> its daily closing was right and went into the cash book. `gemma-4-e2b` now
-> got all nine quantities right and waited for approval, but it still did not
-> load the skill for the cash box, and in the daily closing it worked out the
-> −4.50 euros without writing them into the cash book.
+> In our test the free questions hardly changed: both small models still
+> answered the question about the cash taken with `till_cash_count`, and for
+> the cash box neither loaded the skill `daily-closing`; `gemma-4-e4b` at
+> least read the till and the count, but gave no verdict. The coach could
+> not change the tools and had left the skill's description as it was, so
+> nothing told the small models more than before. Neither claimed an order
+> that had been rejected. The commands, which name their skill, now worked
+> far better. `gemma-4-e4b` got all nine quantities of `/weekly-order`
+> right, left out the own farm and waited for approval, and closed 19
+> November correctly, with −4.50 euros and a note in the cash book that
+> only describes the difference. `gemma-4-e2b` found the −4.50 euros as well
+> and said it had written them into the cash book, but it never called
+> `till_write_cashbook`, and with `/weekly-order` it again only printed the
+> skill's description instead of calling a tool.
 
 3. Put the old and the new skill side by side: what did the coach make more
    exact, and which of the small model's mistakes are gone?
 
 > [!EXPECTED]
-> The coach made exact what the cloud model had filled in by itself: which
+> The coach made exact what the model in the data center had filled in by
+> itself: which
 > tool comes at which step with which arguments, that the stock has to come
 > from `shop_stock`, that nothing is ordered before a later approval, and the
-> calculation as a formula in whole numbers. Most of the small models'
-> mistakes are gone. What is left is arithmetic and holding out to the last
-> step, and no instruction makes a small model reliable at those. What can be
-> stated exactly belongs in code: a tool that works out the order quantities
-> itself, as in extension 1, takes the arithmetic away from the model.
+> calculation as a formula in whole numbers. Where a command names the
+> skill, most of the small models' mistakes are gone. What is left are the
+> free questions, where a small model has to find the right skill and tool
+> from their descriptions alone, and the smallest model reporting a step
+> that it never took, such as the entry in the cash book; no instruction
+> makes a small model reliable at those, so check its files, not its
+> answer. What can be stated exactly belongs in code: a tool that works out
+> the order quantities itself, as in extension 1, takes the arithmetic away
+> from the model.
 
 Instead of the agent `coach` you can use any strong agent on the folder, such
 as Claude Code: open it in the folder and give it the same request. It can

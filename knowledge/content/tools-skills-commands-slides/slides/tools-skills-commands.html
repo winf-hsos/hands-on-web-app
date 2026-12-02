@@ -172,7 +172,7 @@
 <div class="code small walk"><span class="w0">{</span>
 <span class="w0">  "agents": {</span>
 <span class="w0">    "shop": {</span>
-<span class="w0">      "model": "openai/gpt-6-luna",</span>
+<span class="w0">      "model": "saia/qwen3-coder-next",</span>
 <span class="w0">      "permissions": [</span>
 <span class="w0">        { "action": "*", "resource": "*", "effect": "deny" },</span>
 <span class="w2">        { "action": "shop_*", "resource": "*", "effect": "allow" }</span>
@@ -400,29 +400,36 @@ place one order per supplier only after I have agreed.</div>
     <div class="figure" id="fig-first-attempt"></div>
     <div class="punch">the agent forgot the name and the description, so it never learned what its own skill was for.</div>
     <div class="footnote">real run of gpt-6-luna in <span class="keep-case">OpenCode</span></div>
-    <aside class="notes">Wir haben gpt-6-luna Jeffs Beschreibung gegeben und um Skill und Command gebeten. Die Dateien entstanden, aber beiden fehlte die Kopfzeile mit Name und Beschreibung. Beim Abschluss des 19. November las der Agent Kasse und Zählung und fragte dann nach Wechselgeld und Pfand, genau wie ohne Skill. Ohne Beschreibung erscheint der Skill nicht sinnvoll in der Liste, also hat das Modell ihn nicht geladen. In einem früheren Lauf hat dasselbe Modell die Kopfzeile von selbst geschrieben; das Ergebnis schwankt von Lauf zu Lauf.</aside>
+    <aside class="notes">Wir haben gpt-6-luna Jeffs Beschreibung gegeben und um Skill und Command gebeten. Die Dateien entstanden, aber beiden fehlte die Kopfzeile mit Name und Beschreibung. Beim Abschluss des 19. November las der Agent Kasse und Zählung und fragte dann nach Wechselgeld und Pfand, genau wie ohne Skill. Ohne Beschreibung erscheint der Skill nicht sinnvoll in der Liste, also hat das Modell ihn nicht geladen. In einem früheren Lauf hat dasselbe Modell die Kopfzeile von selbst geschrieben; das Ergebnis schwankt von Lauf zu Lauf. Mit qwen3-coder-next, dem Modell des Experiments, fehlte sie in jedem Lauf.</aside>
   </section>
 
-  <section class="slide">
-    <h2>the skill after one more request</h2>
+  <section class="slide has-punch">
+    <h2>the repair: a larger model knows the form</h2>
     <div class="content">
-      <div class="path">farm-shop/.agents/skills/daily-closing/SKILL.md, written by gpt-6-luna, shortened</div>
+      <div class="pair">
+        <div><div class="label">qwen3-coder-next answers "done"</div>
+<div class="code small"># daily-closing
+
+<span class="hl">Name: daily-closing</span>
+<span class="hl">Purpose: Perform the daily closing</span>
+<span class="hl">of the Lindenhof farm shop, …</span>
+
+## Description
+…</div></div>
+        <div data-step="1"><div class="label">qwen3.5-397b-a17b, same session, same request</div>
 <div class="code small">---
 <span class="hl-green">name: daily-closing</span>
-<span class="hl-green">description: Close the Lindenhof farm shop for one day, reconcile the till,
-  and record the closing in the cash book.</span>
+<span class="hl-green">description: Perform the daily closing</span>
+<span class="hl-green">  of the Lindenhof farm shop, …</span>
 ---
-# Daily closing
-## Rules
-- The cash box starts each morning with <span class="hl">€100.00</span> in change.
-- Each returned deposit bottle or jar is refunded … at <span class="hl">€0.15 per item</span>.
-- <span class="hl">Expected closing cash = €100.00 + cash sales − deposit refunds.</span>
-- Difference = counted cash − expected closing cash. Within <span class="hl">±€2.00</span> is acceptable.
-## Procedure
-1. Get the day's till register log and the counted cash amount for the same date …
-4. Write the closing to the cash book …</div>
+
+# Daily closing of the Lindenhof farm shop
+…</div></div>
+      </div>
     </div>
-    <aside class="notes">Wir haben dem Agenten gesagt, dass Skill und Command nicht funktionieren, und ihn gebeten, sie mit weekly-order zu vergleichen. Er hat die Kopfzeilen ergänzt, und der Abschluss des 19. November stimmt jetzt: erwartet 182,20 Euro, gezählt 177,70, Differenz minus 4,50, ins Kassenbuch eingetragen und Jeff gemeldet. Der Skill schreibt die Rechnung als Formel und ergänzt eine Regel für fehlende Daten. Was ihm weiter fehlt: Er nennt kein einziges Werkzeug beim Namen, und der Command hat keine Zeile agent: shop.</aside>
+    <div class="punch" data-step="1">when a model fails at a step, a larger one may manage it, and the smaller one goes back to the routine work.</div>
+    <div class="footnote">real runs in <span class="keep-case">OpenCode</span> with two models of the <span class="keep-case">GWDG</span>, shortened</div>
+    <aside class="notes">Im Experiment arbeitet der Agent mit qwen3-coder-next von der GWDG, und das Modell lässt die Kopfzeile in jedem unserer Läufe weg. Wir haben es in derselben Sitzung darauf hingewiesen: Die Dateien haben keine Kopfzeile mit Name und Zweck. Es antwortete „Done“ und schrieb zwei Zeilen Name und Purpose als gewöhnlichen Text unter die Überschrift. Der Skill wurde weiterhin nicht geladen; das Modell hat eine Reparatur gemeldet, die es nicht gemacht hat. Dann haben wir in derselben Sitzung auf das größte Modell der GWDG gewechselt, qwen3.5-397b-a17b, und dieselbe Bitte geschickt. Es setzte eine echte Kopfzeile zwischen zwei Strichzeilen, und danach lud der Agent den Skill und kam beim 19. November auf erwartet 182,20 Euro, gezählt 177,70, Differenz minus 4,50. Die Sitzung muss dieselbe sein, weil der Agent Skills schreiben, aber nicht lesen darf; nur dort steht noch, was er geschrieben hat. Für die tägliche Arbeit geht es danach mit dem kleineren Modell weiter.</aside>
   </section>
 
   <section class="slide">
@@ -431,11 +438,12 @@ place one order per supplier only after I have agreed.</div>
       <div class="lines spaced">
         <div class="mono keep-case" style="font-size: var(--small); color: var(--white)">Extend the skill daily-closing: after the closing, write a clear one-page report of the day as reports/closing-&lt;date&gt;.typ in Typst, with every step and every intermediate result, so that I can check the closing, and turn it into a PDF with typst compile.</div>
       </div>
-      <div class="where">two more rules in opencode.jsonc: the agent may write in the folder reports and run exactly one command
-        <code>{ "action": "edit", "resource": "reports/**", "effect": "allow" },
+      <div class="where">three more rules in opencode.jsonc: the agent may read its skills, write in the folder reports and run exactly one command
+        <code>{ "action": "read", "resource": ".agents/skills/**", "effect": "allow" },
+{ "action": "edit", "resource": "reports/**", "effect": "allow" },
 { "action": "shell", "resource": "typst compile reports/*", "effect": "allow" }</code></div>
     </div>
-    <aside class="notes">Eine Antwort im Chat ist mit der Sitzung weg. Jeff will eine Seite, auf der er jeden Schritt nachrechnen kann. Typst ist ein kleines Programm, das aus einer Textdatei ein PDF macht; es muss dafür installiert sein, das ist im Experiment ein freiwilliger Schritt. Der Agent darf jetzt in einen Ordner reports schreiben und genau einen Befehl ausführen, typst compile. Dann genügt eine zweite Bitte, und er erweitert seinen eigenen Skill.</aside>
+    <aside class="notes">Eine Antwort im Chat ist mit der Sitzung weg. Jeff will eine Seite, auf der er jeden Schritt nachrechnen kann. Typst ist ein kleines Programm, das aus einer Textdatei ein PDF macht; es muss dafür installiert sein, das ist im Experiment ein freiwilliger Schritt. Der Agent darf jetzt in einen Ordner reports schreiben und genau einen Befehl ausführen, typst compile, und er darf seine Skills lesen: Ändern kann er eine Datei nur, wenn er sie vorher gelesen hat, sonst schreibt er sie aus dem Gedächtnis neu, und in unseren Tests ging dabei die Kopfzeile verloren. Dann genügt eine zweite Bitte, und er erweitert seinen eigenen Skill. Im Experiment schreibt auch diese Erweiterung das größere Modell; qwen3-coder-next hat statt dessen Python- und Shell-Skripte neben den Skill gelegt.</aside>
   </section>
 
   <section class="slide">
@@ -456,7 +464,7 @@ place one order per supplier only after I have agreed.</div>
       <li>it calls the wrong tool</li>
       <li>it calls no tool at all</li>
       <li>it breaks a rule of the skill</li>
-      <li>nothing, it does the same as the cloud model</li>
+      <li>nothing, it does the same as the larger model</li>
     </ol>
     <aside class="notes">Abstimmen lassen, bevor die Gruppen das Modell wechseln. Keine richtige Antwort vorgeben; die nächsten Folien zeigen, was in unseren Läufen passiert ist.</aside>
   </section>
@@ -480,20 +488,20 @@ place one order per supplier only after I have agreed.</div>
   <section class="slide has-punch">
     <h2>/weekly-order with the skill written by hand</h2>
     <div class="figure" id="fig-local"></div>
-    <div class="punch">a skill that is enough for a cloud model leaves a small one too much to decide for itself.</div>
+    <div class="punch">a skill that is enough for a large model leaves a small one too much to decide for itself.</div>
     <div class="footnote">one run each; <span class="keep-case">Gemma</span> models in <span class="keep-case">LM Studio</span></div>
     <aside class="notes">Derselbe Command, derselbe Skill, je eine neue Sitzung. gpt-6-luna trifft alle Mengen, die python tools/lindenhof.py ohne Sprachmodell ausrechnet. gemma-4-e4b lädt den Skill, ruft aber shop_stock nie auf und erfindet den Bestand; deshalb kommt fast überall null heraus, dafür will es 72 Eier vom eigenen Hof bestellen. gemma-4-e2b kommt auf die richtigen Mengen, will aber vor Jeffs Zustimmung eine einzige Bestellung mit allen Produkten an Meadow Dairy schicken, die Mengen in Packungen statt in Stück; aufgehalten hat das nur die Regel ask. Beim Kassenabschluss trifft gemma-4-e2b die −4,50 Euro, gemma-4-e4b rechnet 183,20 statt 182,20 Euro und trägt −5,50 ins Kassenbuch ein. Der Skill reicht für luna, weil luna seine Lücken so füllt, wie Jeff es meint; ein kleines Modell füllt sie anders.</aside>
   </section>
 
   <section class="slide">
-    <h2>a frontier model prepares the small one</h2>
+    <h2>a much larger model prepares the small one</h2>
     <div class="content">
       <div class="effects">
         <div class="effect">shop</div><div>runs on <span class="mono">gemma-4-e2b</span> on the laptop and does the daily work</div>
         <div class="effect" data-step="1">coach</div><div data-step="1">runs on <span class="mono">gpt-6.2-sol</span>, one of <span class="keep-case">OpenAI</span>'s largest models, reads the whole folder and rewrites skills and commands for the small model</div>
       </div>
     </div>
-    <aside class="notes">gpt-6-luna ist selbst eines der kleineren Modelle von OpenAI, nur eben viel größer als eines, das auf einen Laptop passt. Für das Umschreiben der Anweisungen nehmen wir deshalb ein Frontier-Modell, gpt-6.2-sol. Es läuft als zweiter Agent, coach, im selben Ordner: Er darf alles lesen und Skills und Commands umschreiben, aber nichts ausführen, und er fragt vor jeder Änderung. Man erzählt ihm, was beim kleinen Modell schiefging, und bittet ihn, die Anweisungen so genau zu machen, dass ein kleines Modell sie Schritt für Schritt befolgen kann. Statt coach geht jeder starke Agent, etwa Claude Code mit Opus im selben Ordner.</aside>
+    <aside class="notes">gpt-6-luna ist selbst eines der kleineren Modelle von OpenAI, nur eben viel größer als eines, das auf einen Laptop passt. Für das Umschreiben der Anweisungen nehmen wir deshalb ein Frontier-Modell, gpt-6.2-sol. Es läuft als zweiter Agent, coach, im selben Ordner: Er darf alles lesen und Skills und Commands umschreiben, aber nichts ausführen, und er fragt vor jeder Änderung. Man erzählt ihm, was beim kleinen Modell schiefging, und bittet ihn, die Anweisungen so genau zu machen, dass ein kleines Modell sie Schritt für Schritt befolgen kann. Statt coach geht jeder starke Agent, etwa Claude Code mit Opus im selben Ordner. Im Experiment läuft der Coach inzwischen auf qwen3.5-397b-a17b, dem größten Modell der GWDG, und der Agent shop vorher auf qwen3-coder-next; die Zahlen auf diesen Folien stammen aus den Läufen mit gpt-6-luna und gpt-6.2-sol.</aside>
   </section>
 
   <section class="slide">

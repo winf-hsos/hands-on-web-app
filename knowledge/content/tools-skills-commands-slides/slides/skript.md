@@ -213,22 +213,35 @@ description in each. Asked to close 19 November, the agent read the till and
 the cash box and then asked for the change and the deposit, as if it had no
 skill: without a description, it never learned what its own skill was for. In
 an earlier run, the same model wrote the header by itself, so the result varies
-from run to run.
+from run to run; with `qwen3-coder-next`, the model of the experiment, it was
+missing every time.
 
-**The skill after one more request.** Told that the skill and the command did
-not work and asked to compare them with `weekly-order`, the agent added the
-headers, and the closing of 19 November came out right: 182.20 euros expected,
-177.70 counted, a difference of −4.50 euros, entered into the cash book and
-reported to Jeff. The skill writes the calculation as formulas and adds a rule
-for missing data, but it names none of the tools, and the command has no line
-`agent: shop`.
+**The repair: a larger model knows the form.** In the experiment the agent
+works with `qwen3-coder-next` from the GWDG, and it left out the header in
+every one of our runs. Told in the same session that both files lacked the
+header with their name and purpose, it answered "Done" and wrote two lines
+`Name:` and `Purpose:` as ordinary text below the heading, so the skill was
+still not loaded: the model reported a repair it had not made. In the same
+session we then switched to the GWDG's largest model, `qwen3.5-397b-a17b`,
+and sent the same request. It put a real header between two lines of `---`,
+and afterwards the agent loaded the skill and closed 19 November correctly:
+182.20 euros expected, 177.70 counted, a difference of −4.50 euros. The
+session has to be the same one, because the agent may write skills but not
+read them, and only the session still holds what it wrote. When a model fails
+at a step, a larger one may manage it, and the smaller one goes back to the
+routine work.
 
 **A second request: a report Jeff can check.** An answer in the chat is gone
 with the session, while Jeff wants a page on which he can check every step.
 Typst is a small program that turns a text file into a PDF; installing it is
-an optional step in the experiment. Two more rules let the agent write in a
-folder `reports` and run exactly one command, `typst compile`, and a second
-request is enough for the agent to extend its own skill.
+an optional step in the experiment. Three more rules let the agent read its
+skills, write in a folder `reports` and run exactly one command,
+`typst compile`. The agent can change a file only after it has read it;
+without the first rule it writes the file anew from memory, and in our tests
+the header got lost that way. Then a second request is enough for the agent
+to extend its own skill. In the experiment the larger model writes this
+extension as well, because `qwen3-coder-next` put Python and shell scripts
+next to the skill instead.
 
 **The report of 19 November.** With the extended skill, the agent wrote a page
 with the till's figures, the deposit, the expected cash, the difference in red
@@ -267,17 +280,20 @@ before Jeff had agreed, and only the rule `ask` stopped it. `gemma-4-e4b`
 never called `shop_stock`, invented the stock, ordered almost nothing and
 proposed 72 eggs from the own farm. In the daily closing, `gemma-4-e4b`
 expected 183.20 instead of 182.20 euros and wrote a difference of −5.50 euros
-into the cash book. A skill that is enough for a cloud model leaves a small
+into the cash book. A skill that is enough for a large model leaves a small
 one too much to decide for itself.
 
-**A frontier model prepares the small one.** `gpt-6-luna` is itself one of
+**A much larger model prepares the small one.** `gpt-6-luna` is itself one of
 OpenAI's smaller models, only far larger than one that fits on a laptop. For
 rewriting the instructions we therefore take a frontier model, `gpt-6.2-sol`,
 as a second agent called `coach` in the same folder. It may read every file and
 rewrite skills and commands, but it cannot run anything and asks before every
 change. We told it what had gone wrong with the small models and asked it to
 make the instructions exact enough to be followed step by step, with the
-shop's rules unchanged.
+shop's rules unchanged. In the experiment the coach now runs on
+`qwen3.5-397b-a17b`, the GWDG's largest model, and the agent `shop` works with
+`qwen3-coder-next` before the switch to the small model; the figures here come
+from the runs with `gpt-6-luna` and `gpt-6.2-sol`.
 
 **The same rule, written for a small model.** In about a minute, the coach
 rewrote all four files. The rule for the target stock became a formula, with

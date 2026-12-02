@@ -1,10 +1,10 @@
 ---
 title: "Quiz: Tools, Skills und Commands"
 summary: >-
-  Dreizehn Fragen zum Hofladen-Experiment, jede Antwort mit ihrer Begründung. Die
+  Vierzehn Fragen zum Hofladen-Experiment, jede Antwort mit ihrer Begründung. Die
   Fragen stammen aus dem Pool des Moduls und haben das Format seiner Klausur.
 translation_of: en
-based_on: 2026-11-25
+based_on: 2026-12-02
 ---
 
 ## Ein Agent hat eine Rolle („Du bist der Assistent des Hofladens“), aber keine Werkzeuge. Du bittest ihn, die Wochenbestellung bei den Lieferanten aufzugeben. Was ist das Beste, was er tun kann? {#tsc-001}
@@ -106,6 +106,17 @@ based_on: 2026-11-25
 - [x] Ein Werkzeug schreiben, das den Zielbestand je Produkt aus Verkäufen und Haltbarkeit in Code ausrechnet, und es im Skill nennen.
   > Richtig: Was sich genau festlegen lässt, gehört in Code. Das Modell muss dann nur noch das Werkzeug aufrufen, und die Regel gilt immer gleich.
 
+## Der Agent schreibt seinen Skill `daily-closing` ohne die Kopfdaten mit `name` und `description`, deshalb lädt OpenCode ihn nicht. Du weist in derselben Sitzung darauf hin, der Agent antwortet „Done“, aber in der Datei stehen jetzt nur zwei Zeilen „Name:“ und „Purpose:“ im Text, und der Skill wird weiterhin nicht geladen. Was ist der sinnvollste nächste Schritt? {#tsc-014}
+
+- [ ] Dasselbe Modell in einer neuen Sitzung noch einmal fragen, weil eine neue Sitzung ohne die Fehler der alten beginnt.
+  > In einer neuen Sitzung weiß der Agent nicht mehr, was er geschrieben hat, und weil er Skills schreiben, aber nicht lesen darf, sieht er die Datei auch nicht.
+- [x] Die Datei selbst prüfen und denselben Auftrag in derselben Sitzung einem größeren Modell geben, danach für die Routinearbeit zum kleineren zurückwechseln.
+  > Richtig: Das kleinere Modell kannte die Form nicht, die OpenCode erwartet, und hat eine Reparatur gemeldet, die es nicht vorgenommen hat. Ein größeres Modell kennt die Form, und die Sitzung enthält noch, was geschrieben wurde.
+- [ ] Der Antwort „Done“ vertrauen, weil der Agent die Datei gesehen hat und wissen muss, ob sie jetzt stimmt.
+  > Die Antwort eines Agenten ist keine Quittung. Ob der Skill funktioniert, zeigt sich erst, wenn OpenCode ihn lädt, nicht an dem, was der Agent sagt.
+- [ ] Auf den Skill verzichten und Jeffs Beschreibung stattdessen in jede Sitzung kopieren.
+  > Das klappt einmal, ist aber genau die Wiederholung, die ein Skill erspart. Der Skill ist fast richtig, ihm fehlen nur die Kopfdaten.
+
 ## Der Agent hat die Werkzeuge der Kasse, aber noch keinen Skill für den Kassenabschluss. Er liest Barumsatz, Kartenumsatz, zurückgegebene Pfandflaschen und das gezählte Bargeld. Was fehlt ihm noch, um den Sollbestand der Kasse zu berechnen? {#tsc-009}
 
 - [x] Das Wechselgeld vom Morgen und der Pfandbetrag je Flasche; beides steht in keinem Werkzeug, sondern nur in der Beschreibung der Inhaberin.
@@ -117,7 +128,7 @@ based_on: 2026-11-25
 - [ ] Ein Werkzeug, das die Differenz ausrechnet, weil ein Sprachmodell keine Zahlen subtrahieren kann.
   > Mit ein paar Zahlen rechnet ein gutes Modell richtig. Ihm fehlen nicht die Rechenschritte, sondern zwei Werte, die nur die Inhaberin kennt.
 
-## Alle drei Werkzeuggruppen sind eingeschaltet. Auf die Frage, wie viel Bargeld der Laden am 19. November eingenommen hat, ruft `gpt-6-luna` `till_register_log` auf und nennt die Bareinnahmen, ein kleines lokales Modell ruft dagegen `till_cash_count` auf und nennt den gezählten Kassenbestand. Wie erklärst du den Unterschied? {#tsc-013}
+## Alle drei Werkzeuggruppen sind eingeschaltet. Auf die Frage, wie viel Bargeld der Laden am 19. November eingenommen hat, ruft `qwen3-coder-next` `till_register_log` auf und nennt die Bareinnahmen, ein kleines lokales Modell ruft dagegen `till_cash_count` auf und nennt den gezählten Kassenbestand. Wie erklärst du den Unterschied? {#tsc-013}
 
 - [ ] Das kleine Modell sieht weniger Werkzeuge, weil sein Kontext kleiner ist.
   > Beide Modelle bekommen dieselben sieben Werkzeugbeschreibungen. Der Unterschied liegt darin, was sie daraus machen.
@@ -139,7 +150,7 @@ based_on: 2026-11-25
 - [ ] Kleine Modelle können keine Werkzeuge aufrufen; die ganze Antwort war erfunden.
   > Der Aufruf hat stattgefunden, OpenCode hat ihn dir ja zur Freigabe vorgelegt. Erfunden war nur, dass er gelungen sei.
 
-## Mit demselben Skill bestellt `gpt-6-luna` genau nach den Regeln des Ladens, ein kleines lokales Modell dagegen hält Joghurt mit 14 Tagen Haltbarkeit für verderblich und bestellt zu wenig. Ein starkes Modell schreibt den Skill daraufhin um. Was wird sich am ehesten ändern? {#tsc-011}
+## Mit demselben Skill bestellt ein größeres Modell genau nach den Regeln des Ladens, ein kleines lokales Modell dagegen hält Joghurt mit 14 Tagen Haltbarkeit für verderblich und bestellt zu wenig. Ein starkes Modell schreibt den Skill daraufhin um. Was wird sich am ehesten ändern? {#tsc-011}
 
 - [ ] Der Skill wird kürzer, weil ein kleines Modell lange Texte schlechter liest.
   > Kürzer wird er in der Regel nicht, sondern länger: Was das starke Modell selbst ergänzt hat, muss für das kleine ausdrücklich dastehen.

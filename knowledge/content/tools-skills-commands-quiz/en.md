@@ -3,19 +3,19 @@ type: quiz
 code: 3230
 title: "Quiz: Tools, skills and commands"
 summary: >-
-  Thirteen questions on the farm shop experiment, each answer with its reason. The
+  Fourteen questions on the farm shop experiment, each answer with its reason. The
   questions come from the pool of the module and are in the format of its
   exam.
 level: 2
-duration: 26
+duration: 28
 topics: [ai-agents]
 relations:
   checks: [tools-skills-commands]
 modules: [aai]
 areas: [ai]
-questions: [tsc-001, tsc-002, tsc-003, tsc-004, tsc-005, tsc-006, tsc-007, tsc-012, tsc-008, tsc-009, tsc-013, tsc-010, tsc-011]
+questions: [tsc-001, tsc-002, tsc-003, tsc-004, tsc-005, tsc-006, tsc-007, tsc-012, tsc-008, tsc-014, tsc-009, tsc-013, tsc-010, tsc-011]
 status: published
-updated: 2026-11-25
+updated: 2026-12-02
 ---
 
 ## An agent has a role ("you are the assistant of the farm shop") but no tools. You ask it to place this week's order with the suppliers. What is the best it can do? {#tsc-001}
@@ -117,6 +117,17 @@ updated: 2026-11-25
 - [x] Write a tool that works out the target stock per product from sales and shelf life in code, and name it in the skill.
   > Correct: what can be fixed exactly belongs in code. The model then only has to call the tool, and the rule always applies the same way.
 
+## The agent writes its skill `daily-closing` without the header with `name` and `description`, so OpenCode does not load it. You point this out in the same session, the agent answers "Done", but the file now only has two lines "Name:" and "Purpose:" in its text, and the skill is still not loaded. What is the most sensible next step? {#tsc-014}
+
+- [ ] Ask the same model again in a new session, because a new session starts without the mistakes of the old one.
+  > In a new session the agent no longer knows what it wrote, and since it may write skills but not read them, it cannot see the file either.
+- [x] Check the file yourself and give the same request to a larger model in the same session, then go back to the smaller model for the routine work.
+  > Correct: the smaller model did not know the form OpenCode expects and reported a repair it had not made. A larger model knows the form, and the session still holds what was written.
+- [ ] Trust the answer "Done", because the agent has seen the file and must know whether it is right now.
+  > An agent's answer is not a receipt. Whether the skill works shows only when OpenCode loads it, not in what the agent says.
+- [ ] Give up on the skill and paste Jeff's description into every session instead.
+  > That works once, but it is exactly the repetition a skill saves. The skill is nearly right; it only lacks its header.
+
 ## The agent has the till's tools but no skill for the daily closing yet. It reads the cash sales, the card sales, the returned deposit bottles and the counted cash. What does it still lack to work out the expected cash? {#tsc-009}
 
 - [x] The change in the box in the morning and the deposit per bottle; neither is in any tool, only in the owner's description.
@@ -128,7 +139,7 @@ updated: 2026-11-25
 - [ ] A tool that works out the difference, because a language model cannot subtract numbers.
   > A good model calculates correctly with a few numbers. What it lacks is not the arithmetic but two values that only the owner knows.
 
-## All three groups of tools are switched on. Asked how much cash the shop took on 19 November, `gpt-6-luna` calls `till_register_log` and reports the cash sales, while a small local model calls `till_cash_count` and reports the cash counted in the box. How do you explain the difference? {#tsc-013}
+## All three groups of tools are switched on. Asked how much cash the shop took on 19 November, `qwen3-coder-next` calls `till_register_log` and reports the cash sales, while a small local model calls `till_cash_count` and reports the cash counted in the box. How do you explain the difference? {#tsc-013}
 
 - [ ] The small model sees fewer tools because its context is smaller.
   > Both models receive the same seven tool descriptions. The difference lies in what they make of them.
@@ -150,7 +161,7 @@ updated: 2026-11-25
 - [ ] Small models cannot call tools; the whole answer was made up.
   > The call did happen, since OpenCode showed it to you for approval. What was made up is only that it succeeded.
 
-## With the same skill, `gpt-6-luna` orders exactly by the shop's rules, while a small local model treats yoghurt with a shelf life of 14 days as perishable and orders too little. A strong model then rewrites the skill. What is most likely to change? {#tsc-011}
+## With the same skill, a larger model orders exactly by the shop's rules, while a small local model treats yoghurt with a shelf life of 14 days as perishable and orders too little. A strong model then rewrites the skill. What is most likely to change? {#tsc-011}
 
 - [ ] The skill gets shorter, because a small model reads long texts less well.
   > As a rule it gets longer, not shorter: what the strong model filled in by itself has to be spelled out for the small one.

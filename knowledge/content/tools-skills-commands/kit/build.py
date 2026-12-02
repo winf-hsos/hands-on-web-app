@@ -47,6 +47,7 @@ RULES = [
     ("2-2", "skill", "daily-closing", "allow", "load the skill daily-closing"),
     ("2-2", "edit", ".agents/skills/**", "ask", "write skills, after asking"),
     ("2-2", "edit", ".opencode/commands/**", "ask", "write commands, after asking"),
+    ("2-5", "read", ".agents/skills/**", "allow", "read its skills, so that it can change them"),
     ("2-5", "edit", "reports/**", "allow", "write reports"),
     ("2-5", "shell", "typst compile reports/*", "allow", "turn a report into a PDF"),
 ]
@@ -66,7 +67,7 @@ def reached(step, now):
 
 def config(now):
     """opencode.jsonc as it is after the step `now`."""
-    model = "lmstudio/google/gemma-4-e2b" if reached(SMALL_MODEL, now) else "openai/gpt-6-luna"
+    model = "lmstudio/google/gemma-4-e2b" if reached(SMALL_MODEL, now) else "saia/qwen3-coder-next"
     rules = ['        // The first rule takes away everything OpenCode brings along:\n'
              '        // no files, no shell, no web. Later rules win over earlier ones.\n'
              '        { "action": "*", "resource": "*", "effect": "deny" }']
@@ -84,13 +85,13 @@ def config(now):
     coach = ""
     if reached(COACH, now):
         coach = (',\n'
-                 '    // A second agent with a frontier model that prepares "shop" for a smaller one.\n'
+                 '    // A second agent with a much larger model that prepares "shop" for a smaller one.\n'
                  '    // It may read every file in this folder and rewrite skills and commands, but\n'
                  '    // it cannot run anything and asks before every change.\n'
                  '    "coach": {\n'
                  '      "description": "Prepares the shop agent for a smaller model",\n'
                  '      "mode": "primary",\n'
-                 '      "model": "openai/gpt-6.2-sol",\n'
+                 '      "model": "saia/qwen3.5-397b-a17b",\n'
                  f'      "system": "{COACH_SYSTEM}",\n'
                  '      "permissions": [\n'
                  '        { "action": "*", "resource": "*", "effect": "deny" },\n'
@@ -102,9 +103,20 @@ def config(now):
                  '        { "action": "edit", "resource": ".opencode/commands/**", "effect": "ask" }\n'
                  '      ]\n'
                  '    }')
+    provider = ('  // The largest model of the GWDG takes over where qwen3-coder-next fails,\n'
+                '  // and the coach runs on it. The guide for the key does not set it up, so\n'
+                '  // this adds it to GWDG SAIA for this folder only.\n'
+                '  "providers": {\n'
+                '    "saia": {\n'
+                '      "models": {\n'
+                '        "qwen3.5-397b-a17b": { "name": "Qwen 3.5 397B A17B" }\n'
+                '      }\n'
+                '    }\n'
+                '  },\n')
     return ('{\n'
             '  "$schema": "https://opencode.ai/config.json",\n'
             '  "default_agent": "shop",\n'
+            + provider +
             '  "agents": {\n'
             '    // The agent of the Lindenhof farm shop: a model, a role and the rules\n'
             '    // for what it may do.\n'

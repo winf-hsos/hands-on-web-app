@@ -1,11 +1,28 @@
 ---
-description: Reconcile and record the farm shop's end-of-day till closing.
-agent: shop
+name: /daily-closing
+description: Performs the daily cash closing for a given date
 ---
 
-Requested closing date: `$ARGUMENTS`
+# /daily-closing
 
-1. First call `skill` with `{"name":"daily-closing"}`. Follow its **Close** workflow, not **Check**. If the skill cannot be loaded, stop and report the problem.
-2. Call `till_register_log` with `{"date": D}`, where `D` is the requested `YYYY-MM-DD`, or `""` if blank or today. Use the returned `date` as `D` and call `till_cash_count` with `{"date": D}`. Follow the skill's missing-data and date checks. A cash count alone is not a closing.
-3. Follow the skill's integer-cent steps and arithmetic checks. Use the register's `returned_bottles_and_jars` once, and keep card sales out of expected cash.
-4. Call `till_write_cashbook` with the skill's exact argument table (amounts in euros). Write even if the difference is outside tolerance. Report the result as directed by the skill.
+Usage: `/daily-closing YYYY-MM-DD`
+
+This command performs the daily cash closing for the specified date.
+
+## Steps
+
+1. Load the skill `daily-closing` before you start.
+
+2. Read the date from the command argument (YYYY-MM-DD format).
+
+3. Follow the skill `daily-closing` step by step:
+   - Step 1: Call `register_log(date)` to get cash sales, card sales and deposit returns
+   - Step 2: Call `cash_count(date)` to get the counted cash
+   - Step 3: Calculate expected cash: 100.00 + cash_sales - (deposit_returns × 0.15)
+   - Step 4: Calculate difference: counted_cash - expected_cash
+   - Step 5: Check if difference is between -2.00 and +2.00 EUR
+   - Step 6: Create a note (OK or describe discrepancy)
+   - Step 7: Call `write_cashbook(date, cash_sales, card_sales, deposit_refunds, expected_cash, counted_cash, difference, note)`
+   - Step 8: Report the result to the owner
+
+Do not skip any step. Always call `cash_count(date)` to read the actual cash count. Always call `write_cashbook(...)` to record the closing.

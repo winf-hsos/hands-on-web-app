@@ -1,25 +1,37 @@
 ---
 name: daily-closing
-description: Close the Lindenhof farm shop for one day, reconcile the till, and record the closing in the cash book.
+description: Daily cash closing procedure for the Lindenhof farm shop
 ---
 
-# Daily closing
+# Daily closing of the Lindenhof farm shop
 
-Use this workflow to close the Lindenhof farm shop for one day.
-
-## Rules
-
-- The cash box starts each morning with **€100.00** in change.
-- Cash sales go into the box; card sales do not.
-- Each returned deposit bottle or jar is refunded from the box at **€0.15 per item**.
-- Expected closing cash = €100.00 + cash sales − deposit refunds.
-- Difference = counted cash − expected closing cash. A difference within **±€2.00**, inclusive, is acceptable. Report a difference greater than €2.00 in either direction.
-- Record every closing in the cash book, including acceptable differences.
+This skill handles the daily cash closing procedure at the self-service till.
 
 ## Procedure
 
-1. Get the day's till register log and the counted cash amount for the same date. If either is unavailable, ask the owner rather than inventing figures.
-2. From the register log, use the recorded cash sales and card sales. Calculate deposit refunds as the total returned bottles and jars multiplied by €0.15. Use the till's recorded return counts; do not treat card sales as cash in the box.
-3. Calculate expected cash and the difference using the rules above. Keep euro amounts to cents.
-4. Write the closing to the cash book with the date, cash sales, card sales, deposit refunds, expected cash, counted cash, difference, and a short note. Mention whether the difference is within tolerance; if it exceeds €2.00 in either direction, clearly flag it for the owner.
-5. Briefly report the closing figures and whether the difference needs attention. Do not alter or omit a closing because of a discrepancy.
+Every morning the cash box starts with 100 euros of change. Customers pay cash into the box or by card at the self-service till; card payments never reach the box. Whoever brings back a glass bottle or jar takes 15 cents of deposit out of the box.
+
+In the evening I count the box and compare it with what should be in it. A difference of up to two euros either way is fine, anything more I want to hear about. Then the day goes into the cash book.
+
+## Calculation of expected cash
+
+To calculate what should be in the cash box at the end of the day:
+
+1. Start with morning change: 100.00 EUR
+2. Add cash sales (from till register log)
+3. Subtract deposit refunds: number of returned bottles/jars × 0.15 EUR
+4. Expected cash = 100.00 + cash_sales_eur - (deposit_returns × 0.15)
+
+## Cash book entry
+
+When entering a day into the cash book, record:
+- Date
+- Cash sales (euros)
+- Card sales (euros)
+- Deposit refunds (euros)
+- Expected cash (euros)
+- Counted cash (euros)
+- Difference (euros)
+- Short note
+
+A difference of -2.00 to +2.00 EUR is acceptable without further action.

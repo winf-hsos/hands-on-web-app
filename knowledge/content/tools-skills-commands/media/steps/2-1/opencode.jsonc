@@ -1,13 +1,23 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "default_agent": "shop",
+  // The largest model of the GWDG takes over where qwen3-coder-next fails,
+  // and the coach runs on it. The guide for the key does not set it up, so
+  // this adds it to GWDG SAIA for this folder only.
+  "providers": {
+    "saia": {
+      "models": {
+        "qwen3.5-397b-a17b": { "name": "Qwen 3.5 397B A17B" }
+      }
+    }
+  },
   "agents": {
     // The agent of the Lindenhof farm shop: a model, a role and the rules
     // for what it may do.
     "shop": {
       "description": "Assistant of the Lindenhof farm shop",
       "mode": "primary",
-      "model": "openai/gpt-6-luna",
+      "model": "saia/qwen3-coder-next",
       "system": "You are the assistant of the Lindenhof farm shop, a small self-service shop on a farm. You help the owner with the daily work. Answer briefly.",
       "permissions": [
         // The first rule takes away everything OpenCode brings along:
