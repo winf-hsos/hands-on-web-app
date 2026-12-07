@@ -196,7 +196,7 @@ if (q.get("circuit") === "full-adder" && q.has("a")) { state.ia = num("a", 1, 1)
 
 const STATIONS = [
   ["gates", "gates"], ["half-adder", "half adder"], ["full-adder", "full adder"], ["byte-adder", "byte adder"],
-  ["compare", "compare"], ["flip-flop", "flip-flop"], ["d-latch", "d latch"], ["register", "register"], ["parity", "parity"],
+  ["compare", "compare"], ["flip-flop", "flip-flop"], ["d-latch", "d latch"], ["register", "register"], ["parity", "parity"], ["mystery", "mystery circuit"],
 ];
 
 function setUrl() {
@@ -394,6 +394,19 @@ function flipFlopCircuit() {
   };
 }
 
+/* Added for the Hands-on deck: the flip-flop with neutral names and no
+ * explanation, so the room can guess what it is for (?circuit=mystery). */
+function renderMystery(stage) {
+  const c = flipFlopCircuit();
+  c.aria = "two nor gates, wired into each other";
+  c.ports = [{ net: "r", x: 80, y: 40, label: "a" }, { net: "s", x: 80, y: 180, label: "b" }];
+  c.lamps = [{ net: "q", x: 441, y: 50, label: "x" }, { net: "qn", x: 441, y: 170, label: "y" }];
+  state.ff = simulate(c, { s: state.s, r: state.r }, state.ff);
+  el("hint").textContent = "two inputs, two outputs. what is this circuit for?";
+  stage.appendChild(bench(c, state.ff, flipSmall));
+  stage.appendChild(readout(`a = ${state.r} · b = ${state.s} → x = ${state.ff.q ?? 0} · y = ${state.ff.qn ?? 1}`));
+}
+
 function renderFlipFlop(stage) {
   const c = flipFlopCircuit();
   state.ff = simulate(c, { s: state.s, r: state.r }, state.ff);
@@ -515,7 +528,7 @@ function render() {
   }
   const stage = el("stage"); stage.innerHTML = "";
   ({ "gates": () => renderGates(stage), "half-adder": () => renderSmallAdder(stage, "half"), "full-adder": () => renderSmallAdder(stage, "full"),
-     "byte-adder": () => renderByte(stage, false), "compare": () => renderByte(stage, true), "flip-flop": () => renderFlipFlop(stage),
+     "byte-adder": () => renderByte(stage, false), "compare": () => renderByte(stage, true), "flip-flop": () => renderFlipFlop(stage), "mystery": () => renderMystery(stage),
      "d-latch": () => renderDLatch(stage), "register": () => renderRegister(stage), "parity": () => renderParity(stage) }[state.station] || (() => renderGates(stage)))();
   setUrl();
 }
