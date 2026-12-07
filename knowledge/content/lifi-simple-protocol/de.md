@@ -1,7 +1,7 @@
 ---
 type: exercise
 code: 6305
-title: "Ein einfaches Protokoll: Start, Daten, Ende"
+title: Ein einfaches Protokoll
 summary: >-
   Gemeinsam die Vorlage von Challenge 3 Schritt für Schritt zu einem ersten
   Protokoll ausbauen, das funktioniert: Grün markiert den Anfang einer

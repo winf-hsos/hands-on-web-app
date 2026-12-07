@@ -1,5 +1,5 @@
 ---
-title: "A simple protocol: start, data, end"
+title: A simple protocol
 summary: >-
   Together, extend the template of Challenge 3 step by step into a first
   protocol that works: green marks the beginning of a message, red its end,
