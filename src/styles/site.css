@@ -6756,6 +6756,348 @@ details.callout[open] > summary::before {
   }
 }
 
+/* The gate lab (client/gate-lab.js): a row of stations on top, below it the
+   chosen station with its hint, the circuit as SVG, the reading and a truth
+   table. All stations lie in one grid cell and only the chosen one is seen,
+   so the demonstrator keeps its size whichever is chosen. A 1 takes the
+   accent colour everywhere, on a switch, a wire, a lamp and in the table,
+   like a switch of the byte switchboard. */
+.gate-lab {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+
+.prose .gate-lab p {
+  margin: 0;
+}
+
+.gl-stations,
+.gl-gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.gl-gates {
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+.gl-stage {
+  display: grid;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.gl-station {
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+}
+
+/* everything in a hidden station, the live texts of steady() too */
+.gl-station.is-hidden,
+.gl-station.is-hidden * {
+  visibility: hidden;
+}
+
+.gl-station.is-hidden .demo-steady > .demo-steady-live {
+  visibility: hidden;
+}
+
+.prose .gl-hint {
+  color: var(--quiet);
+}
+
+.gl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.75rem;
+  overflow: visible;
+}
+
+.gl-svg text {
+  font-family: var(--mono);
+  fill: var(--quiet);
+}
+
+.gl-svg text.is-on {
+  fill: var(--accent-ink);
+  font-weight: 700;
+}
+
+.gl-wire {
+  fill: none;
+  stroke: color-mix(in srgb, var(--quiet) 55%, transparent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.gl-wire.is-on {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.gl-dot {
+  fill: color-mix(in srgb, var(--quiet) 55%, transparent);
+}
+
+.gl-dot.is-on {
+  fill: var(--accent);
+}
+
+.gl-gate > * {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.gl-gate > .gl-open {
+  fill: none;
+}
+
+.gl-gate.is-on > * {
+  stroke: var(--accent);
+}
+
+.gl-bulb {
+  fill: var(--paper);
+  stroke: var(--quiet);
+  stroke-width: 2;
+}
+
+.gl-halo {
+  fill: var(--accent);
+  opacity: 0;
+}
+
+.gl-lamp.is-on .gl-bulb {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.gl-lamp.is-on .gl-halo {
+  opacity: 0.22;
+}
+
+/* a switch in the drawing: a toggle with its knob left for 0, right for 1 */
+.gl-port {
+  cursor: pointer;
+  outline: none;
+}
+
+.gl-hit {
+  fill: transparent;
+}
+
+.gl-svg .gl-name {
+  fill: var(--ink);
+}
+
+.gl-track {
+  fill: var(--paper-2);
+  stroke: var(--quiet);
+  stroke-width: 1.5;
+  transition: fill 0.15s, stroke 0.15s;
+}
+
+.gl-knob {
+  fill: var(--quiet);
+  transition: cx 0.15s var(--ease);
+}
+
+.gl-port:hover .gl-track {
+  stroke: var(--accent);
+}
+
+.gl-port.is-on .gl-track {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.gl-port.is-on .gl-knob {
+  fill: #fff;
+}
+
+.gl-port:focus-visible .gl-track,
+.gl-block:focus-visible rect {
+  stroke: var(--accent-ink);
+  stroke-width: 3;
+}
+
+/* the blocks of the byte adder and the register */
+.gl-block rect {
+  fill: var(--paper-2);
+  stroke: var(--rule);
+  stroke-width: 1.5;
+}
+
+.gl-block.is-on rect {
+  stroke: var(--quiet);
+}
+
+.gl-block[data-block] {
+  cursor: pointer;
+  outline: none;
+}
+
+.gl-block[data-block]:hover rect {
+  stroke: var(--accent);
+}
+
+/* eight switches for a byte, a smaller kin of those of the byte switchboard */
+.gl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.gl-row-label {
+  min-width: 4.5rem;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--quiet);
+}
+
+.gl-row-value {
+  min-width: 4.5rem;
+  font-family: var(--mono);
+}
+
+.gl-bits {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.gl-bit {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 2px solid var(--rule);
+  border-radius: 0.4rem;
+  background: var(--paper-2);
+  color: var(--quiet);
+  font: 700 0.95rem / 1 var(--mono);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.gl-bit:hover {
+  border-color: var(--accent);
+}
+
+.gl-bit[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.prose .gl-readout {
+  margin-top: 0.75rem;
+  font: 650 1rem var(--mono);
+  color: var(--accent-ink);
+  text-align: center;
+}
+
+.prose .gl-readout.is-bad,
+.prose .gl-message.is-bad {
+  color: var(--error);
+}
+
+.prose .gl-message {
+  margin-top: 0.25rem;
+  color: var(--quiet);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* the truth table, the row that holds right now on a light ground */
+.prose .gl-truth {
+  display: table;
+  margin: 0.75rem auto 0;
+  font-family: var(--mono);
+}
+
+.prose .gl-truth th,
+.prose .gl-truth td {
+  padding: 0.2rem 1rem;
+  text-align: center;
+}
+
+.prose .gl-truth th {
+  font: 400 0.8rem var(--sans);
+  color: var(--quiet);
+}
+
+.prose .gl-truth td {
+  color: var(--quiet);
+}
+
+.prose .gl-truth .gl-first-out {
+  border-left: 1px solid var(--rule);
+}
+
+.prose .gl-truth td.is-on {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.gl-truth tr.is-now td {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.gl-truth tr.gl-filler {
+  visibility: hidden;
+}
+
+/* collapsed borders belong to the table, so the hidden rows lose theirs */
+.prose .gl-truth tr.gl-filler td {
+  border-color: transparent;
+}
+
+.prose .gate-lab .gl-note {
+  margin-top: 1rem;
+}
+
+.gl-svg text.gl-sans {
+  font-family: var(--sans);
+}
+
+.prose .gl-table-label {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--quiet);
+  text-align: center;
+}
+
+.prose .gl-table-label + .gl-truth {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 40rem) {
+  .gl-row-label,
+  .gl-row-value {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-track,
+  .gl-knob,
+  .gl-bit {
+    transition: none;
+  }
+}
+
 /* The drift simulator (client/drift-simulator.js): the sweep as a canvas with
    the sender's slots on top and the receiver's sampling points below, then
    the sent and the received line as rows of colored squares, five figures,
