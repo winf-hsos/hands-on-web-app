@@ -110,7 +110,8 @@
     <h2>the toolbox: and, or, xor</h2>
     <div class="cols3" id="cards-basic"></div>
     <div class="punch">two bits in, one bit out. a rule, nothing else.</div>
-    <aside class="notes">Das ist die Werkzeugkiste. Jeder Baustein ist ein Schalter mit einer festen Regel: zwei Bits hinein, eins heraus. Und: beide an. Oder: mindestens eins an. XOR: genau eins an, also „verschieden?“. Zu jedem Baustein seine Wahrheitstafel, die vollständige Liste aller Fälle. Die Form kennt ihr vom EVA-Prinzip: Eingabe, Regel, Ausgabe, hier im Kleinsten.</aside>
+    <span data-step="1"></span><span data-step="2"></span>
+    <aside class="notes">Das ist die Werkzeugkiste, ein Baustein je Klick, damit jede Tafel in Ruhe gelesen werden kann. Jeder Baustein ist ein Schalter mit einer festen Regel: zwei Bits hinein, eins heraus. Zuerst AND: beide an. Schritt 1: OR, mindestens eins an. Schritt 2: XOR, genau eins an, also „verschieden?“. Zu jedem Baustein seine Wahrheitstafel, die vollständige Liste aller Fälle. Die Form kennt ihr vom EVA-Prinzip: Eingabe, Regel, Ausgabe, hier im Kleinsten.</aside>
   </section>
 
   <section class="slide">
@@ -146,7 +147,7 @@
   <section class="slide">
     <h2>adding two bits</h2>
     <div class="figure" id="fig-bitadd"></div>
-    <aside class="notes">Die ganze Addition zweier Bits passt in vier Felder, wie die Tafeln der Gatter: a links, b oben. Schritt 1: 0 plus 0. Schritt 2: 0 plus 1 und 1 plus 0. Schritt 3: 1 plus 1 ist 10, das kennen wir von eben. Schritt 4: Damit alle gleich aussehen, bekommt jedes Ergebnis zwei Stellen, die ergänzten Nullen in Grau. Schritt 5: Die rechte Stelle heißt Summenbit, blau hinterlegt. Schritt 6: Wie heißt die linke? Fragen, dann Schritt 7: das Übertragsbit, englisch carry, grün hinterlegt, der Übertrag aus der schriftlichen Addition eben. Schritt 8: Die Ziffern wandern in zwei eigene Tafeln, links die Überträge, rechts die Summen. Schritt 9: Kommt euch das bekannt vor? Erst raten lassen. Schritt 10: Die Summenbits sind genau die Tafel des XOR, 1, wenn die beiden Bits verschieden sind. Schritt 11: Die Übertragsbits sind genau die Tafel des AND, 1 nur bei zwei Einsen. Zum Addieren zweier Bits brauchen wir also nichts Neues, nur zwei Bausteine aus der Werkzeugkiste.</aside>
+    <aside class="notes">Die ganze Addition zweier Bits passt in vier Felder, wie die Tafeln der Gatter: a links, b oben. Schritt 1: 0 plus 0. Schritt 2: 0 plus 1 und 1 plus 0. Schritt 3: 1 plus 1 ist 10, das kennen wir von eben. Schritt 4: Damit alle gleich aussehen, bekommt jedes Ergebnis zwei Stellen, die ergänzten Nullen in Grau. Schritt 5: Die rechte Stelle heißt Summenbit, blau hinterlegt. Schritt 6: Wie heißt die linke? Fragen, dann Schritt 7: das Übertragsbit, englisch carry, grün hinterlegt, der Übertrag aus der schriftlichen Addition eben. Schritt 8: Die Ziffern wandern in zwei eigene Tafeln, links die Überträge, rechts die Summen. Schritt 9: Kommt euch das bekannt vor? Erst raten lassen. Schritt 10: Die Summenbits sind genau die Tafel des XOR, 1, wenn die beiden Bits verschieden sind. Schritt 11: Die Übertragsbits sind genau die Tafel des AND, 1 nur bei zwei Einsen. Schritt 12: Die beiden Tafeln schrumpfen in ihre Gatter, die Namen bleiben stehen, und auf der nächsten Folie werden sie verdrahtet. Zum Addieren zweier Bits brauchen wir also nichts Neues, nur zwei Bausteine aus der Werkzeugkiste.</aside>
   </section>
 
   <section class="slide has-punch">
@@ -230,15 +231,37 @@
     <aside class="notes">Jetzt rechnen wir 5 minus 3 mit dem Addierer: 5 plus minus 3, also 0101 plus 1101. Schritt 1 bis 5: ganz normal addieren, Spalte für Spalte, mit Überträgen. Heraus kommt 1 0010, fünf Stellen. Schritt 6: Die fünfte Stelle passt nicht in vier Bit und fällt weg, wie eben beim Zähler. Übrig bleibt 0010, also 2. Subtrahieren ist Addieren, die Gatter können es schon.</aside>
   </section>
 
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
+    <h2>subtract: 5 − 7 = 5 + (−7)</h2>
+    <div class="bitadd">
+      <table class="colsum" id="sub-neg"></table>
+      <div class="explain">
+        <div>5 is 0101, and −7 is 1001,<br>four steps further down the counter</div>
+        <div data-step="1">again an ordinary addition, column by column</div>
+        <div data-step="5">a 1 in front: the result is negative,<br>and 1110 is −2, as on the counter</div>
+      </div>
+    </div>
+    <aside class="notes">Und wenn etwas Negatives herauskommt? 5 minus 7, also 5 plus minus 7. Minus 7 ist 1001: Der Zähler läuft von minus 3 (1101) weiter über 1100, 1011 und 1010 bis 1001. Schritt 1 bis 4: Spalte für Spalte addieren; diesmal gibt es keine fünfte Stelle, die wegfällt. Heraus kommt 1110. Schritt 5: Vorn steht eine 1, das Ergebnis ist also negativ, und 1110 ist auf dem Zähler minus 2. Stimmt: 5 minus 7 ist minus 2. Der Addierer muss nichts davon wissen, er addiert einfach.</aside>
+  </section>
+
   <section class="slide">
     <h2>subtract: −3 the quick way</h2>
     <div class="ops side">
       <div><div class="cap">flip every bit, then add one</div><table class="sum" id="sub-flip"></table></div>
       <div class="explain sub">
-        <div data-step="3">why it works: 0011 + 1100 is 1111,<br>which is −1, and one more gives 0</div>
+        <div data-step="3">why it works: 3 and its flipped bits<br>always give 1111, which is −1</div>
+        <div data-step="4">so the flipped 3 is −1 − 3 = −4,<br>and one more makes it −3</div>
       </div>
     </div>
-    <aside class="notes">Wie kommt man schnell von 3 auf minus 3, ohne rückwärts zu zählen? Schritt 1: jedes Bit kippen, aus 0011 wird 1100. Schritt 2: eins addieren, 1101, genau die minus 3 vom Zähler. Schritt 3: Warum das klappt: Eine Zahl plus ihre gekippte Fassung gibt immer lauter Einsen, also minus 1; eins mehr gibt 0, und eine Zahl, die zu 3 addiert 0 ergibt, ist minus 3. Kippen kann das NOT, Addieren der Addierer. Der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können.</aside>
+    <aside class="notes">Wie kommt man schnell von 3 auf minus 3, ohne rückwärts zu zählen? Schritt 1: jedes Bit kippen, aus 0011 wird 1100. Schritt 2: eins addieren, 1101, genau die minus 3 vom Zähler. Schritt 3: Warum das klappt: 0011 plus 1100 ergibt 1111, denn in jeder Spalte steht genau eine 1. 1111 ist minus 1. Schritt 4: Die gekippte 3 ist also minus 1 minus 3, das ist minus 4 (1100 steht auf dem Zähler vier Schritte unter null). Eins mehr, und wir sind bei minus 3. Das klappt mit jeder Zahl: kippen gibt „minus 1 minus die Zahl“, plus eins gibt „minus die Zahl“. Kippen kann das NOT, Addieren der Addierer. Der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawShift" data-on-step="drawShift">
+    <h2>shifting bits: no gate needed, just wires</h2>
+    <div class="figure" id="fig-shift"></div>
+    <span data-step="1"></span><span data-step="2"></span>
+    <div class="punch">every wire leads to the place next door, so a shift costs no gate at all.</div>
+    <aside class="notes">Bevor wir multiplizieren und teilen: Wie verschiebt ein Rechner Bits? Oben jeweils die 13, 0000 1101. Schritt 1: Nach links verschieben heißt, jeder Draht führt eine Stelle weiter nach links. Rechts ist dann eine Stelle frei, dort kommt eine 0 hinein (blau), und das Bit ganz links fällt heraus. Aus 13 wird 26, also mal zwei, so wie im Dezimalsystem eine angehängte 0 mal zehn bedeutet. Schritt 2: Nach rechts verschoben führt jeder Draht eine Stelle nach rechts, links kommt eine 0 hinein, und das Bit ganz rechts fällt heraus: Das ist der Rest. Aus 13 wird 6, Rest 1. Dafür braucht es kein einziges Gatter, nur anders gelegte Drähte. Gatter kommen erst ins Spiel, wenn der Prozessor wählen soll, ob er verschiebt oder nicht: Dann entscheidet je Bit eine kleine Weiche aus AND und OR, welcher Draht durchkommt.</aside>
   </section>
 
   <section class="slide">
