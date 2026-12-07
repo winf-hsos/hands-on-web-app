@@ -19,7 +19,7 @@ level: 1
 duration: 30
 topics: [processing-information]
 modules: [dup]
-status: draft
+status: published
 updated: 2026-12-07
 ---
 

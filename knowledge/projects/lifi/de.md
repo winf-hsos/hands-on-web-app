@@ -24,12 +24,12 @@ phases:
     items: [place-value-systems, code-systems, invent-a-code, lifi-codebook-warmup, sampling-and-synchronization, where-we-stand-slides]
   - id: protocol
     challenge: lifi-challenge-3
-    items: [protocols]
+    items: [protocols, logic-gates]
   - id: packet
     challenge: lifi-challenge-4
-    items: [logic-gates]
+    items: []
 status: published
-updated: 2026-11-30
+updated: 2026-12-07
 ---
 
 Jede Person im Team bekommt ein kleines Gerät mit einer RGB-LED und einem
