@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>the pixel filter</title>
+  <!-- Copy of the pixel filter from the LiFi concept demos (lifi-concept-demos,
+       pixel-filter, commit cf1d269), kept here because a deck may only show
+       what lies in the knowledge base. Fonts come from the stagekit copy. -->
+  <style>
+    @font-face { font-family: "Roboto Mono"; font-weight: 400; src: url("../../../stagekit/fonts/RobotoMono-Regular.woff2") format("woff2"); }
+  </style>
+  <link rel="stylesheet" href="lifi-demos.css">
+  <style>
+    /* --- zone 1: the settings, three labelled groups in one row ------------- */
+    .settings {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 36px;
+      margin: 10px 0 6px;
+    }
+    .group { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .group .glabel { color: var(--gray); font-size: 12px; text-transform: lowercase; letter-spacing: 0.04em; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .seg button.ctrl { padding: 6px 12px; font-size: 14px; }
+    .seg button.ctrl[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+
+    .thumbs { display: flex; gap: 8px; }
+    .thumbs button {
+      width: 46px; height: 46px; padding: 2px;
+      background: #14171a; border: 1px solid var(--gray-dark); border-radius: 6px;
+      cursor: pointer; line-height: 0;
+    }
+    .thumbs button img { width: 100%; border-radius: 4px; }
+    .thumbs.grey button img { filter: grayscale(1); }
+    .thumbs button[aria-pressed="true"] { border-color: var(--blue); }
+    .thumbs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+    .threshold { display: none; align-items: center; gap: 10px; justify-content: center; margin-top: 8px; color: var(--gray); font-size: 13px; }
+    .threshold.show { display: flex; }
+    .threshold input[type="range"] { width: min(260px, 60vw); accent-color: var(--blue); }
+    .threshold .val { font-family: var(--mono); color: var(--gray-light); }
+
+    /* the rule: what is done to every pixel */
+    .rule {
+      font-family: var(--mono); text-align: center; color: var(--white);
+      font-size: 21px; margin: 16px 0 2px; min-height: 30px;
+    }
+    .rule-hint { text-align: center; color: var(--gray); font-size: 13px; min-height: 18px; }
+
+    /* --- zone 2: the two pictures ------------------------------------------ */
+    .pair {
+      display: flex; gap: clamp(16px, 5vw, 56px); justify-content: center;
+      align-items: flex-start; flex-wrap: wrap; margin: 16px 0 6px;
+    }
+    .side { text-align: center; }
+    .side .clabel { color: var(--gray); font-size: 13px; margin-bottom: 8px; }
+    .side .frame { position: relative; }
+    .side .placeholder {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; color: var(--gray-dark); font-size: 14px; line-height: 1.5; padding: 20px;
+      pointer-events: none;
+    }
+    .side .placeholder[hidden] { display: none; }
+    .side canvas {
+      width: min(300px, 84vw); aspect-ratio: 1; image-rendering: pixelated;
+      border: 1px solid var(--gray-dark); border-radius: 8px; background: #000; display: block;
+    }
+
+    /* --- zone 3: doing the arithmetic ---------------------------------------- */
+    .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; margin: 14px 0 0; }
+    .actions button.ctrl.go { border-color: var(--gray-light); color: var(--white); }
+    .actions .edge { display: flex; align-items: center; gap: 6px; margin-left: 18px; color: var(--gray); font-size: 13px; }
+    .actions .edge button.ctrl { padding: 6px 12px; font-size: 14px; }
+    .actions .edge button.ctrl[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+    .edge-hint { text-align: center; color: var(--gray); font-size: 13px; margin: 8px auto 0; max-width: 640px; min-height: 16px; line-height: 1.4; }
+
+    .work {
+      font-family: var(--mono); font-size: 15px; line-height: 1.7;
+      border: 1px solid var(--gray-dark); border-radius: 8px;
+      padding: 14px 18px; margin: 14px auto 0; max-width: 640px;
+      color: var(--gray-light); min-height: 150px; overflow-x: auto;
+    }
+    .work .head { color: var(--gray); font-size: 13px; font-family: var(--font); margin-bottom: 8px; }
+    .work table { border-collapse: collapse; margin: 0 auto; }
+    .work th { font-weight: normal; font-family: var(--font); font-size: 12px; color: var(--gray); text-align: left; padding: 0 14px 4px 0; }
+    .work th.ch-r { color: #ff6b6b; } .work th.ch-g { color: var(--green); } .work th.ch-b { color: #6bb8ff; }
+    .work td { padding: 0 14px 0 0; white-space: pre; vertical-align: baseline; }
+    .work td.lab { color: var(--gray); font-size: 12px; font-family: var(--font); padding-right: 16px; }
+    .work td .bits { letter-spacing: 0.3em; }
+    .work td .dec { color: var(--gray); font-size: 12px; margin-left: 6px; }
+    .work tr.result td { border-top: 1px solid var(--gray-dark); color: var(--white); padding-top: 2px; }
+    .work .carry { color: var(--yellow); }
+    .work .dropped { color: var(--red); text-decoration: line-through; }
+    .work .note { margin-top: 10px; font-family: var(--font); font-size: 14px; color: var(--gray); }
+    .work .note.warn { color: var(--red); }
+    .work .note.ok { color: var(--green); }
+    .work .idle { color: var(--gray); font-family: var(--font); font-size: 14px; line-height: 1.6; }
+    .work .idle b { color: var(--gray-light); font-weight: normal; font-family: var(--mono); }
+
+    .counter {
+      font-family: var(--mono); text-align: center; color: var(--gray-light);
+      margin: 14px 0 4px; font-size: 15px; line-height: 1.7;
+    }
+    .counter .big { color: var(--white); font-size: 19px; }
+    .takeaway { color: var(--yellow); text-align: center; margin: 22px 0 4px; font-size: clamp(15px, 2.4vw, 19px); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>the pixel filter</h1>
+    <p class="subtitle">a photo is a grid of numbers. a filter is the same small calculation on every one of them &mdash; do one by hand, then let the machine do the rest.</p>
+
+    <div class="settings embed-hide">
+      <div class="group">
+        <div class="glabel">picture</div>
+        <div class="thumbs grey" id="motifs" role="group" aria-label="choose a picture">
+          <button data-m="parrot" aria-pressed="true"><img src="photos/parrot.png" alt="parrot"></button>
+          <button data-m="sunset" aria-pressed="false"><img src="photos/sunset.png" alt="sunset"></button>
+          <button data-m="lighthouse" aria-pressed="false"><img src="photos/lighthouse.png" alt="lighthouse"></button>
+        </div>
+      </div>
+      <div class="group">
+        <div class="glabel">bytes per pixel</div>
+        <div class="seg" id="modes" role="group" aria-label="greyscale or colour">
+          <button class="ctrl" data-mode="grey" type="button" aria-pressed="true">1 · greyscale</button>
+          <button class="ctrl" data-mode="rgb" type="button" aria-pressed="false">3 · colour</button>
+        </div>
+      </div>
+      <div class="group">
+        <div class="glabel">filter</div>
+        <div class="seg" id="filters" role="group" aria-label="choose a filter"></div>
+        <div class="threshold" id="threshold">
+          <span>threshold</span>
+          <input type="range" id="in-thr" min="0" max="255" value="128" aria-label="threshold">
+          <span class="val" id="rd-thr">128</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule" id="rule"></div>
+    <div class="rule-hint" id="rule-hint"></div>
+
+    <div class="pair">
+      <div class="side">
+        <div class="clabel" id="lbl-src">before</div>
+        <canvas id="cv-src" width="128" height="128"></canvas>
+      </div>
+      <div class="side">
+        <div class="clabel" id="lbl-out">after</div>
+        <div class="frame">
+          <canvas id="cv-out" width="128" height="128"></canvas>
+          <div class="placeholder" id="placeholder">the processed picture appears here,<br>pixel by pixel</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="ctrl go" id="bt-step" type="button">step: one pixel</button>
+      <button class="ctrl go" id="bt-run" type="button">run: all the rest</button>
+      <button class="ctrl" id="bt-reset" type="button">reset</button>
+    </div>
+    <div class="edge-hint" id="edge-hint"></div>
+
+    <div class="work" id="work"></div>
+
+    <div class="counter">
+      <div class="big" id="cnt-ops"></div>
+      <div id="cnt-gates"></div>
+    </div>
+
+    <div class="takeaway">the computer is not clever. it is fast and stubborn.</div>
+    <div style="color: var(--gray-dark); font-size: 12px; text-align: right;">photos: ai-generated (gpt-image-2)</div>
+  </main>
+
+  <script src="pixel-filter.js?v=1"></script>
+</body>
+</html>
