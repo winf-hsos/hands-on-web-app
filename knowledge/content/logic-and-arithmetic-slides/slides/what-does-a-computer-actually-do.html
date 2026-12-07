@@ -55,25 +55,29 @@
     table.colsum tr.carry td { font-size: var(--small); height: 44px; vertical-align: top; color: var(--yellow); }
     table.colsum tr.res td { border-top: 3px solid var(--gray-light); color: var(--white); }
     table.colsum td.y { color: var(--yellow); }
-    .colpair { position: absolute; left: var(--margin); right: var(--margin); top: 230px; display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
-    .colpair .cap, .familiar .cap { font-size: var(--small); color: var(--gray); text-align: center; margin: 0 0 24px; }
-    .bitadd { position: absolute; left: var(--margin); right: var(--margin); top: 220px; display: grid; grid-template-columns: 500px 1fr; gap: 100px; align-items: start; }
-    .bitadd .explain div { margin-bottom: 36px; }
-    .familiar { position: absolute; left: var(--margin); right: var(--margin); top: 190px; display: grid; grid-template-columns: 1fr 1fr 1fr; justify-items: center; align-items: start; }
-    .familiar .col { display: flex; flex-direction: column; align-items: center; }
-    .familiar .down { font-size: var(--normal); color: var(--gray-dark); margin: 14px 0; }
-    .familiar .q { align-self: center; font-size: var(--normal); color: var(--white); text-align: center; margin-top: 120px; }
+    .bitadd { position: absolute; left: var(--margin); right: var(--margin); top: 220px; display: grid; grid-template-columns: auto 1fr; gap: 100px; align-items: start; }
     .ops { position: absolute; left: var(--margin); right: var(--margin); top: 180px; display: flex; flex-direction: column; gap: 24px; }
     .ops.side { flex-direction: row; gap: 140px; }
     .ops .cap { font-size: var(--small); color: var(--gray); margin: 0 0 20px; text-align: left; }
     .ops table.sum td.lab { width: 380px; }   /* same label width in every table: the bits line up */
     .ops .lines div { font-family: var(--mono); font-size: var(--normal); color: var(--gray-light); margin-bottom: 14px; white-space: pre; }
+    .ops .stackops { display: flex; flex-direction: column; gap: 90px; }   /* room between the two examples */
+    .ops .loop .lines div { font-size: var(--small); margin-bottom: 8px; }
+    .ops .explain.sub { width: 720px; margin-top: 70px; }
+    .ops .explain.sub div, .bitadd .explain div { margin-bottom: 36px; }
+    .colone { position: absolute; left: var(--margin); right: var(--margin); top: 260px; display: flex; justify-content: center; }
+    /* the column being added, and a digit that does not fit */
+    table.colsum td.hl { background: color-mix(in srgb, var(--blue) 24%, transparent); }
+    table.colsum tr.res td.gone { color: var(--gray-dark); }
+    .bitadd .explain, .ops .explain.sub { font-size: var(--small); }
+    #sub-count td.lab, #sub-flip td.lab { width: auto; }
+    table.colsum td.dec { width: auto; padding-left: 48px; font-size: var(--normal); color: var(--gray); text-align: left; white-space: nowrap; }
   </style>
 </head>
 <body>
 <div class="deck" data-title="what does a computer actually do?"
      data-subtitle="prof. dr. nicolas meseth"
-     data-parts='["switches", "storing", "adding", "a photo, pixel by pixel", "xor: catching errors, hiding messages"]'>
+     data-parts='["switches", "adding", "storing", "editing images", "catching errors, hiding messages"]'>
 
   <section class="slide title"></section>
   <section class="slide agenda"></section>
@@ -119,12 +123,172 @@
     <h2>with a not behind them: nand, nor, xnor</h2>
     <div class="cols3" id="cards-inverted"></div>
     <div class="punch">the small circle at the output means: and then flip it.</div>
-    <aside class="notes">Hängt man hinter Und, Oder oder XOR ein Nicht, entstehen drei weitere Bausteine mit eigenem Namen: NAND, NOR, XNOR. Ihre Tafeln sind die von eben, nur umgedreht. Der kleine Kreis am Ausgang ist das Kurzzeichen für das Nicht. NAND kommt am Ende des Additionsteils wieder, dort als das eine Gatter, aus dem sich alle anderen bauen lassen.</aside>
+    <aside class="notes">Hängt man hinter Und, Oder oder XOR ein Nicht, entstehen drei weitere Bausteine mit eigenem Namen: NAND, NOR, XNOR. Ihre Tafeln sind die von eben, nur umgedreht. Der kleine Kreis am Ausgang ist das Kurzzeichen für das Nicht. NAND kommt am Ende des nächsten Teils wieder, dort als das eine Gatter, aus dem sich alle anderen bauen lassen.</aside>
   </section>
 
-  <!-- ===== part 2: storing ===== -->
+  <!-- ===== part 2: adding ===== -->
+  <section class="slide part" data-part="adding">
+    <aside class="notes">Aus der Kiste bauen wir jetzt das erste Werkzeug, das nach Rechnen aussieht: einen Addierer. Vorher frischen wir auf, wie Addieren überhaupt geht.</aside>
+  </section>
+
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
+    <h2>a refresher: adding decimal numbers</h2>
+    <div class="colone"><table class="colsum" id="colsum-dec"></table></div>
+    <aside class="notes">Was alle aus der Schule kennen, eine Stelle je Klick, die gerade bearbeitete Spalte ist hinterlegt. Schritt 1: 8 plus 6 ist 14, die 4 bleibt stehen, die 1 wandert als Übertrag in die nächste Spalte, klein zwischen der zweiten Zahl und dem Strich. Schritt 2: 7 plus 5 plus der Übertrag ist 13: 3, eins weiter. Schritt 3: 4 plus 3 plus Übertrag ist 8. Ergebnis 834. Der Ablauf ist immer derselbe: Spalte für Spalte von rechts, und was nicht in eine Ziffer passt, geht als Übertrag nach links.</aside>
+  </section>
+
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
+    <h2>adding binary numbers works the same way</h2>
+    <div class="colone"><table class="colsum" id="colsum-bin"></table></div>
+    <aside class="notes">Dasselbe Verfahren mit zwei Binärzahlen, 1110 plus 1010. Jede Spalte leuchtet zuerst auf, die Ziffer kommt erst mit dem nächsten Klick: Vorher fragen, was hin gehört. Schritt 1 und 2: 0 plus 0 ist 0. Schritt 3 ist der Moment zum Raten: Was ist 1 plus 1 binär? „2“ kommt garantiert, „10“ auch. Schritt 4: 1 plus 1 ist zwei, und eine Ziffer für zwei gibt es nicht: 0, eins weiter, der Übertrag steht klein unter der zweiten Zahl wie in der Schule. Schritt 5 und 6: 1 plus 0 plus Übertrag ist wieder zwei: 0, eins weiter. Schritt 7 und 8: 1 plus 1 plus Übertrag ist drei: 1, eins weiter. Schritt 9 und 10: Der Übertrag steht allein und wird zur 1. Ergebnis 11000, rechts die Probe im Dezimalsystem: 14 plus 10 gleich 24. Dasselbe Verfahren, nur mit zwei Ziffern statt zehn.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>adding two bits</h2>
+    <div class="figure" id="fig-bitadd"></div>
+    <aside class="notes">Die ganze Addition zweier Bits passt in vier Felder, wie die Tafeln der Gatter: a links, b oben. Schritt 1: 0 plus 0. Schritt 2: 0 plus 1 und 1 plus 0. Schritt 3: 1 plus 1 ist 10, das kennen wir von eben. Schritt 4: Damit alle gleich aussehen, bekommt jedes Ergebnis zwei Stellen, die ergänzten Nullen in Grau. Schritt 5: Die rechte Stelle heißt Summenbit, blau hinterlegt. Schritt 6: Wie heißt die linke? Fragen, dann Schritt 7: das Übertragsbit, englisch carry, grün hinterlegt, der Übertrag aus der schriftlichen Addition eben. Schritt 8: Die Ziffern wandern in zwei eigene Tafeln, links die Überträge, rechts die Summen. Schritt 9: Kommt euch das bekannt vor? Erst raten lassen. Schritt 10: Die Summenbits sind genau die Tafel des XOR, 1, wenn die beiden Bits verschieden sind. Schritt 11: Die Übertragsbits sind genau die Tafel des AND, 1 nur bei zwei Einsen. Zum Addieren zweier Bits brauchen wir also nichts Neues, nur zwei Bausteine aus der Werkzeugkiste.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>the half adder: two gates</h2>
+    <div class="figure" id="fig-half"></div>
+    <div class="punch">the xor gate gives the sum bit and the and gate the carry bit, so the machine adds two bits.</div>
+    <aside class="notes">Beide Gatter bekommen dieselben zwei Bits a und b. Das XOR liefert das Summenbit, das AND das Übertragsbit. Diese Schaltung heißt Halbaddierer; „halb“, weil sie noch keinen Übertrag von der Stelle rechts annehmen kann. Darum geht es gleich.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>the half adder at work: all four cases</h2>
+    <div class="figure" id="fig-halfcases"></div>
+    <aside class="notes">Dieselbe Schaltung mit Schaltern und Lampen, ein Fall je Klick, und vor jedem Klick fragen, welche Lampe gleich leuchtet. Schritt 1: 0 plus 0, nichts leuchtet. Schritt 2: 0 plus 1, die 1 läuft durch das XOR, die Summenlampe geht an. Schritt 3: 1 plus 0, dasselbe von der anderen Seite. Schritt 4: 1 plus 1, das XOR bleibt dunkel, das AND leuchtet: Übertrag 1, Summe 0, also 10. Rechts steht jeweils die Rechnung mit zwei Stellen wie in der Tafel. Schritt 5: ein Rahmen um die beiden Gatter. Schritt 6: Das Innere verschwindet im Kasten „half adder“; draußen bleiben die zwei Eingänge, das Summenbit und das Übertragsbit. So taucht er gleich im Volladdierer auf.</aside>
+  </section>
+
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
+    <h2>longer numbers: is the half adder enough?</h2>
+    <div class="bitadd">
+      <table class="colsum" id="colsum-byte"></table>
+      <div class="explain">
+        <div>to add longer numbers, we add them column by column</div>
+        <div data-step="1">the right column: two bits, the half adder does it</div>
+        <div data-step="2">1 + 1: a carry goes to the left</div>
+        <div data-step="3">from here on, three bits meet: a, b and the carry from the right</div>
+        <div data-step="4">but a half adder has only two inputs</div>
+      </div>
+    </div>
+    <aside class="notes">Frage vorweg: Reicht der Halbaddierer, um zwei Bytes zu addieren? Hier vier Bit, 6 plus 3, Spalte für Spalte. Schritt 1: rechts 0 plus 1, zwei Bits, das kann der Halbaddierer. Schritt 2: 1 plus 1 ist 10, die 1 wandert nach links. Schritt 3: In der dritten Spalte treffen sich drei Bits, die beiden Ziffern und der Übertrag. Schritt 4: Der Halbaddierer hat aber nur zwei Eingänge. Wir brauchen einen Baustein, der drei Bits addiert. Rechts die Probe: 6 plus 3 ist 9, binär 1001. Ein Byte sind acht solche Spalten, das Problem ist dasselbe.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>the full adder: three bits in, two bits out</h2>
+    <div class="figure" id="fig-full"></div>
+    <aside class="notes">Erst nur der Kasten: drei Bits hinein, a, b und der Übertrag von rechts, zwei heraus, das Summenbit und der Übertrag nach links. Was muss drinnen passieren? Raten lassen. Schritt 1: Ein erster Halbaddierer addiert a und b. Schritt 2: Ein zweiter addiert zu deren Summenbit den Übertrag von rechts, sein Summenbit ist das Ergebnis. An jedem Kasten steht, welcher Ausgang die Summe (blau) und welcher den Übertrag (grün) liefert. Schritt 3: Beide können einen Übertrag liefern; ein OR fasst sie zum Übertrag nach links zusammen. Schritt 4: Warum nie beide zugleich? Liefert der erste einen Übertrag, war 1 plus 1 im Spiel, und sein Summenbit ist 0. Der zweite rechnet dann 0 plus carry in und kann keinen Übertrag mehr erzeugen. Zur Probe 1 plus 1 plus 1: der erste gibt Summe 0, Übertrag 1, der zweite 0 plus 1, Summe 1, kein Übertrag. Ergebnis 11, also drei. Schritt 5: zwei Halbaddierer zu je zwei Gattern plus das OR, fünf Gatter. Schritt 6: Das Innere verschwindet, und der Kasten heißt Volladdierer, englisch full adder. So steht er gleich im Byte-Addierer.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>eight full adders in a row: a byte adder</h2>
+    <div class="figure" id="fig-byte"></div>
+    <div class="punch">the carry runs from right to left, like in school.</div>
+    <aside class="notes">Acht Volladdierer in Reihe, oben die Bits von 178 und 40, unten dieselbe Rechnung schriftlich, in denselben Spalten. Ein Bit je Klick, die blaue Spalte zeigt, wo wir stehen, im Schaltbild und in der Rechnung. Schritt 1: rechts 0 plus 0 plus der Übertrag 0, Summe 0. Schritt 2: 1 plus 0, Summe 1. Schritt 3: 0 plus 0, Summe 0. Schritt 4: 0 plus 1, Summe 1. Schritt 5: 1 plus 0, Summe 1. Schritt 6: 1 plus 1, Summe 0, und zum ersten Mal läuft ein Übertrag nach links. Schritt 7: 0 plus 0 plus Übertrag, Summe 1. Schritt 8: 1 plus 0, Summe 1, Ergebnis 218. Merkt euch 178 plus 40, es kommt wieder.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>the rest of arithmetic is built the same way</h2>
+    <div class="content">
+      <table class="eq">
+        <tr><td class="term">subtract</td><td class="eqs">=</td><td>add the negative</td></tr>
+        <tr><td class="term">multiply</td><td class="eqs">=</td><td>add again and again</td></tr>
+        <tr><td class="term">divide</td><td class="eqs">=</td><td>subtract again and again</td></tr>
+      </table>
+      <div class="remark" style="margin-top: 50px">everything ends at the adder, and a full adder is five gates.</div>
+    </div>
+    <aside class="notes">Subtrahieren ist Addieren des Negativen, Multiplizieren ist wiederholtes Addieren, Dividieren wiederholtes Subtrahieren. Alles landet beim Addierer, und der landet bei fünf Gattern. Die nächsten Folien zeigen je ein kleines Beispiel. Charles Petzold bringt es in seinem Buch „Code“ auf den Satz: When you come right down to it, addition is just about the only thing that computers do.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>subtract: what comes below zero?</h2>
+    <div class="ops side">
+      <div><div class="cap">a counter with four bits, counting down</div><table class="sum" id="sub-count"></table></div>
+      <div class="explain sub">
+        <div>every step takes away one</div>
+        <div data-step="1">below 0000 the counter rolls over to 1111,<br>like an old car's odometer rolling back<br>from 0000 to 9999</div>
+        <div data-step="2">so 1111 stands for <span class="y">−1</span>, 1110 for −2 and 1101 for −3</div>
+        <div data-step="3">with negative numbers,<br>a 1 in front means negative,<br>so four bits reach from −8 to 7<br>instead of from 0 to 15</div>
+      </div>
+    </div>
+    <aside class="notes">Wie schreibt man negative Zahlen in Bits? Ein Zähler mit vier Bit zählt rückwärts: 3, 2, 1, 0. Was kommt nach 0000, wenn man noch eins abzieht? Fragen. Schritt 1: 1111. Der Zähler läuft über, wie ein alter Kilometerzähler, der rückwärts von 0000 auf 9999 springt. Schritt 2: Also steht 1111 für minus 1, 1110 für minus 2, 1101 für minus 3. Probe: 1111 plus 1 ergibt 1 0000, und die fünfte Stelle passt nicht in vier Bit, übrig bleibt 0000. Genau das muss minus 1 können. Schritt 3: Aber 1111 war doch eben noch 15? Beides stimmt, es ist eine Vereinbarung. Lässt man negative Zahlen zu, heißt eine 1 ganz vorn „negativ“, und vier Bit reichen dann von minus 8 bis 7 statt von 0 bis 15. Welche Lesart gilt, entscheidet das Programm, nicht die Bits.</aside>
+  </section>
+
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
+    <h2>subtract: 5 − 3 = 5 + (−3)</h2>
+    <div class="bitadd">
+      <table class="colsum" id="sub-add"></table>
+      <div class="explain">
+        <div>5 is 0101, and −3 is 1101</div>
+        <div data-step="1">now an ordinary addition, column by column</div>
+        <div data-step="6">the fifth bit does not fit into four bits and falls away: 0010 is 2</div>
+      </div>
+    </div>
+    <aside class="notes">Jetzt rechnen wir 5 minus 3 mit dem Addierer: 5 plus minus 3, also 0101 plus 1101. Schritt 1 bis 5: ganz normal addieren, Spalte für Spalte, mit Überträgen. Heraus kommt 1 0010, fünf Stellen. Schritt 6: Die fünfte Stelle passt nicht in vier Bit und fällt weg, wie eben beim Zähler. Übrig bleibt 0010, also 2. Subtrahieren ist Addieren, die Gatter können es schon.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>subtract: −3 the quick way</h2>
+    <div class="ops side">
+      <div><div class="cap">flip every bit, then add one</div><table class="sum" id="sub-flip"></table></div>
+      <div class="explain sub">
+        <div data-step="3">why it works: 0011 + 1100 is 1111,<br>which is −1, and one more gives 0</div>
+      </div>
+    </div>
+    <aside class="notes">Wie kommt man schnell von 3 auf minus 3, ohne rückwärts zu zählen? Schritt 1: jedes Bit kippen, aus 0011 wird 1100. Schritt 2: eins addieren, 1101, genau die minus 3 vom Zähler. Schritt 3: Warum das klappt: Eine Zahl plus ihre gekippte Fassung gibt immer lauter Einsen, also minus 1; eins mehr gibt 0, und eine Zahl, die zu 3 addiert 0 ergibt, ist minus 3. Kippen kann das NOT, Addieren der Addierer. Der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>multiply: add again and again</h2>
+    <div class="ops side">
+      <div class="stackops">
+        <div><div class="cap">13 × 3 = 13 + 13 + 13</div><table class="sum" id="mul-add"></table></div>
+        <div><div class="cap" data-step="4">× 2: every bit one place to the left, a <span style="color: var(--blue)">0</span> moves in</div><table class="sum" id="mul-shift"></table></div>
+      </div>
+      <div class="loop" data-step="3">
+        <div class="cap">again and again:<br>a loop, as in a program</div>
+        <div class="lines"><div>total = 0</div><div>repeat 3 times:</div><div>    total = total + 13</div></div>
+      </div>
+    </div>
+    <aside class="notes">13 mal 3 ist 13 plus 13 plus 13, und der Addierer nimmt immer zwei Zahlen. Schritt 1: erst 13 plus 13, das gibt 26. Schritt 2: dann noch einmal 13 dazu, das gibt 39. Schritt 3: „Immer wieder dasselbe“ ist eine Schleife, wie ihr sie aus Programmen kennt: dreimal 13 auf die Summe addieren. Ein Prozessor, der nur addieren kann, multipliziert mit einer solchen Schleife. Schritt 4 und 5: Mal zwei geht noch einfacher: Alle Bits rücken eine Stelle nach links, rechts kommt eine 0 nach (blau). Aus 13 wird 26, genau wie im Dezimalsystem aus 13 mal 10 die 130 wird. Echte Prozessoren multiplizieren größere Zahlen mit einer Mischung aus beidem, verschieben und addieren.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>divide: subtract again and again</h2>
+    <div class="ops side">
+      <div class="stackops">
+        <div><div class="cap">13 ÷ 4: how often does 4 fit?</div>
+          <div class="lines">
+            <div data-step="1">13 − 4 =  9   <span style="color: var(--gray)">1×</span></div>
+            <div data-step="2"> 9 − 4 =  5   <span style="color: var(--gray)">2×</span></div>
+            <div data-step="3"> 5 − 4 =  1   <span style="color: var(--gray)">3×</span></div>
+            <div data-step="4" style="color: var(--white)">13 ÷ 4 =  3, remainder 1</div>
+          </div>
+        </div>
+        <div><div class="cap" data-step="6">÷ 2: every bit one place to the right, the last 1 falls out: remainder 1</div><table class="sum" id="div-shift"></table></div>
+      </div>
+      <div class="loop" data-step="5">
+        <div class="cap">again a loop,<br>this time with a counter</div>
+        <div class="lines"><div>rest = 13, count = 0</div><div>while rest ≥ 4:</div><div>    rest = rest − 4</div><div>    count = count + 1</div></div>
+      </div>
+    </div>
+    <aside class="notes">13 geteilt durch 4: Wie oft passt die 4 hinein? Schritt 1 bis 3: 4 abziehen, so lange es geht, und mitzählen. Schritt 4: dreimal, Rest 1. Jedes Abziehen ist wieder ein Addieren des Negativen. Schritt 5: Auch das ist eine Schleife, diesmal mit einem Zähler: abziehen, solange es noch passt, und dabei mitzählen. Schritt 6 und 7: Geteilt durch zwei ist das Gegenstück zum Verschieben nach links: alle Bits eine Stelle nach rechts, links kommt eine 0 nach (blau), die letzte 1 fällt heraus, und das ist der Rest. Aus 13 wird 6, Rest 1.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawNand" data-on-step="drawNand">
+    <h2>one gate builds them all: nand, the universal logic gate</h2>
+    <div class="figure" id="fig-nand"></div>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
+    <div class="punch">with enough nand gates you can build every other gate, and so the whole adder.</div>
+    <aside class="notes">Zum Schluss des Teils: Wir haben mit AND, OR, XOR und NOT gebaut. Man kommt aber mit einem einzigen Baustein aus. Aus NAND allein entstehen alle anderen, und vor jedem Schritt fragen: Wie bekommt ihr das aus NAND? Schritt 1: NOT, indem man dasselbe Bit in beide Eingänge steckt. Schritt 2: AND, indem man ein NAND noch einmal umdreht. Schritt 3: OR, indem man beide Eingänge vorher umdreht. Probe: Das letzte NAND gibt nur dann 0, wenn beide gekippten Eingänge 1 sind, also wenn a und b beide 0 sind. In allen anderen Fällen gibt es 1, und genau das ist OR. Deshalb heißt NAND universelles Logikgatter, englisch universal logic gate. NOR kann dasselbe. In der Chipfertigung ist das praktisch: Man muss nur einen Baustein sehr gut und sehr klein bauen können.</aside>
+  </section>
+
+  <!-- ===== part 3: storing ===== -->
   <section class="slide part" data-part="storing">
-    <aside class="notes">Das erste der drei Verben haben wir noch nicht eingelöst. Speichern, mit denselben Gattern.</aside>
+    <aside class="notes">Rechnen können wir jetzt, aber das Ergebnis muss irgendwo bleiben. Das erste der drei Verben, speichern, mit denselben Gattern.</aside>
   </section>
 
   <section class="slide">
@@ -144,20 +308,20 @@
     <div class="figure" id="fig-latch"></div>
     <div class="sidenote" style="position:absolute; left: var(--margin); bottom: calc(var(--margin) * 1.05)" id="latch-caption"></div>
     <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
-    <aside class="notes">Die Auflösung, jetzt mit Namen: Der eine Eingang heißt set, der andere reset, der Ausgang q ist das Bit. Schritt 0: set = 0, reset = 0, q ist 0. Schritt 1: set = 1: Das untere NOR liefert 0, das obere bekommt zwei Nullen und liefert 1. q ist 1. Schritt 2: set wieder auf 0, und q bleibt 1, weil die 1 von oben über die Rückkopplung das untere NOR auf 0 hält und die 0 von unten das obere auf 1. Die Schaltung erinnert sich an den kurzen Impuls. Schritt 3: reset = 1 kippt das Ganze zurück, q wird 0 und bleibt 0. Setzen, halten, löschen: Das ist ein Bit Speicher aus zwei Gattern, und es heißt Flip-Flop.</aside>
+    <aside class="notes">Die Auflösung, jetzt mit Namen: Der eine Eingang heißt set, der andere reset, der Ausgang q ist das Bit. Schritt 0: set = 0, reset = 0, q ist zu Beginn 0. „Zu Beginn“ ist wichtig: Gleich stehen beide Eingänge wieder auf 0, und q ist trotzdem 1. Schritt 1: set = 1: Das untere NOR liefert 0, das obere bekommt zwei Nullen und liefert 1. q ist 1. Schritt 2: set wieder auf 0, und q bleibt 1, weil die 1 von oben über die Rückkopplung das untere NOR auf 0 hält und die 0 von unten das obere auf 1. Die Schaltung erinnert sich an den kurzen Impuls. Schritt 3: reset = 1 kippt das Ganze zurück, q wird 0 und bleibt 0. Setzen, halten, löschen: Das ist ein Bit Speicher aus zwei Gattern, und es heißt Flip-Flop.</aside>
   </section>
 
   <section class="slide">
     <h2>from the circuit to a box: the flip-flop</h2>
     <div class="figure" id="fig-ffbox"></div>
-    <aside class="notes">Damit wir größere Dinge bauen können, packen wir die Schaltung in einen Kasten. Schritt 1: ein Rahmen um die beiden Gatter und ihre Rückkopplung. Schritt 2: Der Inhalt verschwindet im Kasten; draußen bleiben nur set, reset und q. Der Kasten heißt Flip-Flop, abgekürzt ff. Wie es drinnen aussieht, wissen wir jetzt und müssen es nicht mehr jedes Mal zeichnen.</aside>
+    <aside class="notes">Damit wir größere Dinge bauen können, packen wir die Schaltung in einen Kasten. Schritt 1: ein Rahmen um die beiden Gatter und ihre Rückkopplung. Schritt 2: Der Inhalt verschwindet im Kasten; draußen bleiben nur set, reset und q. Der Kasten heißt Flip-Flop, abgekürzt f/f, mit Schrägstrich, damit man es nicht mit der Hexadezimalzahl FF verwechselt. Wie es drinnen aussieht, wissen wir jetzt und müssen es nicht mehr jedes Mal zeichnen.</aside>
   </section>
 
   <section class="slide" data-on-show="drawRegister" data-on-step="drawRegister">
     <h2>eight flip-flops hold one byte</h2>
     <div class="figure" id="fig-register"></div>
     <span data-step="1"></span><span data-step="2"></span>
-    <aside class="notes">Acht Flip-Flops nebeneinander, jedes hält ein Bit. Schritt 1: Zusammen gelesen sind es 0100 0001, die 65, im ASCII-Code das große A. Das bleibt so, bis jemand die Flip-Flops neu setzt. Schritt 2: Acht Flip-Flops, die zusammen ein Byte halten, heißen Register. Im Prozessor sitzen solche Register direkt neben dem Addierer, den wir gleich bauen.</aside>
+    <aside class="notes">Acht Flip-Flops nebeneinander, jedes hält ein Bit. Schritt 1: Zusammen gelesen sind es 0100 0001, die 65, im ASCII-Code das große A. Das bleibt so, bis jemand die Flip-Flops neu setzt. Schritt 2: Acht Flip-Flops, die zusammen ein Byte halten, heißen Register. Im Prozessor sitzen solche Register direkt neben dem Addierer, den wir eben gebaut haben.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="drawRam" data-on-step="drawRam">
@@ -165,7 +329,7 @@
     <div class="figure" id="fig-ram"></div>
     <span data-step="1"></span><span data-step="2"></span>
     <div class="punch">power off, and the loops collapse: <span class="keep-case">RAM</span> forgets.</div>
-    <aside class="notes">Nimmt man sehr viele solche Bytes und gibt jedem eine Nummer, die Adresse, hat man den Arbeitsspeicher. Schritt 1: Die Adressleitungen wählen eine Zeile. Schritt 2: Über die Datenleitungen wird sie gelesen oder geschrieben. Solange Strom fließt, hält die Rückkopplung jedes Bit am Leben; Strom aus, und die Schleifen brechen zusammen, deshalb vergisst der Arbeitsspeicher beim Ausschalten. Ehrlicherweise: Der große Arbeitsspeicher im Laptop speichert seine Bits in winzigen Kondensatoren statt in Flip-Flops, weil das billiger ist; die Idee von Zeilen und Adressen ist dieselbe. Speichern und Verarbeiten sind dieselben Schalter, nur anders verdrahtet.</aside>
+    <aside class="notes">Nimmt man sehr viele solche Bytes und gibt jedem eine Nummer, die Adresse, hat man den Arbeitsspeicher. Jede Zeile ist ein Register aus acht Flip-Flops. Schritt 1: Die Adressleitungen wählen eine Zeile; hier liegt auf allen sechzehn eine 0 an, das ist die Adresse 0. Schritt 2: Über die acht Datenleitungen, eine je Bit, wird die gewählte Zeile gelesen oder geschrieben, hier 0100 0001, das A von eben. Solange Strom fließt, hält die Rückkopplung jedes Bit am Leben; Strom aus, und die Schleifen brechen zusammen, deshalb vergisst der Arbeitsspeicher beim Ausschalten. Ehrlicherweise: Der große Arbeitsspeicher im Laptop speichert seine Bits in winzigen Kondensatoren statt in Flip-Flops, weil das billiger ist; die Idee von Zeilen und Adressen ist dieselbe. Speichern und Verarbeiten sind dieselben Schalter, nur anders verdrahtet.</aside>
   </section>
 
   <section class="slide has-punch">
@@ -175,7 +339,7 @@
         <div>
           <div class="head">16 address lines choose one of <span class="y">65,536</span> rows: 64 <span class="keep-case">KB</span></div>
           <div class="bits">1111 1111 1111 1111</div>
-          <div class="note">the highest address a home computer from 1982 could name</div>
+          <div class="note">each line doubles the rows: 2 × 2 × … sixteen times = 65,536;<br>the highest address a home computer from 1982 could name</div>
         </div>
         <div data-step="1">
           <div class="head">32 address lines choose one of <span class="y">4,294,967,296</span> rows: 4 <span class="keep-case">GB</span></div>
@@ -193,121 +357,8 @@
     <aside class="notes">Kleiner Exkurs, weil der Begriff ständig auftaucht: 32-bit, 64-bit. Er meint, wie breit die Zahlen sind, mit denen der Prozessor rechnet, also seine Register und sein Addierer, und damit auch, wie lang eine Adresse sein kann, also wie viele Zeilen der Speicher haben darf. Hier geht es um die Adressen, weil man sie spürt. Jede Leitung ist 0 oder 1; jede zusätzliche Leitung verdoppelt die Zahl der möglichen Adressen. 16 Leitungen: 65.536 Zeilen, 64 Kilobyte, ein Heimcomputer von 1982. Schritt 1: 32 Leitungen: gut vier Milliarden Zeilen, 4 Gigabyte. Deshalb konnte ein 32-bit-Windows nie mehr als 4 GB Arbeitsspeicher nutzen: Ein fünftes Gigabyte hat schlicht keine Adresse. Schritt 2: 64 Bit Adresse: 18 Trillionen Zeilen, 16 Exabyte, mehr als alles RAM, das je gebaut wurde. Echte Prozessoren führen deshalb nur rund 48 dieser Leitungen tatsächlich nach außen, das sind immer noch 256 Terabyte. Darum reden wir heute nur noch von 64-bit.</aside>
   </section>
 
-  <!-- ===== part 3: adding ===== -->
-  <section class="slide part" data-part="adding">
-    <aside class="notes">Aus der Kiste bauen wir jetzt das erste Werkzeug, das nach Rechnen aussieht.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>adding binary numbers works like adding decimal numbers</h2>
-    <div class="colpair">
-      <div><div class="cap">decimal</div><table class="colsum" id="colsum-dec"></table></div>
-      <div><div class="cap">binary</div><table class="colsum" id="colsum-bin"></table></div>
-    </div>
-    <aside class="notes">Links, was alle aus der Schule kennen: 478 plus 356, Stelle für Stelle von rechts, und wo es über 9 geht, wandert eine 1 als Übertrag in die nächste Stelle. Rechts dasselbe mit zwei Binärzahlen, 1110 plus 1010, eine Stelle je Klick, und vor jedem Klick fragen: Was kommt hier hin? Schritt 1: 0 plus 0 ist 0. Vor Schritt 2 ist der Moment zum Raten: Was ist 1 plus 1 binär? „2“ kommt garantiert, „10“ auch. Schritt 2: 1 plus 1 ist zwei, und zwei gibt es als Ziffer nicht: 0, eins weiter, der Übertrag steht klein unter der Zahl wie in der Schule. Schritt 3: 1 plus 0 plus Übertrag ist wieder zwei: 0, eins weiter. Schritt 4: 1 plus 1 plus Übertrag ist drei: 1, eins weiter. Schritt 5: Der Übertrag steht allein, 1. Ergebnis 11000, also 14 plus 10 gleich 24. Dasselbe Verfahren, nur mit zwei Ziffern statt zehn.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>adding two bits</h2>
-    <div class="bitadd">
-      <table class="grid big" id="grid-bitadd"></table>
-      <div class="explain">
-        <div data-step="4">every result written with two digits <span style="color: var(--green)">(added zeros in green)</span></div>
-        <div data-step="5">the right digit we call the <span style="color: var(--white)">sum bit</span></div>
-        <div data-step="6">the left digit we call … <span data-step="7">the <span style="color: var(--white)">carry bit</span></span></div>
-      </div>
-    </div>
-    <aside class="notes">Die ganze Addition zweier Bits passt in vier Felder, wie die Tafeln der Gatter: a links, b oben. Schritt 1: 0 plus 0. Schritt 2: 0 plus 1 und 1 plus 0. Schritt 3: 1 plus 1 ist 10, das kennen wir von eben. Schritt 4: Damit alle gleich aussehen, bekommt jedes Ergebnis zwei Stellen, die führenden Nullen in Grün. Schritt 5: Die rechte Stelle heißt Summenbit. Schritt 6: Wie heißt die linke? Fragen, dann Schritt 7: das Übertragsbit, englisch carry, der Übertrag aus der schriftlichen Addition eben.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>sum bit and carry bit, each on its own</h2>
-    <div class="familiar">
-      <div class="col"><div class="cap">sum bit</div><table class="grid" id="grid-sum"></table><div class="down" data-step="1">↓</div><div data-step="1" id="grid-xor"></div></div>
-      <div class="q">doesn't this look familiar?</div>
-      <div class="col"><div class="cap">carry bit</div><table class="grid" id="grid-carry"></table><div class="down" data-step="2">↓</div><div data-step="2" id="grid-and"></div></div>
-    </div>
-    <aside class="notes">Die Tafel von eben, in ihre zwei Stellen zerlegt: links nur die Summenbits, rechts nur die Übertragsbits. Kommt euch das bekannt vor? Erst raten lassen. Schritt 1: Die Summenbits sind genau die Tafel des XOR: 1, wenn die beiden Bits verschieden sind. Schritt 2: Die Übertragsbits sind genau die Tafel des AND: 1 nur bei zwei Einsen. Das heißt: Zum Addieren zweier Bits brauchen wir nichts Neues, nur zwei Bausteine aus der Werkzeugkiste.</aside>
-  </section>
-
-  <section class="slide has-punch">
-    <h2>the half adder: two gates</h2>
-    <div class="figure" id="fig-half"></div>
-    <div class="punch">the xor gate gives the sum bit and the and gate the carry bit, so the machine adds two bits.</div>
-    <aside class="notes">Beide Gatter bekommen dieselben zwei Bits a und b. Das XOR liefert das Summenbit, das AND das Übertragsbit. Diese Schaltung heißt Halbaddierer; „halb“, weil sie noch keinen Übertrag von der Stelle rechts annehmen kann. Dafür gibt es die nächste Folie.</aside>
-  </section>
-
-  <section class="slide has-punch">
-    <h2>the full adder: three bits in</h2>
-    <div class="figure" id="fig-full"></div>
-    <div class="punch">a full adder also takes the carry from the column to its right.</div>
-    <aside class="notes">In der schriftlichen Addition kommen ab der zweiten Stelle drei Bits zusammen: die beiden Ziffern und der Übertrag von rechts. Das kann der Volladdierer. Der erste Halbaddierer addiert a und b, der zweite addiert dazu den Übertrag von rechts. Beide können einen Übertrag liefern, aber nie beide zugleich; ein OR fasst sie zum Übertrag nach links zusammen. Zwei Halbaddierer zu je zwei Gattern plus das OR: fünf Gatter.</aside>
-  </section>
-
-  <section class="slide has-punch">
-    <h2>eight full adders in a row: a byte adder</h2>
-    <div class="figure" id="fig-byte"></div>
-    <div class="punch">the carry runs from right to left, like in school.</div>
-    <aside class="notes">Acht Volladdierer in Reihe addieren zwei Bytes, genau wie ihr in der Schule stellenweise addiert habt, mit Übertrag von rechts nach links. Merkt euch 178 plus 40, es kommt wieder.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>the rest of arithmetic is built the same way</h2>
-    <div class="content">
-      <table class="eq">
-        <tr><td class="term">subtract</td><td class="eqs">=</td><td>add the negative</td><td class="note">the negative: flip every bit, then add one</td></tr>
-        <tr><td class="term">multiply</td><td class="eqs">=</td><td>add again and again</td><td class="note">× 2 is a shift to the left</td></tr>
-        <tr><td class="term">divide</td><td class="eqs">=</td><td>subtract again and again</td><td class="note"></td></tr>
-      </table>
-      <div class="remark" style="margin-top: 50px">everything ends at the adder, and a full adder is five gates.</div>
-    </div>
-    <aside class="notes">Subtrahieren ist Addieren des Negativen, und das Negative bildet man, indem man jedes Bit kippt und dann eins addiert; der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können. Multiplizieren ist wiederholtes Addieren, und mal zwei ist ein Verschieben um eine Stelle, wie mal zehn im Dezimalsystem. Alles landet beim Addierer, und der landet bei fünf Gattern. Die nächsten drei Folien zeigen je ein kleines Beispiel. Charles Petzold bringt es in seinem Buch „Code“ auf den Satz: When you come right down to it, addition is just about the only thing that computers do.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>subtract: add the negative</h2>
-    <div class="ops">
-      <div><div class="cap">make −5 from 5: the byte that gives 0 when added to 5</div><table class="sum" id="sub-neg"></table></div>
-      <div><div class="cap" data-step="3">13 − 5 = 13 + (−5)</div><table class="sum" id="sub-add"></table></div>
-    </div>
-    <aside class="notes">13 minus 5, mit dem Addierer gerechnet. Erst braucht es minus 5: Schritt 1: jedes Bit von 5 kippen, Schritt 2: eins addieren; das ist minus 5 in acht Bit, der Trick heißt Zweierkomplement. Warum das minus 5 ist: 5 plus 1111 1011 ergibt 1 0000 0000, und wenn die neunte Stelle wegfällt, bleibt 0. Genau das muss minus 5 können. Wer die Bits als gewöhnliche Zahl liest, sieht 251, also 256 minus 5. Schritt 3: Jetzt 13 plus minus 5. Schritt 4: ganz normal addieren, mit Überträgen; heraus kommt eine neunstellige Zahl. Schritt 5: Die neunte Stelle passt nicht ins Byte und fällt weg, übrig bleibt 8. Subtrahieren ist also Kippen und Addieren, beides können die Gatter schon.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>multiply: add again and again</h2>
-    <div class="ops">
-      <div><div class="cap">13 × 3 = 13 + 13 + 13</div><table class="sum" id="mul-add"></table></div>
-      <div><div class="cap" data-step="2">× 2 is a shift to the left</div><table class="sum" id="mul-shift"></table></div>
-    </div>
-    <aside class="notes">13 mal 3 ist 13 plus 13 plus 13. Schritt 1: 39. Schritt 2 und 3: Mal zwei geht noch einfacher: Alle Bits rücken eine Stelle nach links, rechts kommt eine 0 nach. Aus 13 wird 26, genau wie im Dezimalsystem aus 13 mal 10 die 130 wird. Ein Prozessor multipliziert größere Zahlen mit einer Mischung aus beidem: verschieben und addieren.</aside>
-  </section>
-
-  <section class="slide">
-    <h2>divide: subtract again and again</h2>
-    <div class="ops">
-      <div><div class="cap">13 ÷ 4: how often does 4 fit?</div>
-        <div class="lines">
-          <div data-step="1">13 − 4 =  9   <span style="color: var(--gray)">1×</span></div>
-          <div data-step="2"> 9 − 4 =  5   <span style="color: var(--gray)">2×</span></div>
-          <div data-step="3"> 5 − 4 =  1   <span style="color: var(--gray)">3×</span></div>
-          <div data-step="4" style="color: var(--white)">13 ÷ 4 = 3, remainder 1</div>
-        </div>
-      </div>
-      <div><div class="cap" data-step="5">÷ 2 is a shift to the right</div><table class="sum" id="div-shift"></table></div>
-    </div>
-    <aside class="notes">13 geteilt durch 4: Wie oft passt die 4 hinein? Schritt 1 bis 3: 4 abziehen, so lange es geht, und mitzählen. Schritt 4: dreimal, Rest 1. Jedes Abziehen ist wieder ein Addieren des Negativen. Schritt 5 und 6: Geteilt durch zwei ist das Gegenstück zum Verschieben nach links: alle Bits eine Stelle nach rechts, die letzte fällt heraus, und das ist der Rest. Aus 13 wird 6.</aside>
-  </section>
-
-  <section class="slide has-punch" data-on-show="drawNand" data-on-step="drawNand">
-    <h2>one gate builds them all: nand, the universal logic gate</h2>
-    <div class="figure" id="fig-nand"></div>
-    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
-    <div class="punch">with enough nand gates you can build every other gate, and so the whole adder.</div>
-    <aside class="notes">Zum Schluss des Teils: Wir haben mit AND, OR, XOR und NOT gebaut. Man kommt aber mit einem einzigen Baustein aus. Aus NAND allein entstehen alle anderen, und vor jedem Schritt fragen: Wie bekommt ihr das aus NAND? Schritt 1: NOT, indem man dasselbe Bit in beide Eingänge steckt. Schritt 2: AND, indem man ein NAND noch einmal umdreht. Schritt 3: OR, indem man beide Eingänge vorher umdreht. Deshalb heißt NAND universelles Logikgatter, englisch universal logic gate. NOR kann dasselbe. In der Chipfertigung ist das praktisch: Man muss nur einen Baustein sehr gut und sehr klein bauen können.</aside>
-  </section>
-
-  <!-- ===== part 4: a photo, pixel by pixel ===== -->
-  <section class="slide part" data-part="a photo, pixel by pixel">
+  <!-- ===== part 4: editing images ===== -->
+  <section class="slide part" data-part="editing images">
     <aside class="notes">Jetzt der Tastendruck aus der Eröffnung.</aside>
   </section>
 
@@ -315,23 +366,23 @@
     <h2>a photo is a grid of bytes</h2>
     <div class="two">
       <div><div class="pixgrid fit" id="pix-img"></div><div class="cap">8 × 8 pixels from the parrot's beak</div></div>
-      <div class="explain" id="pix-explain">each pixel is one byte: 0 is black, 255 is white.<br><span data-step="1" class="gr">the numbers are the picture. the computer sees nothing else.</span></div>
+      <div class="explain" id="pix-explain">each pixel is one byte:<br>0 is black, 255 is white.<br><br><span data-step="1" class="gr">the computer sees nothing<br>but these numbers.</span></div>
     </div>
     <span data-step="1"></span>
     <aside class="notes">Ein Graustufenbild ist ein Raster aus Zahlen, jede Zahl ein Byte, 0 schwarz, 255 weiß. Links ein Ausschnitt von acht mal acht Pixeln aus dem Papagei. Schritt 1: Dieselben 64 Pixel mit ihren Werten. Das Bild versteht der Rechner nicht. Er sieht Bytes.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-on-show="colHl" data-on-step="colHl">
     <h2>brighter: add 40 to every pixel</h2>
     <div class="two wide-left">
       <div class="stack">
         <div class="explain">the yellow pixel: <span class="y mono" id="ex-val"></span></div>
-        <table class="sum" id="sum-one"></table>
+        <table class="colsum" id="sum-one"></table>
         <div class="explain gr" style="font-size: var(--small)">the same addition as in the byte adder</div>
       </div>
       <div></div>
     </div>
-    <aside class="notes">„Heller“ ist: zu jedem Byte 40 addieren. Das gelbe Pixel von eben hat den Wert 178; 178 plus 40 ist 218, und darunter dieselbe binäre Rechnung wie beim Byte-Addierer.</aside>
+    <aside class="notes">„Heller“ ist: zu jedem Byte 40 addieren. Das gelbe Pixel von eben hat den Wert 178. Darunter dieselbe binäre Rechnung wie beim Byte-Addierer, Spalte für Spalte, die gerade addierte Spalte hinterlegt. Schritt 1 bis 5: keine Überträge, jede Spalte hat höchstens eine 1. Schritt 6: 1 plus 1, der erste Übertrag. Schritt 7: Der Übertrag wird verbraucht. Schritt 8: 1 plus 0. Ergebnis 218.</aside>
   </section>
 
   <section class="slide">
@@ -363,9 +414,9 @@
     <aside class="notes">Live-Moment: Demonstrator auf der Folie. Erst „step“: ein Pixel, seine Zahl, die binäre Addition mit Überträgen, das Ergebnis, der Zähler springt auf 1. Dann „run“: das ganze Bild, der Zähler läuft auf 16.384 Additionen und rechnet die Gatterschaltungen hoch. Bei hellen Pixeln zeigt das Rechenfeld, wie der Vergleich vor dem Speichern die 255 hält. Die Zahl unten ist der Punkt: Zigtausend Additionen, jede aus ein paar Dutzend Gattern, in einem Wimpernschlag.</aside>
   </section>
 
-  <!-- ===== part 5: xor: catching errors, hiding messages ===== -->
-  <section class="slide part" data-part="xor: catching errors, hiding messages">
-    <aside class="notes">Zum Schluss zwei Aufgaben, die beide mit XOR erledigt werden: einen Übertragungsfehler bemerken und eine Nachricht verschlüsseln.</aside>
+  <!-- ===== part 5: catching errors, hiding messages ===== -->
+  <section class="slide part" data-part="catching errors, hiding messages">
+    <aside class="notes">Zum Schluss zwei Aufgaben, die beide dasselbe Gatter erledigt, das XOR: einen Übertragungsfehler bemerken und eine Nachricht verschlüsseln.</aside>
   </section>
 
   <section class="slide has-punch">
@@ -394,7 +445,7 @@
 </div>
 <script src="../../stagekit/draw.js?v=0.17.0-a35862"></script>
 <script src="../../stagekit/anim.js?v=0.17.0-a35862"></script>
-<script src="deck.js?v=3"></script>
+<script src="deck.js?v=4"></script>
 <script src="../../stagekit/stagekit.js?v=0.17.0-a35862"></script>
 </body>
 </html>

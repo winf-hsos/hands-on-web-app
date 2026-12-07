@@ -61,25 +61,26 @@ window.drawNand = function (slide, step = 3) {
     labels.push(d.label(TX, y + mid + 14, title, { size: 48, color: c.white, anchor: "end", mono: true }));
     if (step < ++n) return;
     body(X, y);
-    labels.push(d.label(CX, y + mid + 11, caption, { size: 32, color: c.gray }));
+    caption.split("\n").forEach((t, i, all) => labels.push(d.label(CX, y + mid + 11 + (i - (all.length - 1) / 2) * 44, t, { size: 32, color: c.gray })));
   };
-  row(20, "not", (x, y) => { const gx = x + 110;
+  labels.push(d.line(60, 150, 1620, 150, { color: c.dark, width: 2 }), d.line(60, 320, 1620, 320, { color: c.dark, width: 2 }));
+  row(30, "not", (x, y) => { const gx = x + 110;
     wires.push(d.wire([[x + 30, y + mid], [x + 65, y + mid], [x + 65, y + 10 * k], [gx, y + 10 * k]], false), d.wire([[x + 65, y + mid], [x + 65, y + 30 * k], [gx, y + 30 * k]], false), d.dot(x + 65, y + mid, false), d.wire([[gx + gw, y + mid], [gx + gw + 50, y + mid]], false));
     gates.push(G("nand", gx, y, false, k));
     labels.push(lab(x + 15, y + mid, "a"), lab(gx + gw + 65, y + mid, "not a", "start")); }, "the same bit into both inputs");
-  row(230, "and", (x, y) => { const gx = x + 110, g2 = gx + gw + 80;
+  row(195, "and", (x, y) => { const gx = x + 110, g2 = gx + gw + 80;
     wires.push(d.wire([[x + 30, y + 10 * k], [gx, y + 10 * k]], false), d.wire([[x + 30, y + 30 * k], [gx, y + 30 * k]], false),
       d.wire([[gx + gw, y + mid], [g2 - 40, y + mid], [g2 - 40, y + 10 * k], [g2, y + 10 * k]], false), d.wire([[g2 - 40, y + mid], [g2 - 40, y + 30 * k], [g2, y + 30 * k]], false), d.dot(g2 - 40, y + mid, false), d.wire([[g2 + gw, y + mid], [g2 + gw + 50, y + mid]], false));
     gates.push(G("nand", gx, y, false, k), G("nand", g2, y, false, k));
     labels.push(lab(x + 15, y + 10 * k, "a"), lab(x + 15, y + 30 * k, "b"), lab(g2 + gw + 65, y + mid, "a and b", "start")); }, "nand, then flipped again");
-  row(470, "or", (x, y) => { const gx = x + 110, g1y = y - 75, g2y = y + 75, g3x = gx + gw + 80;
+  row(465, "or", (x, y) => { const gx = x + 110, g1y = y - 75, g2y = y + 75, g3x = gx + gw + 80;
     wires.push(d.wire([[x + 30, g1y + mid], [x + 65, g1y + mid], [x + 65, g1y + 10 * k], [gx, g1y + 10 * k]], false), d.wire([[x + 65, g1y + mid], [x + 65, g1y + 30 * k], [gx, g1y + 30 * k]], false), d.dot(x + 65, g1y + mid, false),
       d.wire([[gx + gw, g1y + mid], [g3x - 40, g1y + mid], [g3x - 40, y + 10 * k], [g3x, y + 10 * k]], false),
       d.wire([[x + 30, g2y + mid], [x + 65, g2y + mid], [x + 65, g2y + 10 * k], [gx, g2y + 10 * k]], false), d.wire([[x + 65, g2y + mid], [x + 65, g2y + 30 * k], [gx, g2y + 30 * k]], false), d.dot(x + 65, g2y + mid, false),
       d.wire([[gx + gw, g2y + mid], [g3x - 40, g2y + mid], [g3x - 40, y + 30 * k], [g3x, y + 30 * k]], false), d.wire([[g3x + gw, y + mid], [g3x + gw + 50, y + mid]], false));
     gates.push(G("nand", gx, g1y, false, k), G("nand", gx, g2y, false, k), G("nand", g3x, y, false, k));
-    labels.push(lab(x + 15, g1y + mid, "a"), lab(x + 15, g2y + mid, "b"), lab(g3x + gw + 65, y + mid, "a or b", "start")); }, "both flipped first, then nand");
-  const svg = d.svg(1680, 660, ...d.layers(wires, gates, labels));
+    labels.push(lab(x + 15, g1y + mid, "a"), lab(x + 15, g2y + mid, "b"), lab(g3x + gw + 65, y + mid, "a or b", "start")); }, "both flipped first, then nand:\nit gives 0 only if a and b are both 0,\nand that is exactly or");
+  const svg = d.svg(1680, 640, ...d.layers(wires, gates, labels));
   if ($("fig-nand")) $("fig-nand").innerHTML = svg;
   return svg;
 };
@@ -138,7 +139,7 @@ function drawFlipFlopBox() {
   const frame = `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="10" fill="none" stroke="${c.gray}" stroke-width="3" stroke-dasharray="14 10"/>`;
   const box = d.box(fx, fy, fw, fh, "", { border: c.light, width: 3 }) +
     d.label(fx + fw / 2, fy + fh / 2 - 4, "flip-flop", { size: 48, color: c.white, anchor: "middle" }) +
-    d.label(fx + fw / 2, fy + fh / 2 + 56, "ff", { size: 32, color: c.gray, anchor: "middle", mono: true });
+    d.label(fx + fw / 2, fy + fh / 2 + 56, "f/f", { size: 32, color: c.gray, anchor: "middle", mono: true });
   $("fig-ffbox").innerHTML = d.svg(1680, 620, ...outer, d.g("inner", ...inner), d.g("frame", frame), d.g("box", box), ...ends);
   if (d.anim) {
     const a = d.anim("fig-ffbox", { back: "play" });
@@ -156,7 +157,7 @@ window.drawRegister = function (slide, step) {
   for (let i = 7; i >= 0; i--) {
     const j = 7 - i, x = x0 + j * (bw + gap), v = (byte >> i) & 1;
     parts.push(d.wire([[x + bw / 2, y0 + bh], [x + bw / 2, y0 + bh + 60]], !!v));
-    parts.push(d.box(x, y0, bw, bh, "ff", { border: v ? c.yellow : c.light, color: c.gray, size: 32, mono: true, width: 3 }));
+    parts.push(d.box(x, y0, bw, bh, "f/f", { border: v ? c.yellow : c.light, color: c.gray, size: 32, mono: true, width: 3 }));
     parts.push(d.label(x + bw / 2, y0 + bh + 120, String(v), { size: 48, color: v ? c.yellow : c.light, anchor: "middle", mono: true }));
   }
   if (step >= 1) parts.push(d.label(840, 470, "0100 0001 = 65 = the letter 'A'", { size: 48, color: c.white, anchor: "middle", mono: true, keepCase: true }));
@@ -168,21 +169,35 @@ window.drawRegister = function (slide, step) {
   $("fig-register").innerHTML = d.svg(1680, 620, ...parts);
 };
 
-/* Memory: many rows of eight, each with an address; then how a row is chosen,
- * then how it is read or written. */
+/* Memory: many rows of eight flip-flops, each with an address; then the address
+ * lines with the pattern that chooses row 0, then the eight data lines that read
+ * or write it (the review asked to see the lines, not just hear of them). */
 window.drawRam = function (slide, step) {
   const c = d.colors();
   const parts = [];
-  const rows = [["0", "01000001"], ["1", "01101001"], ["2", "00100000"], ["…", "········"], ["65,535", "10110010"]];
+  const rows = [["0", "01000001"], ["1", "01101001"], ["2", "00100000"], ["…", null], ["65,535", "10110010"]];
+  const X0 = 280, CW = 80, Y0 = 110, RH = 90;
   rows.forEach((r, j) => {
-    const y = 40 + j * 90;
-    parts.push(d.label(240, y + 46, r[0], { size: 32, color: step >= 1 ? c.blue : c.gray, mono: true, anchor: "end" }));
-    parts.push(d.box(280, y, 640, 66, spaced(r[1]), { border: j === 0 && step >= 1 ? c.yellow : c.dark, color: j === 3 ? c.dark : c.light, size: 32, mono: true, rx: 6 }));
+    const y = Y0 + j * RH, chosen = j === 0 && step >= 1;
+    parts.push(d.label(240, y + 46, r[0], { size: 32, color: step >= 1 && j === 0 ? c.blue : c.gray, mono: true, anchor: "end" }));
+    parts.push(d.box(X0, y, 8 * CW, 66, "", { border: chosen ? c.yellow : c.dark, rx: 6 }));
+    for (let b = 0; b < 8; b++) {
+      const v = r[1] ? r[1][b] : "·", on = v === "1";
+      parts.push(d.label(X0 + CW * (b + 0.5), y + 45, v, { size: 32, color: r[1] ? (on && j === 0 && step >= 2 ? c.yellow : c.light) : c.dark, mono: true, anchor: "middle" }));
+    }
   });
-  parts.push(d.label(240, 520, "address", { size: 32, color: c.gray, anchor: "end" }), d.label(600, 520, "one byte per row", { size: 32, color: c.gray, anchor: "middle" }));
-  if (step >= 1) parts.push(d.arrow(1100, 56, 960, 56, { color: c.blue, width: 3 }), d.label(1120, 67, "the address lines choose a row", { size: 32, color: c.white }));
-  if (step >= 2) parts.push(d.arrow(1030, 92, 1100, 92, { color: c.light, width: 3 }), d.arrow(1030, 92, 960, 92, { color: c.light, width: 3 }), d.label(1120, 103, "the data lines read or write it", { size: 32, color: c.white }));
-  $("fig-ram").innerHTML = d.svg(1680, 560, ...parts);
+  parts.push(d.label(X0 + 8 * CW + 30, Y0 + 2 * RH + 45, "each row: eight f/f, a register", { size: 32, color: c.gray }));
+  parts.push(d.label(240, Y0 + 5 * RH + 20, "address", { size: 32, color: c.gray, anchor: "end" }), d.label(X0 + 4 * CW, Y0 + 5 * RH + 20, "one byte per row", { size: 32, color: c.gray, anchor: "middle" }));
+  if (step >= 1) {
+    parts.push(d.arrow(1060, Y0 + 33, X0 + 8 * CW + 20, Y0 + 33, { color: c.blue, width: 3 }));
+    parts.push(d.label(1080, Y0 + 22, "the address lines choose a row:", { size: 32, color: c.white }));
+    parts.push(d.label(1080, Y0 + 64, "0000 0000 0000 0000 = row 0", { size: 32, color: c.blue, mono: true }));
+  }
+  if (step >= 2) {
+    for (let b = 0; b < 8; b++) { const x = X0 + CW * (b + 0.5); parts.push(d.wire([[x, Y0], [x, 30]], rows[0][1][b] === "1")); }
+    parts.push(d.label(X0 + 8 * CW + 30, 52, "eight data lines read or write it", { size: 32, color: c.white }));
+  }
+  $("fig-ram").innerHTML = d.svg(1680, 600, ...parts);
 };
 
 window.drawLatch = function (slide, step) {
@@ -211,58 +226,136 @@ window.drawLatch = function (slide, step) {
   const svg = d.svg(1680, 620, ...d.layers(wires, gates, labels));
   if (!$("fig-latch")) return svg;
   $("fig-latch").innerHTML = svg;
-  $("latch-caption").textContent = ["now with names: b is set, a is reset, x is q (the bit), y is not q. both 0: q is 0.",
+  $("latch-caption").textContent = ["now with names: b is set, a is reset, x is q (the bit), y is not q. at the start q is 0.",
     "set = 1: the lower nor gives 0, the upper gets two zeros and gives 1. q = 1.",
     "set back to 0: q stays 1. the loop holds it. the circuit remembers.",
     "reset = 1: q drops to 0 and stays there. set, hold, reset."][Math.min(step, 3)];
   return svg;
 };
 
-// --- written addition: decimal as everyone knows it, binary column by column ------
-function fillColumnAdd() {
-  // binary 1110 + 1010 = 11000, one column per step from the right (Nicolas' old slides)
-  const a = "01110", b = "01010", res = "11000";
-  const carries = ["", "", "1", "1", "1"];          // carry into column i (from the right)
-  const carryStep = [0, 0, 2, 3, 4];                // the step in which that carry appears
-  const cell = (ch, step, cls = "") => `<td${cls ? ` class="${cls}"` : ""}>${step ? `<span data-step="${step}">${ch}</span>` : ch}</td>`;
-  let rowC = "<tr class=\"carry\"><td></td>", rowA = "<tr><td></td>", rowB = "<tr><td>+</td>", rowR = "<tr class=\"res\"><td></td>";
-  for (let j = 0; j < 5; j++) {
-    const i = 4 - j;
-    rowC += carries[i] ? cell(carries[i], carryStep[i]) : cell("", 0);
-    rowA += cell(j === 0 ? "" : a[j], 0, a[j] === "1" ? "y" : "");
-    rowB += cell(j === 0 ? "" : b[j], 0, b[j] === "1" ? "y" : "");
-    rowR += cell(res[j], i + 1, res[j] === "1" ? "y" : "");
+// --- written addition, one cell per digit, as in school ------------------------------
+/* The two numbers, the carries small between the second number and the line,
+ * then the result. Column by column from the right, one build-up step each;
+ * with o.ask two, the column lights up first and its digit follows, so the
+ * room can answer before it appears (Nicolas, 2026-12-07). The column that is
+ * being added is highlighted by colHl() on every step. o.dec puts the decimal
+ * values on the right, shown with the last column (or at o.decStep); from step
+ * o.drop on, the leftmost digit of the result is crossed out (it does not fit). */
+function colAdd(id, a, b, o = {}) {
+  const base = o.base || 2, w = o.width, first = o.first || 1;
+  const dig = (v, i) => Math.floor(v / base ** i) % base;
+  const cols = [];                                   // i = 0 is the rightmost column
+  let carry = 0;
+  for (let i = 0; i < w; i++) {
+    const t = dig(a, i) + dig(b, i) + carry;
+    cols.push({ a: dig(a, i), b: dig(b, i), cin: carry, r: t % base });
+    carry = Math.floor(t / base);
   }
-  $("colsum-bin").innerHTML = rowA + "</tr>" + rowB + "</tr>" + rowC + "</tr>" + rowR + "</tr>";
-  // decimal 478 + 356 = 834, complete from the start
-  const dc = ["", "1", "1", ""], da = ["", "4", "7", "8"], db = ["+", "3", "5", "6"], dr = ["", "8", "3", "4"];
-  const tr = (arr, cls) => `<tr${cls ? ` class="${cls}"` : ""}>` + arr.map((x) => `<td>${x}</td>`).join("") + "</tr>";
-  $("colsum-dec").innerHTML = tr(da) + tr(db) + tr(dc, "carry") + tr(dr, "res");
+  if (carry) cols.push({ a: "", b: "", cin: carry, r: carry });
+  const n = cols.length;
+  const hlStep = (i) => first + (o.ask ? 2 * i : i), revStep = (i) => hlStep(i) + (o.ask ? 1 : 0);
+  const last = revStep(n - 1), map = {};
+  cols.forEach((_, i) => { map[hlStep(i)] = i; map[revStep(i)] = i; });
+  const yel = (v) => (base === 2 && v === 1 ? "y" : "");
+  const td = (i, inner, cls = "") => `<td data-col="${i}"${cls ? ` class="${cls}"` : ""}>${inner}</td>`;
+  const at = (txt, step) => `<span data-step="${step}">${txt}</span>`;
+  const idx = [...Array(n).keys()].reverse();         // left to right
+  const dec = (k, step) => (o.dec ? `<td class="dec">${step ? at(`= ${o.dec[k]}`, step) : `= ${o.dec[k]}`}</td>` : "");
+  const decStep = o.decStep || last;
+  const rowA = `<tr><td></td>${idx.map((i) => td(i, cols[i].a, yel(cols[i].a))).join("")}${dec(0)}</tr>`;
+  // a step only counts if an element carries it: empty markers for the steps that only light a column up
+  const marks = o.ask ? cols.map((_, i) => `<span data-step="${hlStep(i)}"></span>`).join("") : "";
+  const rowB = `<tr><td>+${marks}</td>${idx.map((i) => td(i, cols[i].b, yel(cols[i].b))).join("")}${dec(1)}</tr>`;
+  const rowC = `<tr class="carry"><td></td>${idx.map((i) => td(i, i > 0 && cols[i].cin ? at(cols[i].cin, revStep(i - 1)) : "")).join("")}${o.dec ? "<td></td>" : ""}</tr>`;
+  const rowR = `<tr class="res"><td></td>${idx.map((i) => td(i, at(cols[i].r, revStep(i)), yel(cols[i].r))).join("")}${dec(2, decStep)}</tr>`;
+  const t = $(id);
+  t.innerHTML = rowA + rowB + rowC + rowR;
+  t.dataset.hl = JSON.stringify(map);
+  if (o.drop) { t.dataset.drop = String(o.drop); t.dataset.dropCol = String(n - 1); }
+  return last;
+}
+/* Hook of every slide with a colAdd table: the column of this step lights up. */
+window.colHl = function (slide, step) {
+  slide.querySelectorAll("table[data-hl]").forEach((t) => {
+    const col = JSON.parse(t.dataset.hl)[step];
+    t.querySelectorAll("td[data-col]").forEach((x) => x.classList.toggle("hl", col !== undefined && String(col) === x.dataset.col));
+    if (t.dataset.drop) t.querySelectorAll(`tr.res td[data-col="${t.dataset.dropCol}"]`).forEach((x) => x.classList.toggle("gone", step >= Number(t.dataset.drop)));
+  });
+};
+function fillColumnAdds() {
+  colAdd("colsum-dec", 478, 356, { base: 10, width: 3 });                      // a refresher, as in school
+  colAdd("colsum-bin", 14, 10, { width: 4, ask: true, dec: [14, 10, 24] });     // 1110 + 1010 = 11000
+  colAdd("colsum-byte", 6, 3, { width: 4, dec: [6, 3, 9] });                                    // where three bits meet
 }
 
-// --- adding two bits: the grid of + filled case by case, then two digits each -----
-function fillBitAdd() {
-  // [carry digit, its step, sum digit, its step]
-  const cells = { "00": ["0", 4, "0", 1], "01": ["0", 4, "1", 2], "10": ["0", 4, "1", 2], "11": ["1", 3, "0", 3] };
-  const td = (a, b) => {
-    const [cd, cs, sd, ss] = cells[`${a}${b}`];
-    return `<td><span class="${cs === 4 ? "pad" : "y"}" data-step="${cs}">${cd}</span><span class="${sd === "1" ? "y" : ""}" data-step="${ss}">${sd}</span></td>`;
+// --- adding two bits: the grid, two digits each, then split into sum and carry ------
+/* One drawing for the whole way (Nicolas, 2026-12-07): the grid of + fills case by
+ * case, every result gets two digits, the right ones are the sum bits and the left
+ * ones the carry bits, and then the digits move into two grids of their own, which
+ * turn out to be the tables of xor and and. Same cell size throughout, so nothing
+ * jumps; colors mean the role: blue the sum bit, green the carry bit. */
+function drawBitAdd() {
+  if (!$("fig-bitadd")) return;
+  const c = d.colors();
+  const CW = 150, CH = 100;
+  const center = (gx, gy, a, b) => [gx + CW * (b + 1.5), gy + CH * (a + 1.5)];
+  const num = (x, cy, t, color, size = 48) => d.label(x, 0, String(t), { size, color, anchor: "middle", mono: true, centerY: cy });
+  const frame = (gx, gy, corner, cornerColor = c.white) => {
+    const p = [];
+    for (let i = 0; i <= 3; i++) {
+      p.push(d.line(gx, gy + i * CH, gx + 3 * CW, gy + i * CH, { color: c.dark, width: 2 }));
+      p.push(d.line(gx + i * CW, gy, gx + i * CW, gy + 3 * CH, { color: c.dark, width: 2 }));
+    }
+    p.push(num(gx + CW / 2, gy + CH / 2, corner, cornerColor, 32));
+    [0, 1].forEach((v) => { p.push(num(gx + CW * (v + 1.5), gy + CH / 2, v, c.gray, 32), num(gx + CW / 2, gy + CH * (v + 1.5), v, c.gray, 32)); });
+    return p;
   };
-  $("grid-bitadd").innerHTML = `<tr><th class="corner">+</th><th>0</th><th>1</th></tr>` +
-    [0, 1].map((a) => `<tr><th>${a}</th>${td(a, 0)}${td(a, 1)}</tr>`).join("");
-}
-
-// --- doesn't this look familiar? sum and carry, then xor and and --------------------
-function fillFamiliar() {
-  $("grid-sum").outerHTML = grid("+", (a, b) => (a + b) & 1, { hl: true }).replace('<table class="grid"', '<table class="grid" id="grid-sum"');
-  $("grid-carry").outerHTML = grid("+", (a, b) => (a + b) >> 1, { hl: true }).replace('<table class="grid"', '<table class="grid" id="grid-carry"');
-  $("grid-xor").innerHTML = gateGrid("xor");
-  $("grid-and").innerHTML = gateGrid("and");
-}
-
-// a long triangle lying on its side: "from this follows"
-function derivesArrow() {
-  return d.svg(110, 220, `<polygon points="0,0 110,110 0,220" fill="${d.colors().dark}"/>`);
+  const gateTable = (gx, gy, type) => {
+    const p = frame(gx, gy, type);
+    [0, 1].forEach((a) => [0, 1].forEach((b) => { const v = FN[type](a, b); const [x, y] = center(gx, gy, a, b); p.push(num(x, y, v, v ? c.yellow : c.light)); }));
+    return p;
+  };
+  const G0 = [160, 170], GC = [230, 70], GS = [1000, 70], GY2 = 470;
+  const parts = [d.g("grid0", ...frame(G0[0], G0[1], "+"))];
+  const moves = [], pads = [], hlS = [], hlC = [];
+  [0, 1].forEach((a) => [0, 1].forEach((b) => {
+    const [x, y] = center(G0[0], G0[1], a, b), t = a + b, cd = t >> 1, sd = t & 1, k = `${a}${b}`;
+    const pad = t < 2;
+    parts.push(d.g(`cd${k}`, num(x - 22, y, cd, pad ? c.gray : c.yellow)), d.g(`sd${k}`, num(x + 22, y, sd, sd ? c.yellow : c.light)));
+    if (pad) pads.push(`cd${k}`);
+    hlS.push(d.highlight(x + 7, 30, y, 48, { color: c.blue })); hlC.push(d.highlight(x - 37, 30, y, 48, { color: c.green }));
+    const [cx, cy] = center(GC[0], GC[1], a, b), [sx, sy] = center(GS[0], GS[1], a, b);
+    moves.push(["cd" + k, cx - (x - 22), cy - y], ["sd" + k, sx - (x + 22), sy - y]);
+  }));
+  const L = (x, y, t, color = c.light, size = 32) => d.label(x, y, t, { size, color });
+  parts.unshift(d.g("hlS", ...hlS), d.g("hlC", ...hlC));   // behind the digits
+  parts.push(
+    d.g("ex1", L(760, 230, "every result written with two digits"), L(760, 272, "the added zeros in gray", c.gray, 20)),
+    d.g("ex2", L(760, 370, "the right digit we call"), L(760, 414, "the sum bit", c.blue)),
+    d.g("ex3", L(760, 510, "the left digit we call …")),
+    d.g("ex4", L(760, 554, "the carry bit", c.green)),
+    d.g("gC", ...frame(GC[0], GC[1], "+"), d.label(GC[0] + 225, 50, "carry bit", { size: 32, color: c.green, anchor: "middle" })),
+    d.g("gS", ...frame(GS[0], GS[1], "+"), d.label(GS[0] + 225, 50, "sum bit", { size: 32, color: c.blue, anchor: "middle" })),
+    d.g("q", d.label(840, 0, "doesn't this\nlook familiar?", { size: 32, color: c.white, anchor: "middle", centerY: 220 })),
+    d.g("and", num(GC[0] + 225, 420, "↓", c.gray), ...gateTable(GC[0], GY2, "and")),
+    d.g("xor", num(GS[0] + 225, 420, "↓", c.gray), ...gateTable(GS[0], GY2, "xor")),
+  );
+  $("fig-bitadd").innerHTML = d.svg(1680, 780, ...parts);
+  if (!d.anim) return;
+  const an = d.anim("fig-bitadd", { back: "play" });
+  an.step(an.show("sd00"));
+  an.step(an.par(an.show("sd01"), an.show("sd10")));
+  an.step(an.par(an.show("cd11"), an.show("sd11")));
+  an.step(an.par(...pads.map((p) => an.show(p)), an.show("ex1")));
+  an.step(an.par(an.show("hlS"), an.show("ex2")));
+  an.step(an.show("ex3"));
+  an.step(an.par(an.show("hlC"), an.show("ex4")));
+  an.step(an.par(an.hide("ex1"), an.hide("ex2"), an.hide("ex3"), an.hide("ex4"), an.hide("hlS"), an.hide("hlC"), an.hide("grid0")),
+    an.par(an.show("gC"), an.show("gS"), ...moves.map(([t, dx, dy]) => an.move(t, dx, dy, { dur: 1400 })),
+      ...pads.map((p) => an.color(p, "gray-light", { part: "text" }))));
+  an.step(an.show("q"));
+  an.step(an.show("xor"));
+  an.step(an.show("and"));
 }
 
 // --- half adder: xor gives the sum bit, and gives the carry bit ---------------------
@@ -289,118 +382,200 @@ window.drawHalfAdder = function (slide, step = 1) {
   return svg;
 };
 
+// --- the half adder at work: the four cases, one per step -----------------------------
+/* The same circuit with switches and lamps; every case is a complete drawing in a
+ * group of its own, and a step cross-fades to the next one, so the ones travel
+ * through the gates in front of the room. */
+function halfAdderCase(a, b, show) {
+  const c = d.colors();
+  const k = 3, gw = 56 * k, gh = 40 * k, gx = 420, y1 = 40, y2 = 340;
+  const s = a ^ b, cy = a & b, A = !!a, B = !!b;
+  const wires = [
+    d.wire([[150, y1 + gh / 2], [250, y1 + gh / 2], [250, y1 + 10 * k], [gx, y1 + 10 * k]], A), d.wire([[250, y1 + gh / 2], [250, y2 + 10 * k], [gx, y2 + 10 * k]], A), d.dot(250, y1 + gh / 2, A),
+    d.wire([[150, y2 + gh / 2], [330, y2 + gh / 2], [330, y1 + 30 * k], [gx, y1 + 30 * k]], B), d.wire([[330, y2 + gh / 2], [330, y2 + 30 * k], [gx, y2 + 30 * k]], B), d.dot(330, y2 + gh / 2, B),
+    d.wire([[gx + gw, y1 + gh / 2], [gx + gw + 70, y1 + gh / 2]], !!s), d.wire([[gx + gw, y2 + gh / 2], [gx + gw + 70, y2 + gh / 2]], !!cy),
+  ];
+  const parts = [
+    `<g transform="translate(110,${y1 + gh / 2}) scale(2)">${d.toggle(0, 0, A, "a", { size: 16 })}</g>`,
+    `<g transform="translate(110,${y2 + gh / 2}) scale(2)">${d.toggle(0, 0, B, "b", { size: 16 })}</g>`,
+    G("xor", gx, y1, !!s, k), G("and", gx, y2, !!cy, k),
+    `<g transform="translate(${gx + gw + 100},${y1 + gh / 2}) scale(1.8)">${d.lamp(0, 0, !!s, "")}</g>`,
+    `<g transform="translate(${gx + gw + 100},${y2 + gh / 2}) scale(1.8)">${d.lamp(0, 0, !!cy, "")}</g>`,
+  ];
+  const labels = [
+    d.label(gx + gw + 150, y1 + gh / 2 + 12, "sum bit", { size: 32, color: c.blue, mono: true }),
+    d.label(gx + gw + 150, y2 + gh / 2 + 12, "carry bit", { size: 32, color: c.green, mono: true }),
+  ];
+  if (show) labels.push(d.label(1100, 0, `${a} + ${b} = ${cy}${s}`, { size: 48, color: c.white, mono: true, centerY: 250 }));
+  return [`<g transform="translate(140,0)">`, ...d.layers(wires, parts, labels), "</g>"].join("");
+}
+function drawHalfAdderCases() {
+  if (!$("fig-halfcases")) return;
+  const cases = [[0, 0, false], [0, 0, true], [0, 1, true], [1, 0, true], [1, 1, true]];
+  // at the end the two gates go into a box, the way the full adder will use it
+  const c = d.colors(), fx = 360, fy = 15, fw = 420, fh = 470;
+  const frame = `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="10" fill="none" stroke="${c.gray}" stroke-width="3" stroke-dasharray="14 10"/>`;
+  const box = d.box(fx, fy, fw, fh, "", { border: c.light, width: 3, fill: c.bg }) +
+    d.label(fx + fw / 2, 0, "half adder", { size: 48, color: c.white, anchor: "middle", centerY: fy + fh / 2 });
+  $("fig-halfcases").innerHTML = d.svg(1680, 520, ...cases.map(([a, b, show], i) => d.g(`case${i}`, halfAdderCase(a, b, show))), d.g("haframe", frame), d.g("habox", box));
+  if (!d.anim) return;
+  const an = d.anim("fig-halfcases", { back: "play" });
+  for (let i = 1; i < cases.length; i++) {
+    an.set(`case${i}`, { opacity: 0 });
+    an.step(an.swap(`case${i - 1}`, `case${i}`, { dur: 700 }));
+  }
+  an.set("haframe", { opacity: 0 }); an.set("habox", { opacity: 0 });
+  an.step(an.show("haframe"));
+  an.step(an.show("habox"));
+}
+
 // --- the other operations, each from the adder --------------------------------------
 // rows: [label, bits, decimal, class, step]
 function rowsHtml(rows) {
   return rows.map(([lab, b, dec, cls, step]) => `<tr class="${cls || ""}"${step ? ` data-step="${step}"` : ""}><td class="lab">${lab}</td><td class="bits">${b}</td><td class="dec">${dec ?? ""}</td></tr>`).join("");
 }
-// nine columns at even character positions, the ninth bit leftmost
 const sp8 = (v) => "  " + spaced(bits(v));
-const sp9 = (v) => spaced(bits(v, 9));
-function carries9(x, y) {
-  const chars = new Array(17).fill(" ");
-  let cc = 0;
-  for (let i = 0; i < 8; i++) {
-    const t = ((x >> i) & 1) + ((y >> i) & 1) + cc; cc = t >> 1;
-    if (cc) chars[2 * (8 - (i + 1))] = "1";             // carry into bit i + 1
-  }
-  return chars.join("");
-}
+const sp4 = (v) => spaced(bits(v, 4));
 function fillArithmetic() {
-  // subtract 13 - 5: make -5 (flip, add one), then add, then drop the ninth bit
-  $("sub-neg").innerHTML = rowsHtml([
-    ["5", sp8(5), "5"],
-    ["flip every bit", sp8(255 - 5), "", "", 1],
-    ["+ 1", sp8(1), "", "", 2],
-    ["= −5", sp8(256 - 5), "−5", "result", 2],
+  // subtract, in four bits: count down below zero, 5 - 3 = 5 + (-3), then the shortcut
+  $("sub-count").innerHTML = rowsHtml([
+    ["", sp4(3), "3"], ["− 1", sp4(2), "2"], ["− 1", sp4(1), "1"], ["− 1", sp4(0), "0"],
+    ["− 1", sp4(15), '<span class="y" data-step="2">−1</span>', "", 1],
+    ["− 1", sp4(14), '<span data-step="2">−2</span>', "", 1],
+    ["− 1", sp4(13), '<span data-step="2">−3</span>', "", 1],
   ]);
-  $("sub-add").innerHTML = rowsHtml([
-    ["13", sp8(13), "13", "", 3],
-    ["+ (−5)", sp8(256 - 5), "", "", 3],
-    ["", carries9(13, 256 - 5), "", "carries", 4],
-    ["", sp9(13 + 251), "", "result", 4],
-    ["drop the ninth bit", sp8(8), "8", "result", 5],
+  colAdd("sub-add", 5, 13, { width: 4, dec: ["5", "−3", "2"], decStep: 6, drop: 6 });
+  $("sub-flip").innerHTML = rowsHtml([
+    ["3", sp4(3), "3"],
+    ["flip every bit", sp4(12), "", "", 1],
+    ["+ 1", sp4(1), "", "", 2],
+    ["", sp4(13), "−3", "result", 2],
   ]);
   // multiply: add again and again; times two is a shift to the left
   $("mul-add").innerHTML = rowsHtml([
     ["13", sp8(13), "13"],
     ["+ 13", sp8(13), "13"],
-    ["+ 13", sp8(13), "13"],
-    ["13 × 3", sp8(39), "39", "result", 1],
+    ["", sp8(26), "26", "result", 1],
+    ["+ 13", sp8(13), "13", "", 2],
+    ["13 × 3", sp8(39), "39", "result", 2],
   ]);
+  const NEW = (t) => `<span style="color: var(--blue)">${t}</span>`;
   $("mul-shift").innerHTML = rowsHtml([
-    ["13", sp8(13), "13", "", 2],
-    ["13 × 2", sp8(26), "26", "result", 3],
+    ["13", sp8(13), "13", "", 4],
+    ["13 × 2", "  " + spaced(bits(26)).slice(0, -1) + NEW("0"), "26", "result", 5],
   ]);
   // divide: subtract again and again; divided by two is a shift to the right
   $("div-shift").innerHTML = rowsHtml([
-    ["13", sp8(13), "13", "", 5],
-    ["13 ÷ 2", sp8(6), "6", "result", 6],
+    ["13", sp8(13), "13", "", 6],
+    ["13 ÷ 2", "  " + NEW("0") + spaced(bits(6)).slice(1), "6", "result", 7],
   ]);
 }
 
-// --- full adder: two half adders and an or, three bits in ----------------------------
-function drawFullAdder() {
+// --- full adder: three bits in, two out; first a box with a question ------------------
+/* Built up inside a box (Nicolas, 2026-12-07): the box with three inputs and two
+ * outputs and the question what happens inside, then the first half adder, the
+ * second, the or that joins the carries, and at the end the inside disappears
+ * and the box keeps its name, the way the byte adder shows it. */
+function fullAdderParts() {
   const c = d.colors();
-  const wires = [], boxes = [], labels = [];
-  const bw = 260, bh = 200, h1x = 420, h1y = 60, h2x = 900, h2y = 300;
-  const k = 2.6, gw = 56 * k, gh = 40 * k, ox = 1300, oy = 340;
-  // inputs a and b into the first half adder, the carry in into the second
-  wires.push(d.wire([[200, h1y + 60], [h1x, h1y + 60]], false), d.wire([[200, h1y + 140], [h1x, h1y + 140]], false));
-  wires.push(d.wire([[200, h2y + 150], [h2x, h2y + 150]], false));
-  // sum of the first into the second, carries into the or
-  wires.push(d.wire([[h1x + bw, h1y + 60], [h2x - 80, h1y + 60], [h2x - 80, h2y + 50], [h2x, h2y + 50]], false));
-  wires.push(d.wire([[h1x + bw, h1y + 140], [ox - 40, h1y + 140], [ox - 40, oy + 10 * k], [ox, oy + 10 * k]], false));
-  wires.push(d.wire([[h2x + bw, h2y + 150], [ox - 80, h2y + 150], [ox - 80, oy + 30 * k], [ox, oy + 30 * k]], false));
-  // outputs: the sum bit from the second half adder, the carry out from the or
-  wires.push(d.wire([[h2x + bw, h2y + 50], [h2x + bw + 60, h2y + 50], [h2x + bw + 60, 20], [1560, 20]], false));
-  wires.push(d.wire([[ox + gw, oy + gh / 2], [1560, oy + gh / 2]], false));
-  boxes.push(d.box(h1x, h1y, bw, bh, "half\nadder", { border: c.light, color: c.light, size: 32, width: 3 }));
-  boxes.push(d.box(h2x, h2y, bw, bh, "half\nadder", { border: c.light, color: c.light, size: 32, width: 3 }));
-  boxes.push(G("or", ox, oy, false, k));
+  const FX = 300, FY = 30, FW = 1000, FH = 560, k = 2.2, gw = 56 * k, gh = 40 * k, ox = 1100, oy = 404;
   const L = (x, y, t, o = {}) => d.label(x, y, t, Object.assign({ size: 32, color: c.light, mono: true }, o));
-  labels.push(L(180, h1y + 71, "a", { anchor: "end" }), L(180, h1y + 151, "b", { anchor: "end" }), L(180, h2y + 161, "carry in", { anchor: "end", color: c.white }));
-  labels.push(L(1580, 31, "sum bit", { color: c.white }), L(1580, oy + gh / 2 + 11, "carry out", { color: c.white }));
-  labels.push(d.label(840, 600, "2 × (xor + and) + or = five gates", { size: 32, color: c.gray, anchor: "middle", mono: true }));
-  $("fig-full").innerHTML = d.svg(1680, 620, ...d.layers(wires, boxes, labels));
+  // a half adder box with its two outputs named, so no wire seems to run through it
+  const ha = (x, y, h, ys, yc) => [d.box(x, y, 220, h, "half\nadder", { border: c.light, color: c.light, size: 32, width: 3 }),
+    d.label(x + 212, ys + 7, "sum", { size: 20, color: c.blue, anchor: "end", mono: true }), d.label(x + 212, yc + 7, "carry", { size: 20, color: c.green, anchor: "end", mono: true })];
+  const W = (pts) => d.wire(pts, false);
+  return {
+    outer: [W([[210, 130], [FX, 130]]), W([[210, 230], [FX, 230]]), W([[210, 450], [FX, 450]]),
+      W([[FX + FW, 310], [1380, 310]]), W([[FX + FW, 448], [1380, 448]]),
+      L(195, 141, "a", { anchor: "end" }), L(195, 241, "b", { anchor: "end" }), L(195, 461, "carry in", { anchor: "end", color: c.green }),
+      L(1395, 321, "sum bit", { color: c.blue }), L(1395, 459, "carry out", { color: c.green })],
+    frame: d.box(FX, FY, FW, FH, "", { border: c.light, width: 3, fill: "none" }),
+    question: d.label(FX + FW / 2, 0, "?", { size: 80, color: c.gray, anchor: "middle", mono: true, centerY: FY + FH / 2 }),
+    ha1: [W([[FX, 130], [380, 130]]), W([[FX, 230], [380, 230]]), ...ha(380, 80, 200, 130, 230)],
+    ha2: [W([[600, 130], [670, 130], [670, 310], [740, 310]]), W([[FX, 450], [740, 450]]), W([[960, 310], [FX + FW, 310]]), ...ha(740, 260, 240, 310, 450)],
+    or: [W([[600, 230], [1050, 230], [1050, oy + 10 * k], [ox, oy + 10 * k]]), W([[960, 450], [1020, 450], [1020, oy + 30 * k], [ox, oy + 30 * k]]), W([[ox + gw, oy + gh / 2], [FX + FW, oy + gh / 2]]), G("or", ox, oy, false, k)],
+    name: d.label(FX + FW / 2, 0, "full adder", { size: 48, color: c.white, anchor: "middle", centerY: FY + FH / 2 }),
+    captions: ["a, b and the carry from the right in, two bits out: what has to happen inside?",
+      "first a half adder adds a and b",
+      "a second one adds the carry in to their sum bit",
+      "either of them can give a carry: an or joins the two",
+      "never both: if the first gives a carry, its sum bit is 0, and 0 + carry in gives no carry",
+      "two half adders and an or: five gates",
+      "from now on just a box: the full adder"].map((t) => d.label(840, 670, t, { size: 32, color: c.gray, anchor: "middle" })),
+  };
+}
+function drawFullAdder() {
+  if (!$("fig-full")) return;
+  const P = fullAdderParts();
+  $("fig-full").innerHTML = d.svg(1680, 700, ...P.outer,
+    d.g("ha1", ...P.ha1), d.g("ha2", ...P.ha2), d.g("or", ...P.or), P.frame, d.g("question", P.question), d.g("name", P.name),
+    ...P.captions.map((t, i) => d.g(`cap${i}`, t)));
+  if (!d.anim) return;
+  const an = d.anim("fig-full", { back: "play" });
+  an.set("ha1", { opacity: 0 }); an.set("ha2", { opacity: 0 }); an.set("or", { opacity: 0 }); an.set("name", { opacity: 0 });
+  for (let i = 1; i < P.captions.length; i++) an.set(`cap${i}`, { opacity: 0 });
+  an.step(an.par(an.hide("question"), an.show("ha1"), an.swap("cap0", "cap1")));
+  an.step(an.par(an.show("ha2"), an.swap("cap1", "cap2")));
+  an.step(an.par(an.show("or"), an.swap("cap2", "cap3")));
+  an.step(an.swap("cap3", "cap4"));
+  an.step(an.swap("cap4", "cap5"));
+  an.step(an.par(an.hide("ha1"), an.hide("ha2"), an.hide("or"), an.show("name"), an.swap("cap5", "cap6")));
 }
 
-// --- byte adder: eight full adders, 178 + 40 --------------------------------------
-function drawByteAdder() {
+// --- byte adder: eight full adders, 178 + 40, one column per step ----------------------
+/* The written addition below stands in the same columns as the blocks, so one
+ * highlight shows where we are in both (Nicolas, 2026-12-07): each step adds one
+ * column, its sum bit appears, its carry runs to the next block on the left. */
+function byteAdderParts(all) {
   const c = d.colors();
   const a = PIXEL, b = PLUS;
-  const wires = [], boxes = [], labels = [];
-  let carry = 0;
   const cols = [];
+  let carry = 0;
   for (let i = 0; i < 8; i++) { const ai = (a >> i) & 1, bi = (b >> i) & 1, t = ai + bi + carry; cols.push({ i, ai, bi, cin: carry, sum: t & 1, cout: t >> 1 }); carry = t >> 1; }
-  const boxW = 130, gap = 44, x0 = 80, top = 130;
-  for (let j = 0; j < 8; j++) {
-    const col = cols[7 - j], x = x0 + j * (boxW + gap);
-    labels.push(d.label(x + 38, 40, String(col.ai), { size: 48, color: col.ai ? c.yellow : c.light, anchor: "middle", mono: true }));
-    labels.push(d.label(x + 92, 40, String(col.bi), { size: 48, color: col.bi ? c.yellow : c.light, anchor: "middle", mono: true }));
-    wires.push(d.wire([[x + 38, 60], [x + 38, top]], !!col.ai), d.wire([[x + 92, 60], [x + 92, top]], !!col.bi));
-    boxes.push(d.box(x, top, boxW, 92, "full\nadder", { border: c.light, color: c.light, size: 20, mono: true, width: 3, fill: c.bg }));
-    wires.push(d.wire([[x, top + 46], [x - gap, top + 46]], !!col.cout));
-    labels.push(d.label(x - gap / 2, top + 30, String(col.cout), { size: 32, color: col.cout ? c.yellow : c.gray, anchor: "middle", mono: true }));
-    wires.push(d.wire([[x + 65, top + 92], [x + 65, top + 165]], !!col.sum));
-    labels.push(d.label(x + 65, top + 215, String(col.sum), { size: 48, color: col.sum ? c.yellow : c.light, anchor: "middle", mono: true }));
-  }
-  const xr = x0 + 8 * (boxW + gap) - gap;            // right edge of the last block
-  wires.push(d.wire([[xr + 60, top + 46], [xr, top + 46]], false));
-  labels.push(d.label(xr + 75, top + 57, "0", { size: 32, color: c.gray, mono: true }), d.label(xr + 75, top + 100, "carry in", { size: 20, color: c.gray }));
-  labels.push(d.label(4, top + 100, "carry out", { size: 20, color: c.gray }));
-  labels.push(d.label(30, 34, "a b", { size: 32, color: c.gray, mono: true }), d.label(30, top + 209, "sum", { size: 32, color: c.gray, mono: true }));
-  // digits exactly below each other: bits right-aligned on one edge, "=" fixed, decimal right-aligned
-  const rowY = [470, 530, 610], vals = [[bits(a), a, c.light], [bits(b), b, c.light], [bits(a + b), a + b, c.yellow]];
-  vals.forEach(([bs, dec, col], i) => {
-    labels.push(d.label(960, rowY[i], spaced(bs), { size: 48, color: col, anchor: "end", mono: true }));
-    labels.push(d.label(1000, rowY[i], "=", { size: 48, color: c.gray, mono: true }));
-    labels.push(d.label(1150, rowY[i], String(dec), { size: 48, color: col, anchor: "end", mono: true }));
+  const boxW = 130, gap = 44, pitch = boxW + gap, x0 = 120, top = 130;
+  const X = (i) => x0 + (7 - i) * pitch;            // left edge of the block of bit i
+  const base = [], steps = Array.from({ length: 8 }, () => []);
+  const at = (i, ...p) => (all ? base.push(...p) : steps[i].push(...p));
+  const N = (x, y, t, color, size = 48) => d.label(x, y, String(t), { size, color, anchor: "middle", mono: true });
+  const Y = (v) => (v ? c.yellow : c.light);
+  cols.forEach((col) => {
+    const x = X(col.i), cx = x + boxW / 2;
+    base.push(N(x + 38, 40, col.ai, Y(col.ai)), N(x + 92, 40, col.bi, Y(col.bi)));
+    base.push(d.wire([[x + 38, 60], [x + 38, top]], !!col.ai), d.wire([[x + 92, 60], [x + 92, top]], !!col.bi));
+    base.push(d.wire([[x, top + 46], [x - gap, top + 46]], false), d.wire([[cx, top + 92], [cx, top + 150]], false));
+    // what this column adds: its sum bit (under the block and in the written sum), its carry
+    at(col.i, d.wire([[cx, top + 92], [cx, top + 150]], !!col.sum), N(cx, top + 200, col.sum, Y(col.sum)), N(cx, 618, col.sum, Y(col.sum)));
+    if (col.i < 7 || col.cout) at(col.i, d.wire([[x, top + 46], [x - gap, top + 46]], !!col.cout), N(x - gap / 2, top + 30, col.cout, col.cout ? c.yellow : c.gray, 32));
+    if (col.cout && col.i < 7) at(col.i, N(X(col.i + 1) + boxW / 2, 552, 1, c.yellow, 32));
+    base.push(N(cx, 455, col.ai, Y(col.ai)), N(cx, 512, col.bi, Y(col.bi)));
   });
-  labels.push(d.line(520, 555, 1160, 555, { color: c.light, width: 3 }));
-  const svg = d.svg(1680, 640, ...d.layers(wires, boxes, labels));
-  if ($("fig-byte")) $("fig-byte").innerHTML = svg;
-  return svg;
+  const xr = X(0) + boxW;
+  base.push(d.wire([[xr + 50, top + 46], [xr, top + 46]], false), d.label(xr + 62, top + 57, "0", { size: 32, color: c.gray, mono: true }), d.label(xr + 62, top + 92, "carry in", { size: 20, color: c.green }));
+  base.push(d.label(20, 52, "a b", { size: 32, color: c.gray, mono: true }), d.label(20, top + 212, "sum", { size: 32, color: c.gray, mono: true }));
+  base.push(d.line(x0, 568, X(0) + boxW, 568, { color: c.light, width: 3 }));
+  // "=" in one column, the numbers right-aligned behind it
+  const eq = (y, v, color) => [d.label(1530, y, "=", { size: 48, color: c.gray, mono: true }), d.label(1670, y, String(v), { size: 48, color, anchor: "end", mono: true })];
+  base.push(...eq(455, a, c.gray), ...eq(512, b, c.gray));
+  at(7, ...eq(618, a + b, c.white));
+  const blocks = cols.map((col) => d.box(X(col.i), top, boxW, 92, "full\nadder", { border: c.light, color: c.light, size: 20, mono: true, width: 3, fill: c.bg }));
+  const hl = `<rect x="${X(0) - 12}" y="2" width="${boxW + 24}" height="636" rx="12" fill="${c.blue}" fill-opacity="0.16"/>`;
+  return { base, blocks, steps, hl, pitch };
+}
+function drawByteAdderAnim() {
+  if (!$("fig-byte")) return;
+  const P = byteAdderParts(false);
+  $("fig-byte").innerHTML = d.svg(1680, 640, d.g("hl", P.hl), ...P.base, ...P.steps.map((p, i) => d.g(`bit${i}`, ...p)), ...P.blocks);
+  if (!d.anim) return;
+  const an = d.anim("fig-byte", { back: "play" });
+  for (let i = 0; i < 8; i++) {
+    an.set(`bit${i}`, { opacity: 0 });
+    an.step(i ? an.move("hl", -P.pitch, 0, { dur: 600 }) : an.show("hl", { dur: 400 }), an.show(`bit${i}`, { dur: 600 }));
+  }
+}
+// the finished byte adder as one picture, for figures.js
+function drawByteAdder() {
+  const P = byteAdderParts(true);
+  return d.svg(1680, 640, ...P.base, ...P.blocks);
 }
 
 // --- a written addition as a table: label, bits, decimal, rule before the result -----
@@ -456,15 +631,10 @@ function fillPixels(vals) {
   $("pix-before").innerHTML = pixGrid(vals, best, { numbers: true });
   $("pix-after").innerHTML = pixGrid(vals, best, { numbers: true, plus: PLUS });
   $("ex-val").textContent = String(example);
-  const sp = (v) => " " + spaced(bits(v));                 // nine columns: room for the ninth carry
   // the grids arrive after the first frame was shown: apply the steps again
   if (window.stagekit) window.stagekit.showFrame(window.stagekit.frame);
-  $("sum-one").innerHTML = sumTable([
-    ["old", sp(example), example],
-    ["+ 40", sp(PLUS), PLUS],
-    ["", carriesRow(example, PLUS), "", "carries"],
-    ["new", sp(example + PLUS), example + PLUS, "result"],
-  ]);
+  // the table stands since the start with PIXEL; only a different photo value redraws it
+  if (example !== PIXEL) colAdd("sum-one", example, PLUS, { width: 8, dec: [example, PLUS, example + PLUS] });
 }
 
 // --- parity chain: the running xor, left to right ------------------------------------
@@ -520,8 +690,10 @@ function fillXor() {
 // --- start ------------------------------------------------------------------------
 // Draw on the slides; without slides (a figure script) only provide the functions.
 if ($("cards-basic")) {
-  fillCards(); drawLatchPlain(); drawFlipFlopBox(); fillColumnAdd(); fillBitAdd(); fillFamiliar();
-  drawHalfAdder(null, 1); drawFullAdder(); drawByteAdder(); fillArithmetic(); drawParity(); fillXor();
+  fillCards(); drawLatchPlain(); drawFlipFlopBox(); fillColumnAdds(); drawBitAdd();
+  drawHalfAdder(null, 1); drawHalfAdderCases(); drawFullAdder(); drawByteAdderAnim(); fillArithmetic(); drawParity(); fillXor();
+  // the brighter pixel, until the photo has given the real value (same number of steps)
+  colAdd("sum-one", PIXEL, PLUS, { width: 8, dec: [PIXEL, PLUS, PIXEL + PLUS] });
   pixelValues().then(fillPixels);
 }
 window.deck12 = { latch: drawLatch, half: drawHalfAdder, byte: drawByteAdder, parity: drawParity, pixelValues, bits, spaced, carriesRow, G, FN, PIXEL, PLUS };
