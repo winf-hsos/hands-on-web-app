@@ -18,7 +18,7 @@ topics: [processing-information]
 modules: [dup]
 relations:
   part_of: [logic-gates]
-status: draft
+status: published
 updated: 2026-11-01
 ---
 
