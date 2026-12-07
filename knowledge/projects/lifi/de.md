@@ -24,7 +24,7 @@ phases:
     items: [place-value-systems, code-systems, invent-a-code, lifi-codebook-warmup, sampling-and-synchronization, where-we-stand-slides]
   - id: protocol
     challenge: lifi-challenge-3
-    items: [protocols, logic-gates]
+    items: [protocols, lifi-simple-protocol, logic-gates]
   - id: packet
     challenge: lifi-challenge-4
     items: []
