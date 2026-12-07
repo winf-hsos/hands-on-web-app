@@ -7064,6 +7064,46 @@ details.callout[open] > summary::before {
   border-color: transparent;
 }
 
+/* In full screen on a wide screen the gate lab takes a wider layout instead
+   of the width of the page, so that it fills the width of the projector
+   image: a station with a truth table shows its drawing on the left and the
+   reading and the table beside it, the others draw across the whole width.
+   The frame (client/demo-frame.js) then scales the whole to fit. */
+@media (orientation: landscape) and (min-width: 900px) {
+  .demo:fullscreen > .gate-lab,
+  .demo.is-fullscreen > .gate-lab {
+    width: 64rem;
+  }
+
+  /* a drawing alone keeps a moderate width, so that it does not make the
+     whole taller than the stations with a table beside the drawing */
+  :is(.demo:fullscreen, .demo.is-fullscreen) .gl-station:not(:has(.gl-table)) > .gl-bench {
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .gl-station:has(.gl-table) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    column-gap: 2.5rem;
+    align-content: start;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .gl-station:has(.gl-table) > * {
+    grid-column: 2;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .gl-station:has(.gl-table) > .gl-hint {
+    grid-column: 1 / -1;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .gl-station:has(.gl-table) > .gl-bench {
+    grid-column: 1;
+    grid-row: 2 / span 6;
+    align-self: center;
+  }
+}
+
 .prose .gate-lab .gl-note {
   margin-top: 1rem;
 }
