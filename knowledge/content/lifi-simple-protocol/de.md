@@ -23,7 +23,7 @@ modules: [dup]
 project: lifi
 relations:
   see_also: [protocols, lifi-challenge-3, sampling-and-synchronization]
-status: draft
+status: published
 updated: 2026-12-07
 ---
 
