@@ -1,5 +1,5 @@
 ---
-title: Logic and Arithmetic
+title: Logic and arithmetic
 summary: >-
   What does a computer actually do? From the relay as a switch to the gates
   AND, OR, XOR and NOT. Then written addition, first decimal, then binary,

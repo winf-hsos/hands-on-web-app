@@ -5,7 +5,15 @@
 
 (function () {
   const d = window.draw, k12 = window.deck12;
-  const { bits, spaced, G, FN, PIXEL, PLUS } = k12;
+  const { bits, spaced, G, FN, PIXEL, PLUS, T } = k12;
+  // 16 units of room above and below, since some labels reach past the viewBox
+  function rand(svg, bottom = 16, top = 16) {
+    const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+    const height = h + top + bottom;
+    return svg
+      .replace(/^<svg[^>]*viewBox="[^"]*"([^>]*)>/, `<svg width="${w}" height="${height}" viewBox="0 0 ${w} ${height}"$1><g transform="translate(0 ${top})">`)
+      .replace(/<\/svg>$/, "</g></svg>");
+  }
 
   // the toolbox: and, or, xor, not, each with symbol, name and table
   function toolbox() {
@@ -21,7 +29,7 @@
       parts.push(...d.layers(wires, [G(type, gx, gy, false, k)]));
       parts.push(d.label(gx + gw / 2, gy + gh + 60, type, { size: 48, color: c.white, anchor: "middle", mono: true }));
       const rows = (one ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]).map((r) => [...r, FN[type](r[0], r[1] ?? 0)]);
-      const headers = one ? ["a", "out"] : ["a", "b", "out"];
+      const headers = one ? ["a", T("out", "aus")] : ["a", "b", T("out", "aus")];
       const tw = d.table.width(headers.length);
       parts.push(d.table(gx + gw / 2 - tw / 2, gy + gh + 110, headers, rows));
     });
@@ -33,13 +41,14 @@
 
   // half adder: circuit left, table right, carry column highlighted
   function halfAdder() {
-    const circuit = k12.half(null, 1).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
+    // the slide centres the circuit with translate(340,0); here it starts at the left, the table beside it
+    const circuit = k12.half(null, 1).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace("translate(340,0)", "translate(0,0)");
     const rows = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => [a, b, (a + b) & 1, (a + b) >> 1]);
-    const table = d.table(1060, 100, ["a", "b", "sum", "carry"], rows, { cw: 140, rh: 60, size: 40 });
-    return d.svg(1640, 520, circuit, table);
+    const table = d.table(960, 100, ["a", "b", T("sum", "Summe"), T("carry", "Übertrag")], rows, { cw: 170, rh: 60, size: 40 });
+    return rand(d.svg(1700, 480, circuit, table), 0);
   }
 
-  const byteAdder = () => k12.byte();
+  const byteAdder = () => rand(k12.byte(), 0);
   const parity = () => k12.parity(false);
 
   // the pixel grid with values (the example pixel marked) and the arithmetic next to it
@@ -95,6 +104,6 @@
     return d.svg(1680, 320, ...parts);
   }
 
-  window.figures = { "gates-toolbox": toolbox, "flip-flop-holds": flipFlop, "half-adder": halfAdder, "byte-adder": byteAdder,
+  window.figures = { "full-adder": () => rand(k12.full(), 0), "shift-wiring": () => rand(k12.shift(2), 0), "gates-toolbox": () => rand(toolbox(), 0), "flip-flop-holds": flipFlop, "half-adder": halfAdder, "byte-adder": byteAdder,
                      "pixel-grid-addition": pixelGrid, "parity-chain": parity, "xor-key": xorKey };
 })();

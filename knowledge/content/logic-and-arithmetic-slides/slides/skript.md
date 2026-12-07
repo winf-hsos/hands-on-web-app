@@ -1,4 +1,4 @@
-# Lecture notes: what does a computer actually do? (Logic and Arithmetic)
+# Lecture notes: logic and arithmetic
 
 These notes explain the slides for reading afterwards. They follow the order of the slides and give the slide numbers as the HTML deck counts them (every build-up step has its own number), but they can be read as a text on their own.
 
