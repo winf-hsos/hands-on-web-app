@@ -21,16 +21,16 @@ updated: 2026-12-07
 die addieren, vergleichen und sich ein Bit merken, und dass sie dafür nichts
 weiter brauchen als Gatter und Leitungen.
 
-**Bedienung:** Oben wählst du eine von zehn Schaltungen. In jeder Zeichnung
+**Bedienung:** Oben wählst du eine von neun Schaltungen. In jeder Zeichnung
 stehen links die Schalter, die ein Klick umlegt, und rechts die Lampen, und
 jede Leitung, die gerade eine 1 führt, ist farbig. Unter der Zeichnung steht,
 was die Schaltung gerade rechnet, bei Gattern und Addierern zusammen mit der
 Wahrheitstabelle, in der die gerade gültige Zeile hervorgehoben ist. Beim
 Byte-Addierer, beim Vergleich, beim Register und bei der Parität setzt du die
 Bits eines Bytes mit den acht kleinen Schaltern über der Zeichnung, und ein
-Klick auf einen Block des Byte-Addierers öffnet ihn als Volladdierer. Die
-Rätselschaltung erklärt sich nicht selbst, denn wofür sie gut ist, sollst du
-durch Ausprobieren herausfinden.
+Klick auf einen Block des Byte-Addierers öffnet ihn als Volladdierer. Das
+Flipflop erklärt sich nicht selbst, denn wofür es gut ist, sollst du durch
+Ausprobieren herausfinden.
 
 ```gate-lab
 ```

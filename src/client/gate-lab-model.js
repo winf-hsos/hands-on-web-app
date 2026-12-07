@@ -123,8 +123,8 @@ export function fullAdderCircuit() {
 
 /**
  * Two NOR gates, each feeding the other. `names` labels the two switches
- * (top, bottom) and the two lamps (top, bottom): set and reset with q for the
- * flip-flop, neutral letters for the mystery circuit.
+ * (top, bottom) and the two lamps (top, bottom): set and reset with q by
+ * default, neutral letters (a, b, x, y) in the gate lab's flip-flop station.
  */
 export function crossedNorCircuit(names = { top: 'reset', bottom: 'set', q: 'q', qn: 'qn' }) {
   return {

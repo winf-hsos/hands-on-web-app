@@ -1,6 +1,6 @@
 // The gate lab without the page (client/gate-lab-model.js): the gates follow
 // their truth tables, the adders add, the comparison compares, and the two
-// crossed NOR gates of the flip-flop and the mystery circuit keep a bit.
+// crossed NOR gates of the flip-flop keep a bit, whatever their labels.
 // Usage: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ test('the byte adder adds two bytes, and the comparison says whether a ≥ b', (
   }
 });
 
-test('the flip-flop and the mystery circuit keep their bit when both switches are off', () => {
+test('the flip-flop keeps its bit when both switches are off, with either set of labels', () => {
   for (const circuit of [crossedNorCircuit(), crossedNorCircuit({ top: 'a', bottom: 'b', q: 'x', qn: 'y' })]) {
     let nets = { q: 0, qn: 1 };
     nets = simulate(circuit, { r: 0, s: 1 }, nets);
@@ -49,7 +49,7 @@ test('the flip-flop and the mystery circuit keep their bit when both switches ar
   }
 });
 
-test('the mystery circuit shows nothing that names a flip-flop', () => {
+test('the neutral flip-flop shows no label that says what it does', () => {
   const labels = (c) => [...c.ports, ...c.lamps].map((p) => p.label);
   assert.deepEqual(labels(crossedNorCircuit({ top: 'a', bottom: 'b', q: 'x', qn: 'y' })), ['a', 'b', 'x', 'y']);
   assert.deepEqual(labels(crossedNorCircuit()), ['reset', 'set', 'q', 'qn']);

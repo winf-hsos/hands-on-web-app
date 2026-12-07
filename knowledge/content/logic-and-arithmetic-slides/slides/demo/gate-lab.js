@@ -12,7 +12,9 @@
  *                Klick auf einen Block oeffnet ihn als Volladdierer
  *   compare      a >= b als Addition: a + (255 - b) + 1, der neunte
  *                Uebertrag ist die Antwort
- *   flip-flop    zwei ueber Kreuz verbundene NOR-Gatter merken sich ein Bit
+ *   flip-flop    zwei ueber Kreuz verbundene NOR-Gatter merken sich ein Bit;
+ *                im Hands-on-Deck mit neutralen Namen (a, b, x, y) und ohne
+ *                Erklaerung, damit der Raum raet, wofuer sie gut sind
  *   d-latch      d und store werden mit zwei AND und einem NOT zu set und
  *                reset fuer dieses Flip-Flop: der Baustein des Registers
  *   register     acht davon, ein Byte, das bleibt, bis "store" kommt
@@ -184,7 +186,7 @@ function truthTable(headersIn, headersOut, rows, current, target) {
 const q = new URLSearchParams(location.search);
 const num = (k, d, max = 255) => { const v = Number(q.get(k)); return Number.isFinite(v) && q.has(k) ? Math.max(0, Math.min(max, Math.floor(v))) : d; };
 const state = {
-  station: q.get("circuit") || "gates",
+  station: q.get("circuit") === "mystery" ? "flip-flop" : q.get("circuit") || "gates",
   gate: GATES[q.get("gate")] ? q.get("gate") : "and",
   a: num("a", 178), b: num("b", 40), cin: num("c", 0, 1),
   ia: num("a", 1, 1), ib: num("b", 1, 1),           // Bits fuer die Kleinschaltungen
@@ -196,7 +198,7 @@ if (q.get("circuit") === "full-adder" && q.has("a")) { state.ia = num("a", 1, 1)
 
 const STATIONS = [
   ["gates", "gates"], ["half-adder", "half adder"], ["full-adder", "full adder"], ["byte-adder", "byte adder"],
-  ["compare", "compare"], ["flip-flop", "flip-flop"], ["d-latch", "d latch"], ["register", "register"], ["parity", "parity"], ["mystery", "mystery circuit"],
+  ["compare", "compare"], ["flip-flop", "flip-flop"], ["d-latch", "d latch"], ["register", "register"], ["parity", "parity"],
 ];
 
 function setUrl() {
@@ -394,26 +396,18 @@ function flipFlopCircuit() {
   };
 }
 
-/* Added for the Hands-on deck: the flip-flop with neutral names and no
- * explanation, so the room can guess what it is for (?circuit=mystery). */
-function renderMystery(stage) {
+/* Changed for the Hands-on deck: the flip-flop keeps its name but shows
+ * neutral labels and no explanation, so the room can find out what it is
+ * for (Nicolas, 2026-12-07). The deck explains set, hold and reset after it. */
+function renderFlipFlop(stage) {
   const c = flipFlopCircuit();
-  c.aria = "two nor gates, wired into each other";
+  c.aria = "flip-flop of two nor gates, wired into each other";
   c.ports = [{ net: "r", x: 80, y: 40, label: "a" }, { net: "s", x: 80, y: 180, label: "b" }];
   c.lamps = [{ net: "q", x: 441, y: 50, label: "x" }, { net: "qn", x: 441, y: 170, label: "y" }];
   state.ff = simulate(c, { s: state.s, r: state.r }, state.ff);
   el("hint").textContent = "two inputs, two outputs. what is this circuit for?";
   stage.appendChild(bench(c, state.ff, flipSmall));
   stage.appendChild(readout(`a = ${state.r} · b = ${state.s} → x = ${state.ff.q ?? 0} · y = ${state.ff.qn ?? 1}`));
-}
-
-function renderFlipFlop(stage) {
-  const c = flipFlopCircuit();
-  state.ff = simulate(c, { s: state.s, r: state.r }, state.ff);
-  el("hint").textContent = "two nor gates, each feeding the other. switch set on and off again: q stays 1. do the same with reset: q stays 0. the circuit remembers.";
-  stage.appendChild(bench(c, state.ff, flipSmall));
-  stage.appendChild(readout(state.s && state.r ? '<span style="color: var(--red)">set and reset at once: not allowed</span>' : state.s ? "set → q = 1" : state.r ? "reset → q = 0" : `both off → q holds ${state.ff.q ?? 0}`));
-  note(stage, "no clock, no memory chip: the bit lives in the loop between the two gates, as long as the power stays on. this is one bit of ram. see the register for eight of them.");
 }
 
 // --- D-Latch: der Baustein des Registers -------------------------------------
@@ -441,7 +435,7 @@ function dLatchCircuit() {
 function renderDLatch(stage) {
   const c = dLatchCircuit();
   state.dl = simulate(c, { d: state.d, store: state.store }, state.dl);
-  el("hint").textContent = "the building block of the register. d is the bit, store says when to take it: two and-gates and a not turn them into set and reset for the flip-flop from the last station. store off, and neither set nor reset can reach it.";
+  el("hint").textContent = "the building block of the register. d is the bit, store says when to take it: two and-gates and a not turn them into set and reset for the flip-flop. store off, and neither set nor reset can reach it.";
   stage.appendChild(bench(c, state.dl, flipSmall));
   stage.appendChild(readout(state.store
     ? `store = 1: ${state.d ? "set" : "reset"} is on, q follows d → q = ${state.dl.q}`
@@ -528,7 +522,7 @@ function render() {
   }
   const stage = el("stage"); stage.innerHTML = "";
   ({ "gates": () => renderGates(stage), "half-adder": () => renderSmallAdder(stage, "half"), "full-adder": () => renderSmallAdder(stage, "full"),
-     "byte-adder": () => renderByte(stage, false), "compare": () => renderByte(stage, true), "flip-flop": () => renderFlipFlop(stage), "mystery": () => renderMystery(stage),
+     "byte-adder": () => renderByte(stage, false), "compare": () => renderByte(stage, true), "flip-flop": () => renderFlipFlop(stage),
      "d-latch": () => renderDLatch(stage), "register": () => renderRegister(stage), "parity": () => renderParity(stage) }[state.station] || (() => renderGates(stage)))();
   setUrl();
 }

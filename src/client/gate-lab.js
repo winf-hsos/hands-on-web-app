@@ -1,5 +1,5 @@
 // The gate lab: switches in, lamps out, and between them gates and wires that
-// show where a 1 flows. Ten stations, chosen with the buttons on top:
+// show where a 1 flows. Nine stations, chosen with the buttons on top:
 //
 //   gates        one gate, two switches, its truth table with the row that
 //                holds right now
@@ -9,13 +9,13 @@
 //                click on a block opens it as the full adder
 //   compare      a ≥ b as an addition: a + (255 − b) + 1, the ninth carry
 //                is the answer
-//   flip-flop    two crossed NOR gates that keep a bit
+//   flip-flop    two crossed NOR gates that keep a bit, drawn with neutral
+//                names (a, b, x, y) and no word on what it does, so that the
+//                room finds out (Nicolas, 2026-12-07); a table keeps what was
+//                tried. The name stays, it gives nothing away.
 //   D latch      d and store become set and reset for that flip-flop
 //   register     eight of them, one byte that stays until store comes
 //   parity       an XOR chain over a byte: an even or an odd number of ones
-//   mystery      the flip-flop again, with neutral names (a, b, x, y) and no
-//                word on what it does, for the room to find out (Nicolas,
-//                2026-12-07); a table keeps what was tried
 //
 // Every station lies in the same grid cell and only the chosen one is
 // visible, so the demonstrator keeps one size whatever is chosen, and every
@@ -31,19 +31,20 @@ import { keys, steady } from './demo-frame.js';
 import { GATES, simulate, gateCircuit, halfAdderCircuit, fullAdderCircuit, crossedNorCircuit, dLatchCircuit, byteAdder, parityChain } from './gate-lab-model.js';
 
 const L = JSON.parse(document.body.dataset.gateLabLabels ?? '{}');
-const STATIONS = ['gates', 'half-adder', 'full-adder', 'byte-adder', 'compare', 'flip-flop', 'd-latch', 'register', 'parity', 'mystery'];
+const STATIONS = ['gates', 'half-adder', 'full-adder', 'byte-adder', 'compare', 'flip-flop', 'd-latch', 'register', 'parity'];
 const GATE_ORDER = ['and', 'or', 'xor', 'not', 'nand', 'nor'];
-const TRIED = 6; // rows of the table of the mystery circuit
-const MYSTERY = { top: 'a', bottom: 'b', q: 'x', qn: 'y' };
+const TRIED = 6; // rows of the table of the flip-flop
+const FF_NAMES = { top: 'a', bottom: 'b', q: 'x', qn: 'y' };
+// older links asked for the flip-flop by this name
+const ALIASES = { mystery: 'flip-flop' };
 // the keys that flip a switch in each station: key → net
 const LETTERS = {
   gates: { a: 'a', b: 'b' },
   'half-adder': { a: 'a', b: 'b' },
   'full-adder': { a: 'a', b: 'b', c: 'c' },
-  'flip-flop': { s: 's', r: 'r' },
+  'flip-flop': { a: 'r', b: 's' },
   'd-latch': { d: 'd', s: 'store' },
   register: { s: 'store' },
-  mystery: { a: 'r', b: 's' },
 };
 
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, k) => values[k]);
@@ -227,7 +228,8 @@ function redraw(place, markup) {
 }
 
 function setup(box) {
-  const asked = new URLSearchParams(location.search).get('circuit');
+  const query = new URLSearchParams(location.search).get('circuit');
+  const asked = ALIASES[query] ?? query;
   const state = {
     station: STATIONS.includes(asked) ? asked : 'gates',
     gate: 'and',
@@ -236,13 +238,11 @@ function setup(box) {
     b: 40,
     ff: { r: 0, s: 0 },
     ffNets: { q: 0, qn: 1 }, // the nets stay, so the loop keeps its bit
+    tried: [{ a: 0, b: 0, x: 0, y: 1 }],
     dl: { d: 1, store: 0 },
     dlNets: { q: 0, qn: 1 },
     reg: { d: 178, q: 0, store: 0 }, // store is a level: while it is 1, q follows d
     parity: 178,
-    my: { r: 0, s: 0 },
-    myNets: { q: 0, qn: 1 },
-    tried: [{ a: 0, b: 0, x: 0, y: 1 }],
   };
 
   box.innerHTML = `
@@ -316,8 +316,13 @@ function setup(box) {
     message: [compareWork(byteAdder(255, 0, 1, true), 255, 0)],
   });
 
-  const ffText = (s, r, q) => (s && r ? L.ffBoth : s ? L.ffSet : r ? L.ffReset : fill(L.ffHold, { q }));
-  const ff = make('flip-flop', { hint: L.hints['flip-flop'], note: L.notes['flip-flop'], readout: [ffText(1, 1), ffText(1, 0), ffText(0, 1), ffText(0, 0, 0), ffText(0, 0, 1)] });
+  const ffText = (a, b, x, y) => fill(L.ffReading, { a, b, x, y });
+  const ff = make('flip-flop', {
+    hint: L.hints['flip-flop'],
+    note: L.notes['flip-flop'],
+    readout: combos(4).map(([a, b, x, y]) => ffText(a, b, x, y)),
+    table: true,
+  });
 
   const latchText = (store, d, q) => (store ? fill(L.latchOn, { line: d ? 'set' : 'reset', q }) : fill(L.latchOff, { q }));
   const latch = make('d-latch', { hint: L.hints['d-latch'], note: L.notes['d-latch'], readout: combos(3).map(([s, d, q]) => latchText(s, d, q)) });
@@ -337,14 +342,6 @@ function setup(box) {
     note: L.notes.parity,
     controls: bitRow('parity', L.names.byte),
     readout: Array.from({ length: 9 }, (_, n) => parityText(n, n % 2)),
-  });
-
-  const mysteryText = (a, b, x, y) => fill(L.mysteryReading, { a, b, x, y });
-  const mystery = make('mystery', {
-    hint: L.hints.mystery,
-    note: L.notes.mystery,
-    readout: combos(4).map(([a, b, x, y]) => mysteryText(a, b, x, y)),
-    table: true,
   });
 
   // --- drawing every station from the state ----------------------------------------
@@ -391,12 +388,13 @@ function setup(box) {
     compare.readout(fill(L.compareReading, { a: state.a, b: state.b, answer: cmp.cout ? L.yes : L.no }));
     compare.message(compareWork(cmp, state.a, state.b));
 
-    // flip-flop
-    const ffc = crossedNorCircuit();
+    // the flip-flop and what was tried on it, the newest on top
+    const ffc = crossedNorCircuit(FF_NAMES);
     state.ffNets = simulate(ffc, state.ff, state.ffNets);
     redraw(ff.bench, drawCircuit(ffc, state.ffNets, L.aria['flip-flop']));
-    ff.readout(ffText(state.ff.s, state.ff.r, state.ffNets.q));
-    ff.readoutPlace.classList.toggle('is-bad', Boolean(state.ff.s && state.ff.r));
+    ff.readout(ffText(state.ff.r, state.ff.s, state.ffNets.q, state.ffNets.qn));
+    const tried = state.tried.slice(-TRIED).reverse().map((t) => ({ in: [t.a, t.b], out: [t.x, t.y] }));
+    ff.table.innerHTML = `<p class="gl-table-label">${L.tried}</p>${truthTable(['a', 'b'], ['x', 'y'], tried, 0, TRIED)}`;
 
     // D latch
     const dlc = dLatchCircuit();
@@ -416,14 +414,6 @@ function setup(box) {
     redraw(parity.bench, drawParity(state.parity));
     const ones = [...bin(state.parity)].filter((x) => x === '1').length;
     parity.readout(parityText(ones, ones % 2));
-
-    // the mystery circuit and what was tried on it, the newest on top
-    const myc = crossedNorCircuit(MYSTERY);
-    state.myNets = simulate(myc, state.my, state.myNets);
-    redraw(mystery.bench, drawCircuit(myc, state.myNets, L.aria.mystery));
-    mystery.readout(mysteryText(state.my.r, state.my.s, state.myNets.q, state.myNets.qn));
-    const tried = state.tried.slice(-TRIED).reverse().map((t) => ({ in: [t.a, t.b], out: [t.x, t.y] }));
-    mystery.table.innerHTML = `<p class="gl-table-label">${L.tried}</p>${truthTable(['a', 'b'], ['x', 'y'], tried, 0, TRIED)}`;
   }
 
   // --- choosing a station, flipping switches --------------------------------------------
@@ -439,14 +429,13 @@ function setup(box) {
 
   function toggle(station, net) {
     if (['gates', 'half-adder', 'full-adder'].includes(station)) state.small[net] ^= 1;
-    else if (station === 'flip-flop') state.ff[net] ^= 1;
+    else if (station === 'flip-flop') {
+      state.ff[net] ^= 1;
+      state.ffNets = simulate(crossedNorCircuit(FF_NAMES), state.ff, state.ffNets);
+      state.tried.push({ a: state.ff.r, b: state.ff.s, x: state.ffNets.q, y: state.ffNets.qn });
+    }
     else if (station === 'd-latch') state.dl[net] ^= 1;
     else if (station === 'register') state.reg.store ^= 1;
-    else if (station === 'mystery') {
-      state.my[net] ^= 1;
-      state.myNets = simulate(crossedNorCircuit(MYSTERY), state.my, state.myNets);
-      state.tried.push({ a: state.my.r, b: state.my.s, x: state.myNets.q, y: state.myNets.qn });
-    }
     draw();
   }
 
@@ -494,7 +483,6 @@ function setup(box) {
     box,
     [
       ['1 – 9', L.keyStation],
-      ['0', L.keyMystery],
       ['← / →', L.keyPrevNext],
       ['A B C D R S', L.keySwitch],
       ['G', L.keyGate],
@@ -502,7 +490,7 @@ function setup(box) {
     (key) => {
       const at = STATIONS.indexOf(state.station);
       const letter = LETTERS[state.station]?.[key.toLowerCase()];
-      if (/^[0-9]$/.test(key)) show(STATIONS[(Number(key) + 9) % 10]);
+      if (/^[1-9]$/.test(key)) show(STATIONS[Number(key) - 1]);
       else if (key === 'ArrowRight') show(STATIONS[(at + 1) % STATIONS.length]);
       else if (key === 'ArrowLeft') show(STATIONS[(at + STATIONS.length - 1) % STATIONS.length]);
       else if (letter && !(state.station === 'gates' && letter === 'b' && GATES[state.gate].ins === 1)) toggle(state.station, letter);
