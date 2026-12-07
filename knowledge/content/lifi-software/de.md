@@ -10,7 +10,7 @@ topics: [working-with-the-computer, programming-with-python]
 modules: [dup]
 project: lifi
 status: published
-updated: 2026-11-04
+updated: 2026-12-07
 ---
 
 Fünf Programme müssen auf eurem Laptop sein, bevor ihr die erste Zeile Code
@@ -127,18 +127,20 @@ Startet OpenCode. Auf der Startseite seht ihr links eine Liste **Projects**.
    Projekte.
 2. **Sitzung starten.** Klickt auf **New session**. Unter dem Eingabefeld seht
    ihr das Modell, das euer Kursordner für euch ausgewählt hat: das Kursmodell
-   von OpenAI. Es braucht den Kursschlüssel, und der kommt als Nächstes.
+   Qwen3 Coder Next von der GWDG. Es braucht euren eigenen Schlüssel, und der
+   kommt als Nächstes.
 
-**Der Kursschlüssel** ist eine lange Zeichenfolge, die ihr in eurem Kurs
-bekommt. Ihr tragt ihn in OpenCode ein: Klickt unter der Liste der Projekte
-auf **Settings**, dann links auf **Providers**. Beim Anbieter, für den der
-Schlüssel gilt, klickt ihr auf **+ Connect** (steht er nicht in der Liste,
-zuerst auf *Show more providers*), wählt **API key** und fügt ihn ein.
+**Euer GWDG-Schlüssel.** Ihn erstellt jede und jeder selbst und kostenlos mit
+dem Hochschul-Login und trägt ihn in OpenCode unter **Settings**,
+**Providers**, **GWDG SAIA** ein; die Anleitung
+[[opencode-gwdg-key|OpenCode mit eigenem GWDG-Schlüssel]] zeigt jeden
+Schritt. Wer einen eigenen OpenAI-Schlüssel hat, den er selbst anlegt und
+bezahlt, kann stattdessen GPT-6 Luna wählen.
 
 > [!IMPORTANT]
-> Ein Schlüssel kostet bei jeder Antwort des Assistenten Geld. Behandelt ihn
-> wie ein Passwort: Schickt ihn niemandem und fügt ihn in keinen Chat ein,
-> auch nicht in den mit eurem Assistenten.
+> Behandelt den Schlüssel wie ein Passwort: Wer ihn hat, arbeitet unter eurem
+> Namen und verbraucht eure Kontingente. Schickt ihn deshalb niemandem und
+> fügt ihn in keinen Chat ein, auch nicht in den mit eurem Assistenten.
 
 ## Teil 2: euer Assistent übernimmt
 

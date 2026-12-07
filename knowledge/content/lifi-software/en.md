@@ -3,7 +3,7 @@ title: "Required software in the LiFi project"
 summary: >-
   The five programs that have to be on your laptop before your first line of code, what each one is for, and how you install them: the first by hand, the rest with your AI assistant.
 translation_of: de
-based_on: 2026-11-04
+based_on: 2026-12-07
 ---
 
 Five programs have to be on your laptop before your first line of code. All of
@@ -117,19 +117,20 @@ Start OpenCode. On its start page you see a list **Projects** on the left.
    select your course folder, `lifi-project-main` or `lifi-project`, and click
    *Select Folder*. It now appears in the list of projects.
 2. **Start a session.** Click **New session**. Below the input field you see
-   the model your course folder has selected for you: the course model from
-   OpenAI. It needs the course key, which comes next.
+   the model your course folder has selected for you: the course model
+   Qwen3 Coder Next from the GWDG. It needs your own key, which comes next.
 
-**The course key** is a long line of characters that you get in your course.
-You enter it in OpenCode: click **Settings** below the list of projects, then
-**Providers** on the left. At the provider the key is for, click **+ Connect**
-(if it is not in the list, click *Show more providers* first), choose
-**API key** and paste it.
+**Your GWDG key.** You create it yourself, for free, with your university
+login, and enter it in OpenCode under **Settings**, **Providers**,
+**GWDG SAIA**; the guide
+[[opencode-gwdg-key|OpenCode with your own GWDG key]] shows every step. If
+you have an OpenAI key of your own, which you create and pay for yourself,
+you can choose GPT-6 Luna instead.
 
 > [!IMPORTANT]
-> A key costs money every time the assistant answers. Treat it like a
-> password: do not send it to anyone and do not paste it into a chat, not even
-> the one with your assistant.
+> Treat the key like a password: whoever has it works under your name and
+> uses up your limits. So do not send it to anyone and do not paste it into a
+> chat, not even the one with your assistant.
 
 ## Part 2: your assistant takes over
 
