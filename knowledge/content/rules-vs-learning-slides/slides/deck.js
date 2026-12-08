@@ -160,9 +160,11 @@ function drawSort() {
     d.box(x0 + i * (cw + gap), y, cw, cw, String(v), { border: c.light, color: c.light, size: 48, mono: true, width: 3 }))));
   const code = SORT_CODE.map((l, i) => d.label(codeX, 0, l.replace(/ /g, " "), { size: 32, mono: true, color: c.white, centerY: y + i * 50 }));
   const captions = SORT_CAPTIONS.map((t, i) => i ? grp(`cap-${i}`, d.label(840, 0, t, { size: 32, color: c.light, anchor: "middle", centerY: 310 })) : "");
+  // the captions sit in one wrapper group: magic move fades in the wrapper,
+  // so the captions anim.js still hides keep their opacity during the move
   el.innerHTML = d.svg(1680, 340,
     d.label(codeX, 0, "the rules: selection sort", { size: 32, color: c.gray, centerY: 30 }),
-    ...cells, ...code, ...captions);
+    ...cells, ...code, `<g>${captions.join("")}</g>`);
   // play the algorithm: mark the smallest of the rest, then swap with a little hop
   const a = d.anim("fig-sort"), arr = SORT.slice(), step = cw + gap;
   const mark = (v, col) => a.par(a.color(`cell-${v}`, col, { dur: 300 }), a.color(`cell-${v}`, col, { part: "text", dur: 300 }));
@@ -475,20 +477,23 @@ function figDigit(step) {
   const c = C();
   const tpl = DIGITS[0].cells, cs = 34, cols = 7, rows = 9, inset = 5;
   const parts = [];
+  // step 0 the template, 1 and 2 bring the other two digits, 3 the overlay,
+  // match and answer, 4 the verdict
   DIGITS.forEach((g, i) => {
+    if (i > step) return;
     const cx = 280 + i * 560, x0 = cx - cols * cs / 2, y0 = 70;
     parts.push(d.label(cx, 0, g.title, { size: 32, color: c.gray, anchor: "middle", centerY: 30 }));
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const key = `${x},${y}`, on = g.cells.has(key);
       const rx = x0 + x * cs + 1, ry = y0 + y * cs + 1;
       parts.push(`<rect x="${rx}" y="${ry}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${c.bg}" stroke="${c.dark}" stroke-width="1"/>`);
-      if (i > 0 && step >= 1 && tpl.has(key)) parts.push(`<rect x="${rx}" y="${ry}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${c.yellow}" fill-opacity="0.4"/>`);
+      if (i > 0 && step >= 3 && tpl.has(key)) parts.push(`<rect x="${rx}" y="${ry}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${c.yellow}" fill-opacity="0.4"/>`);
       if (on) parts.push(`<rect x="${rx + inset}" y="${ry + inset}" width="${cs - 2 - 2 * inset}" height="${cs - 2 - 2 * inset}" rx="2" fill="${i === 0 ? c.yellow : c.white}"/>`);
     }
-    if (step >= 1) {
+    if (step >= 3) {
       const m = match(tpl, g.cells);
       parts.push(d.label(cx, 0, `${Math.round(m * 100)} % match`, { size: 32, color: c.light, anchor: "middle", centerY: 425 }));
-      parts.push(d.verdict(cx - 150, 465, 300, 150, m >= 0.8 ? '"3"' : '"no 3"', step >= 2 ? m >= 0.8 : null, { mono: true, size: 32 }));
+      parts.push(d.verdict(cx - 150, 465, 300, 150, m >= 0.8 ? '"3"' : '"no 3"', step >= 4 ? m >= 0.8 : null, { mono: true, size: 32 }));
     }
   });
   parts.push(d.label(840, 0, "rule: if at least 80 % of the pixels match the template, it is a 3", { size: 32, color: c.white, anchor: "middle", centerY: 670 }));
@@ -578,24 +583,26 @@ function showPhases(slide, step) { put("fig-phases", figPhases(step || 0)); }
 const HYBRIDS = [
   ["a navigation app", "traffic forecast", "route search", "your route"],
   ["a chatbot", "language model", "safety filter", "the answer you see"],
+  ["an AI agent", "language model", "tools and skills", "the task done"],
 ];
 function figHybrid(step) {
   const c = C();
   const wires = [], boxes = [], labels = [];
+  // "learned from data" and "written rules" once, as heads of the two columns
+  labels.push(d.label(240, 0, "learned from data", { size: 32, color: c.blue, anchor: "middle", centerY: 20 }));
+  labels.push(d.label(880, 0, "written rules", { size: 32, color: c.gray, anchor: "middle", centerY: 20 }));
   HYBRIDS.forEach(([title, learned, rules, out], i) => {
     if (i > step) return;
-    const y = 60 + i * 300;
-    labels.push(d.label(0, 0, title, { size: 32, color: c.white, centerY: y - 30 }));
+    const y = 130 + i * 210;
+    labels.push(d.label(0, 0, title, { size: 32, color: c.white, centerY: y - 30, keepCase: true }));
     // boxes 480 wide: "traffic forecast" ≈ 16 × 32 × 0.52 = 266 < 440
     boxes.push(d.box(0, y, 480, 130, learned, { border: c.blue, size: 32, width: 3 }));
     boxes.push(d.box(640, y, 480, 130, rules, { border: c.light, size: 32, width: 3 }));
     wires.push(d.arrow(495, y + 65, 625, y + 65, { color: c.light, width: 3, head: 16 }));
     wires.push(d.arrow(1135, y + 65, 1265, y + 65, { color: c.light, width: 3, head: 16 }));
     labels.push(d.label(1285, 0, out, { size: 32, color: c.light, centerY: y + 65 }));
-    labels.push(d.label(240, 0, "learned from data", { size: 32, color: c.blue, anchor: "middle", centerY: y + 170 }));
-    labels.push(d.label(880, 0, "written rules", { size: 32, color: c.gray, anchor: "middle", centerY: y + 170 }));
   });
-  return d.svg(1680, 580, ...wires, ...boxes, ...labels);
+  return d.svg(1680, 680, ...wires, ...boxes, ...labels);
 }
 function showHybrid(slide, step) { put("fig-hybrid", figHybrid(step || 0)); }
 

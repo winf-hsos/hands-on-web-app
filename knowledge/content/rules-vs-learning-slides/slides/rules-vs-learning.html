@@ -53,10 +53,7 @@
      data-title="rules vs. learning"
      data-subtitle="prof. dr. nicolas meseth"
      data-parts='["rules", "too many moves", "no rules in sight", "learning from data", "rules and learning"]'
-     data-part-colors='{"rules": "#ff96c4", "too many moves": "#ff62a7", "no rules in sight": "#ff2d8a", "learning from data": "#d92675", "rules and learning": "#b32061"}'
-     data-live-url="https://live.hsos.uber.space"
-     data-live-series="rules-vs-learning"
-     data-live-module="aai">
+     data-part-colors='{"rules": "#ff96c4", "too many moves": "#ff62a7", "no rules in sight": "#ff2d8a", "learning from data": "#d92675", "rules and learning": "#b32061"}'>
 
   <section class="slide title"></section>
   <section class="slide agenda"></section>
@@ -221,8 +218,8 @@ return "no orange"</div>
   <section class="slide" data-case="digit" data-on-show="showDigit" data-on-step="showDigit">
     <h2>a rule for the digit 3</h2>
     <div class="figure" id="fig-digit"></div>
-    <span data-step="1"></span><span data-step="2"></span>
-    <aside class="notes">Die Regel vergleicht Pixel für Pixel mit einer Vorlage, links in Gelb, und sagt „3“, wenn mindestens 80 Prozent übereinstimmen. Mit dem nächsten Klick liegt die Vorlage blass hinter den beiden anderen Ziffern: Ein weißes Pixel mit gelbem Rand passt zur Vorlage, ein blassgelbes Feld ist ein Vorlagenpixel, das der Ziffer fehlt, und ein weißes Pixel ohne Rand liegt außerhalb. Übereinstimmung heißt hier: gemeinsame weiße Pixel geteilt durch alle Pixel, die in einem der beiden Bilder weiß sind. Alle drei Bilder zeigen eine 3. Schon um einen Pixel verschoben, fällt die Übereinstimmung auf 22 Prozent, und eine 3 mit flachem Dach kommt auf 71 Prozent.</aside>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
+    <aside class="notes">Die Regel vergleicht Pixel für Pixel mit einer Vorlage, links in Gelb, und sagt „3“, wenn mindestens 80 Prozent übereinstimmen. Erst steht nur die Vorlage da, dann kommen nacheinander eine um einen Pixel verschobene 3 und eine 3 mit flachem Dach dazu. Mit dem nächsten Klick liegt die Vorlage blass hinter den beiden anderen Ziffern: Ein weißes Pixel mit gelbem Rand passt zur Vorlage, ein blassgelbes Feld ist ein Vorlagenpixel, das der Ziffer fehlt, und ein weißes Pixel ohne Rand liegt außerhalb. Übereinstimmung heißt hier: gemeinsame weiße Pixel geteilt durch alle Pixel, die in einem der beiden Bilder weiß sind. Alle drei Bilder zeigen eine 3. Schon um einen Pixel verschoben, fällt die Übereinstimmung auf 22 Prozent, und eine 3 mit flachem Dach kommt auf 71 Prozent.</aside>
   </section>
 
   <section class="slide" data-case="digit">
@@ -335,16 +332,6 @@ return "no orange"</div>
     <aside class="notes">Wie viele Mails mit beiden Wörtern erwarten wir unter den 25 Spam-Mails? 80 Prozent enthalten „buy“, und wenn wir annehmen, dass „cheap“ davon unabhängig ist, enthalten 60 Prozent dieser Mails auch „cheap“: 25 mal 0,8 mal 0,6, also 12. Unter den 75 normalen Mails sind es nur 0,67. Von allen Mails mit beiden Wörtern sind also rund 95 Prozent Spam, und genau das sagt der Filter. „Naiv“ heißt das Verfahren wegen genau dieser Annahme, dass die Wörter unabhängig voneinander vorkommen; in Wahrheit stehen „buy“ und „cheap“ oft zusammen. Es funktioniert trotzdem erstaunlich gut. Die Formel dahinter ist der Satz von Bayes, wir brauchen sie hier nicht. Wichtig ist: Die „Regeln“ dieses Modells sind nichts als Zahlen aus einer Strichliste. Ein sehr einfaches Sprachmodell lässt sich auf dieselbe Weise durch Zählen bauen; echte Chatmodelle sind dagegen neuronale Netze, die ihre Zahlen auf andere Weise aus Daten lernen.</aside>
   </section>
 
-  <section class="slide poll" data-poll="what-the-filter-learned">
-    <div class="poll-q">what did the spam filter learn from the 100 emails?</div>
-    <ol class="poll-opts">
-      <li>rules a person wrote</li>
-      <li data-correct>how often words appear</li>
-      <li>what the words mean</li>
-      <li>nothing, it guesses</li>
-    </ol>
-    <aside class="notes">Kurzer Check. Richtig ist: wie oft Wörter in Spam und in normalen Mails vorkommen. Was „cheap“ bedeutet, weiß der Filter nicht; er weiß nur, dass das Wort in Spam häufiger steht. Raten ist es auch nicht, denn die Zahlen kommen aus den Daten.</aside>
-  </section>
 
   <section class="slide checklist">
     <h2>what we know so far</h2>
@@ -380,9 +367,9 @@ return "no orange"</div>
   <section class="slide" data-on-show="showHybrid" data-on-step="showHybrid">
     <h2>in practice, both work together</h2>
     <div class="figure" id="fig-hybrid"></div>
-    <span data-step="1"></span>
+    <span data-step="1"></span><span data-step="2"></span>
     <div class="footnote"><span class="keep-case">Überschär</span>: <span class="keep-case">Basiswissen Künstliche Intelligenz</span>, 2026, pp. 22, 52</div>
-    <aside class="notes">Die Frage ist heute selten „Regeln oder Lernen?“, sondern wie man beides kombiniert (S. 52). Ein Navigationsgerät sagt mit gelernten Modellen aus Millionen Handysignalen Staus voraus, und ein klassischer Algorithmus sucht damit die schnellste Route. Ein Chatbot schreibt seine Antwort mit einem Sprachmodell, und ein Filter prüft sie, bevor sie erscheint. Das Buch nennt auch selbstfahrende Autos: gelernte Wahrnehmung, geplante Fahrt (S. 22). Wo es auf Sicherheit und Nachvollziehbarkeit ankommt, kehren die Regeln zurück.</aside>
+    <aside class="notes">Die Frage ist heute selten „Regeln oder Lernen?“, sondern wie man beides kombiniert (S. 52). Ein Navigationsgerät sagt mit gelernten Modellen aus Millionen Handysignalen Staus voraus, und ein klassischer Algorithmus sucht damit die schnellste Route. Ein Chatbot schreibt seine Antwort mit einem Sprachmodell, und ein Filter prüft sie, bevor sie erscheint. Ein KI-Agent geht noch einen Schritt weiter: Das Sprachmodell ist gelernt, aber es handelt über Werkzeuge, und die sind gewöhnliche Programme mit festen Regeln. Auch Skills und Kommandos sind aufgeschriebene Regeln, nur in Sprache statt in Code: Ein Mensch legt fest, wie eine Aufgabe ablaufen soll, und das Modell folgt dem. Das Buch nennt auch selbstfahrende Autos: gelernte Wahrnehmung, geplante Fahrt (S. 22). Wo es auf Sicherheit und Nachvollziehbarkeit ankommt, kehren die Regeln zurück.</aside>
   </section>
 
   <section class="slide" data-on-show="showNest" data-on-step="showNest">
@@ -393,16 +380,6 @@ return "no orange"</div>
     <aside class="notes">Die Begriffe der Sitzung sortiert (S. 53, das Buch vergleicht es mit Matroschkas). Künstliche Intelligenz ist das ganze Feld: jedes System, das Aufgaben löst, für die man sonst menschliche Intelligenz bräuchte, ob mit Regeln oder gelernt. Maschinelles Lernen ist der Teil davon, der seine Regeln aus Daten lernt. Deep Learning ist der Teil des maschinellen Lernens, der dafür tiefe neuronale Netze verwendet: sehr viele einfache Recheneinheiten in vielen hintereinanderliegenden Schichten. Wie solche Netze lernen, ist ein eigenes Thema; hier genügt, dass auch ihre Zahlen aus Daten stammen.</aside>
   </section>
 
-  <section class="slide poll" data-poll="chess-program-is">
-    <div class="poll-q">a chess program that plays with rules written by grandmasters is …</div>
-    <ol class="poll-opts">
-      <li>not <span class="keep-case">AI</span> at all</li>
-      <li data-correct><span class="keep-case">AI</span>, but not machine learning</li>
-      <li>machine learning</li>
-      <li>deep learning</li>
-    </ol>
-    <aside class="notes">Deep Blue gehört zur KI, denn es löst eine Aufgabe, für die man sonst einen Großmeister bräuchte. Maschinelles Lernen ist es nicht, denn es hat nichts aus Daten gelernt. Heutige Schachprogramme wie AlphaZero haben dagegen gelernt, indem sie Millionen Partien gegen sich selbst gespielt haben.</aside>
-  </section>
 
   <section class="slide" data-on-show="showNestExamples" data-on-step="showNestExamples">
     <h2>where the examples belong</h2>
@@ -424,7 +401,7 @@ return "no orange"</div>
 <!-- order matters: deck.js before stagekit.js -->
 <script src="../../stagekit/draw.js?v=0.17.0-a35862"></script>
 <script src="../../stagekit/anim.js?v=0.17.0-a35862"></script>
-<script src="deck.js?v=20261208h"></script>
+<script src="deck.js?v=20261208j"></script>
 <script src="../../stagekit/stagekit.js?v=0.17.0-a35862"></script>
 </body>
 </html>

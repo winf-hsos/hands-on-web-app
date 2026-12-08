@@ -264,8 +264,12 @@ jams with models learned from millions of phone signals, and a classic
 algorithm finds the fastest route with these predictions. A chatbot writes
 its answer with a language model, and a filter checks the answer before it
 appears. Self-driving cars combine learned perception with planned driving.
+An [[ai-agents|AI agent]] goes one step further: its language model is
+learned, but it acts through tools, which are ordinary programs with fixed
+rules, and its skills and commands are rules as well, written down by a
+person in language instead of code ([[tools-skills-commands|tools, skills and commands]]).
 
-![Two rows. A navigation app: traffic forecast, learned from data, then route search, written rules, then your route. A chatbot: language model, learned from data, then safety filter, written rules, then the answer you see.](media/hybrids.en.svg "In many systems a learned model and written rules work one after the other.")
+![Two rows. A navigation app: traffic forecast, learned from data, then route search, written rules, then your route. A chatbot: language model, learned from data, then safety filter, written rules, then the answer you see. An AI agent: language model, learned from data, then tools and skills, written rules, then the task done.](media/hybrids.en.svg "In many systems a learned model and written rules work one after the other.")
 
 ## AI, machine learning and deep learning
 

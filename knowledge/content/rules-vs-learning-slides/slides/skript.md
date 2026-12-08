@@ -142,7 +142,10 @@ why they decided and answer with a probability (pp. 50–51).
 
 In practice both work together (pp. 22, 52): a navigation app predicts
 traffic with a learned model and finds the route with a classic algorithm, a
-chatbot writes with a language model and a filter checks the answer.
+chatbot writes with a language model and a filter checks the answer. An AI
+agent goes one step further: its language model is learned, but it acts
+through tools, which are ordinary programs with fixed rules, and its skills
+and commands are rules as well, written in language instead of code.
 
 Artificial intelligence, machine learning and deep learning lie one inside the
 other (p. 53). A chess program with written rules is AI but not machine

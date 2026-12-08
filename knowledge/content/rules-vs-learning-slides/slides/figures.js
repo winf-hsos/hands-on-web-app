@@ -22,9 +22,9 @@ window.figures = {
   "schema": () => rand(figModel(1), 0, -20),
   "chess-games": () => rand(figTree(4), 0),
   "deep-blue": () => rand(figBlue(3), 0, -20),
-  "digit-three": () => rand(figDigit(2), 0, -10),
+  "digit-three": () => rand(figDigit(4), 0, -10),
   "learning-schema": () => rand(figFlip(3), 0, -20),
   "training-and-inference": () => rand(figPhases(1), 0, -20),
-  "hybrids": () => rand(figHybrid(1), 0, -10),
+  "hybrids": () => rand(figHybrid(2), 0, 16),
   "nested-terms": () => rand(figNest(2, 3), 0, 0),
 };
