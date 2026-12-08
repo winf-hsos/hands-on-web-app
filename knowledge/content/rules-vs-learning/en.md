@@ -153,7 +153,7 @@ handwritten digit 3 that compares an image pixel by pixel with a template does
 no better than the orange rule. Here a match is the number of white pixels both
 images share, divided by the number of pixels that are white in either.
 
-![Three grids of 7 by 9 pixels, each showing a 3: the template, the same 3 shifted one pixel to the right, and a 3 with a flat top. Below them 100 % match with the answer 3 and a check mark, 22 % match with the answer no 3 and a cross, and 71 % match with the answer no 3 and a cross. Below all: rule: if at least 80 % of the pixels match the template, it is a 3.](media/digit-three.en.svg "All three images show a 3, but the template rule recognizes only the template itself.")
+![Three grids of 7 by 9 pixels, each showing a 3: the template in color, the same 3 shifted one pixel to the right, and a 3 with a flat top. Behind the other two, the template is drawn faintly, so you see which pixels hit it and which miss. Below them 100 % match with the answer 3 and a check mark, 22 % match with the answer no 3 and a cross, and 71 % match with the answer no 3 and a cross. Below all: rule: if at least 80 % of the pixels match the template, it is a 3.](media/digit-three.en.svg "All three images show a 3, but the template rule recognizes only the template itself.")
 
 Real handwriting is far messier than these three grids. The [[mnist|MNIST collection]]
 of 70,000 handwritten digits, for decades the standard test for reading

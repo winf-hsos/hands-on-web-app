@@ -45,7 +45,9 @@ rules is not enough to play well: they say which moves are allowed, not which
 one is good. The hard question is which move is best. Computing every sequence of moves to the end
 does not work, because every move multiplies the possibilities: 20 games after
 the first move of white, 400 after the answer of black, 119,060,324 after six
-moves (OEIS A048987). Claude Shannon estimated about 10¹²⁰ possible games
+moves (OEIS A048987). On the slide the tree grows move by move while the count
+beside it runs up, and for the second move the view zooms in on the first
+answers. Claude Shannon estimated about 10¹²⁰ possible games
 (p. 31), far too many for any computer.
 
 Deep Blue, which beat world champion Garry Kasparov in 1997, therefore
@@ -77,8 +79,11 @@ takes a basketball (83 %), a pumpkin (91 %) and a traffic cone (58 %) for
 oranges.
 
 Deutsche Post lets you write a postage code by hand on an envelope instead of
-a stamp, and a machine has to read it. A rule for the handwritten digit 3 that
-compares pixels with a template fails as soon as the digit is shifted by one
+a stamp, and a machine has to read it. As a problem this is the same scheme
+as at the start: an image of 28 × 28 pixels goes in, and one of ten classes,
+the digits 0 to 9, comes out. A rule for the handwritten digit 3 that
+compares pixels with a template (yellow on the slide, then laid faintly behind
+the other two digits) fails as soon as the digit is shifted by one
 pixel (22 % match) or written with a flat top (71 %), and thirty 3s from the
 MNIST collection of real handwriting show how much more varied it is.
 

@@ -30,15 +30,20 @@
     /* a photo whose scene is on the left: the text on the right */
     .photo-text.right { left: auto; right: var(--margin); width: 32%; }
     /* the orange next to its rule */
-    .rule-img { display: grid; grid-template-columns: 480px 1fr; gap: 120px; align-items: center; width: 100%; }
-    .rule-img .fruit { width: 480px; height: 480px; display: block; }
+    .rule-img { display: grid; grid-template-columns: 1fr 480px; gap: 120px; align-items: center; width: 100%; }
+    .rule-img .fruit { width: 480px; height: 480px; display: block; overflow: visible; }
     .rule-img .code { margin: 24px 0 40px; }
     /* two expert systems, each with a rule in its own words */
     .experts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 100px; width: 100%; align-items: start; }
     .experts .name { font-size: var(--normal); color: var(--blue); margin-bottom: 24px; }
-    .experts .code { font-size: var(--small); margin-bottom: 32px; }
+    /* a rule as plain text, not a code box: nothing to copy; four lines high in both columns, so the facts below line up */
+    .experts .rule { font-family: var(--mono); font-size: var(--small); line-height: 1.5; white-space: pre; color: var(--white); height: 6em; margin-bottom: 32px; }
+    .experts .rule b { font-weight: normal; color: var(--blue); }
     .experts .fact { font-size: var(--small); color: var(--white); margin-bottom: 18px; line-height: 1.35; }
     .experts .fact.weak { color: var(--gray-light); }
+    /* the icon of the example top right, centred on the small heading (deck.js) */
+    .case-icon { position: absolute; right: var(--margin); top: calc(var(--margin) * 0.55 - 14px); width: 64px; height: 64px; color: var(--gray); }
+    .case-icon svg { width: 100%; height: 100%; display: block; }
     /* closing: a longer sentence, so the normal size */
     .photo-text.side.long { font-size: var(--normal); line-height: 1.3; }
   </style>
@@ -74,27 +79,27 @@
     <aside class="notes">Fast jedes Programm passt in dieses Schema: Etwas geht hinein, wird verarbeitet, und etwas kommt heraus. Zuerst ist die Verarbeitung eine Blackbox. Beim nächsten Klick kommen die Regeln von außen hinein: Ein Mensch hat sie aufgeschrieben, das Programm führt sie nur aus. Das ist der Normalfall der Programmierung, und die Frage dieser Sitzung ist, wie weit man damit kommt.</aside>
   </section>
 
-  <section class="slide has-punch">
+  <section class="slide has-punch" data-case="thermo">
     <h2>a simple rule</h2>
     <div class="figure" id="fig-temp"></div>
     <div class="punch">some problems can be solved with a simple formula.</div>
     <aside class="notes">Grad Celsius in Grad Fahrenheit: eine Formel, eine Zeile Code. Sie stimmt für jede Temperatur, ob minus 40 Grad, die in beiden Skalen gleich sind, oder 100 Grad Celsius, also 212 Fahrenheit. Niemand muss dafür Beispiele sammeln, und jeder kann nachprüfen, warum das Ergebnis herauskommt.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="sort">
     <h2>sorting a list</h2>
     <div class="figure" id="fig-sort-problem"></div>
     <aside class="notes">Ein zweites Problem, etwas größer als eine Formel: sechs Zahlen sollen der Größe nach geordnet werden. Kurz fragen: Wie macht ihr das im Kopf? Meist kommt etwas wie „ich suche die kleinste und lege sie nach vorn“. Genau das schreiben wir auf der nächsten Folie als Regeln auf.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="sort">
     <h2>sorting a list</h2>
     <div class="figure" id="fig-sort"></div>
     <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span><span data-step="5"></span><span data-step="6"></span>
     <aside class="notes">Die Liste rückt nach links, und rechts stehen die Regeln, als Pseudocode, also halb Programm, halb Sprache. Das Verfahren heißt Sortieren durch Auswählen. Mit jedem Klick läuft ein Durchgang: Gelb ist die kleinste Zahl im Rest, sie tauscht mit der Zahl an der aktuellen Position, und grün ist, was schon an seinem Platz steht. Nach fünf Durchgängen ist die Liste sortiert, und dieselben drei Zeilen sortieren jede andere Liste auch. In Python sind das sechs Zeilen.</aside>
   </section>
 
-  <section class="slide" data-on-show="showHome" data-on-step="showHome">
+  <section class="slide" data-case="home" data-on-show="showHome" data-on-step="showHome">
     <h2>rules at home: a smart home</h2>
     <div class="figure" id="fig-home"></div>
     <span data-step="1"></span><span data-step="2"></span>
@@ -104,28 +109,27 @@
   <!-- ==================== 2 · too many moves ==================== -->
   <section class="slide part" data-part="too many moves" data-subtitle="when knowing the rules is not enough to find a good move"></section>
 
-  <section class="slide">
+  <section class="slide" data-case="chess">
     <h2>chess is a problem made of rules</h2>
     <div class="figure" id="fig-chess"></div>
     <aside class="notes">Schach ist vollständig durch Regeln beschrieben: wie jede Figur zieht, was Schach und Matt ist. Ein Programm, das zu einer Stellung alle erlaubten Züge auflistet, ist eine Übung für ein Programmierpraktikum. Aber wer die Regeln kennt, spielt noch lange nicht gut: Die Regeln sagen, welche Züge erlaubt sind, nicht welcher gut ist. Die naheliegende Idee, den besten zu finden: alle Zugfolgen bis zum Ende durchrechnen und den Zug wählen, der am sichersten gewinnt.</aside>
   </section>
 
-  <section class="slide" data-on-show="showTree" data-on-step="showTree">
+  <section class="slide" data-case="chess">
     <h2>every move multiplies the possibilities</h2>
     <div class="figure" id="fig-tree"></div>
-    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
     <div class="footnote">possible games after n moves of either side: <a class="keep-case" href="https://oeis.org/A048987">oeis.org/A048987</a></div>
-    <aside class="notes">Ein Zug heißt hier ein Zug einer Seite. Weiß hat am Anfang 20 Möglichkeiten, Schwarz antwortet mit 20, das sind 400 Partien nach zwei Zügen. Nach sechs Zügen, also drei auf jeder Seite, sind es schon 119 Millionen. Zeichnen lässt sich das ab dem dritten Zug nicht mehr, deshalb nur noch Balken. Die Zahlen stammen aus der Online-Enzyklopädie der Zahlenfolgen und sind exakt ausgezählt.</aside>
+    <aside class="notes">Ein Zug heißt hier ein Zug einer Seite. Mit jedem Klick kommt ein Zug dazu, und rechts zählt die Zahl der Partien hoch. Weiß hat am Anfang 20 Möglichkeiten. Beim zweiten Zug geht die Kamera nah an die ersten Antworten heran: Auf jede der 20 Möglichkeiten antwortet Schwarz mit 20, und beim Herausfahren sieht man alle 400 Partien nach zwei Zügen. Nach sechs Zügen, also drei auf jeder Seite, sind es schon 119 Millionen. Zeichnen lässt sich das ab dem dritten Zug nicht mehr, deshalb nur noch Balken. Die Zahlen stammen aus der Online-Enzyklopädie der Zahlenfolgen und sind exakt ausgezählt.</aside>
   </section>
 
-  <section class="slide number">
+  <section class="slide number" data-case="chess">
     <div class="number-value" data-count="off">10¹²⁰</div>
     <div class="number-text">possible games of chess, far too many to try them all in search of the best move</div>
     <div class="footnote">estimate by <span class="keep-case">Claude Shannon</span> (1950); <span class="keep-case">Überschär</span>: <span class="keep-case">Basiswissen Künstliche Intelligenz</span>, 2026, p. 31</div>
     <aside class="notes">Eine Eins mit 120 Nullen. Claude Shannon hat die Zahl 1950 abgeschätzt, das Buch von Überschär nennt sie auf Seite 31. Selbst ein Computer, der eine Milliarde Partien pro Sekunde prüft, käme seit dem Urknall nicht annähernd durch. Der Regelsatz ist also klein, aber den besten Zug findet man nicht, indem man alles durchrechnet. Das Buch erwähnt an derselben Stelle Moravecs Paradoxon: Schach ist für Computer leichter als für Menschen, einen Stuhl zu erkennen dagegen schwerer. Darauf kommen wir gleich zurück.</aside>
   </section>
 
-  <section class="slide" data-on-show="showBlue" data-on-step="showBlue">
+  <section class="slide" data-case="chess" data-on-show="showBlue" data-on-step="showBlue">
     <h2>how <span class="keep-case">Deep Blue</span> chose a move</h2>
     <div class="figure" id="fig-blue"></div>
     <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
@@ -145,30 +149,29 @@
   <!-- ==================== 3 · no rules in sight ==================== -->
   <section class="slide part" data-part="no rules in sight" data-subtitle="when nobody can write the rules down"></section>
 
-  <section class="slide">
+  <section class="slide" data-case="mail">
     <h2>is this email spam?</h2>
     <div class="figure" id="fig-spam"></div>
     <aside class="notes">Frage in den Raum, zwei Minuten mit den Nachbarn: Welche Regeln würdet ihr schreiben, damit is_spam für jede Mail richtig antwortet? Drei bis vier Vorschläge sammeln, die nächste Folie zeigt typische.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="mail">
     <h2>three rules and the email that breaks each</h2>
     <div class="figure" id="fig-mails"></div>
     <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
     <aside class="notes">Mit jedem Klick kommt eine Regel und die Mail, an der sie scheitert; gelb markiert ist, was die Regel auslöst. Die Bank schreibt „free“, die Freundin freut sich mit drei Ausrufezeichen, die neue Kollegin steht noch in keinem Adressbuch. Jede dieser Regeln fängt einen Teil der Spam-Mails und trifft dabei auch echte Mails, die auf dem Stapel landen. Repariert man sie mit Ausnahmen („außer die Mail kommt von der Bank“), kommen neue Lücken dazu, und die Spammer schreiben ab morgen „fr3e“. Das Buch nennt genau diesen Fall: tausende Regeln über verdächtige Formulierungen, die niemand mehr überblickt (S. 51).</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="orange">
     <h2>how do you decide whether an image shows an orange?</h2>
     <div class="figure" id="fig-orange-one"></div>
     <aside class="notes">Zweites Beispiel, diesmal ein Bild. Kurz fragen: Woran erkennt ihr, dass das eine Orange ist? Meist kommen Farbe und Form. Die Farbe ist am leichtesten in eine Regel zu fassen, also versuchen wir es damit.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="orange">
     <h2>a rule for oranges</h2>
     <div class="content">
       <div class="rule-img">
-        <img class="fruit" src="img/orange.png" alt="">
         <div>
           <div class="header">count the orange pixels:</div>
           <div class="code" data-language="python">share = orange_pixels / all_pixels
@@ -177,13 +180,15 @@ if share &gt; 0.3:
 return "no orange"</div>
           <div class="sidenote" data-step="1">96 % of the pixels are orange, so the rule says “orange”</div>
         </div>
+        <!-- an SVG group, not an <img>: magic move carries groups of drawings, but only the frame and text of HTML elements -->
+        <svg class="fruit" viewBox="0 0 480 480" aria-hidden="true"><g data-morph="orange"><rect x="-960" y="0" width="960" height="480" fill="none"/><image href="img/orange.png" width="480" height="480"/></g></svg>
       </div>
     </div>
     <div class="footnote">orange pixel: hue 15–45°, saturation and brightness at least 50 %, measured on the object · image: ai-generated (gpt-image-2.5-flare)</div>
     <aside class="notes">Eine naheliegende Regel zählt die orangefarbenen Pixel. Ist mehr als ein Drittel des Bildes orange, sagt das Programm „orange“. Bei unserem Bild klappt das: 96 Prozent der Pixel sind orange, die Regel sagt „orange“, und das stimmt. Klingt vernünftig, oder? Jetzt kommen andere Bilder.</aside>
   </section>
 
-  <section class="slide" data-on-show="showOrangeMisses" data-on-step="showOrangeMisses">
+  <section class="slide" data-case="orange" data-on-show="showOrangeMisses" data-on-step="showOrangeMisses">
     <h2>oranges the rule misses</h2>
     <div class="figure" id="fig-orange-misses"></div>
     <span data-step="1"></span><span data-step="2"></span>
@@ -191,7 +196,7 @@ return "no orange"</div>
     <aside class="notes">Vier Bilder, auf jedem ist eine Orange. Die geschälte Orange hat nur 7 Prozent orange Pixel, die grüne gar keine; grüne Orangen sind in vielen tropischen Ländern ganz normal reif. In der Obstschale geht die Orange zwischen Äpfeln, Bananen und Trauben unter, 10 Prozent. Und ein Schwarzweißfoto hat überhaupt keine Farbe, obwohl jeder sofort sieht, was darauf ist. Die Regel sagt viermal „keine Orange“ und liegt viermal falsch.</aside>
   </section>
 
-  <section class="slide" data-on-show="showOrangeFalse" data-on-step="showOrangeFalse">
+  <section class="slide" data-case="orange" data-on-show="showOrangeFalse" data-on-step="showOrangeFalse">
     <h2>things the rule takes for oranges</h2>
     <div class="figure" id="fig-orange-false"></div>
     <span data-step="1"></span><span data-step="2"></span>
@@ -203,17 +208,24 @@ return "no orange"</div>
     <img class="photo" src="img/envelope.jpg" alt="">
     <div class="photo-text right"><div>a code written by hand instead of a stamp: how does a machine read it?</div></div>
     <div class="footnote">image: ai-generated (gpt-image-2.5-flare)</div>
-    <aside class="notes">Drittes Beispiel. Bei der Deutschen Post kann man das Porto aufs Handy kaufen und bekommt einen kurzen Code, den man mit der Hand oben rechts auf den Umschlag schreibt, statt eine Briefmarke zu kleben. Im Briefzentrum muss eine Maschine diesen Code lesen, bei Millionen Briefen am Tag, jeder in einer anderen Handschrift. Wie würdet ihr einer Maschine erklären, was eine 3 ist? Das probieren wir mit einer Regel aus.</aside>
+    <aside class="notes">Drittes Beispiel. Bei der Deutschen Post kann man das Porto aufs Handy kaufen und bekommt einen kurzen Code, den man mit der Hand oben rechts auf den Umschlag schreibt, statt eine Briefmarke zu kleben. Im Briefzentrum muss eine Maschine diesen Code lesen, bei Millionen Briefen am Tag, jeder in einer anderen Handschrift. Wie würdet ihr einer Maschine erklären, was eine 3 ist? Erst einmal als Schema.</aside>
   </section>
 
-  <section class="slide" data-on-show="showDigit" data-on-step="showDigit">
+  <section class="slide" data-case="digit">
+    <h2>reading a handwritten digit</h2>
+    <div class="figure" id="fig-digit-problem"></div>
+    <div class="footnote">digits from <span class="keep-case">MNIST</span> (<span class="keep-case">LeCun, Cortes, Burges</span>), <span class="keep-case">CC BY-SA</span> 3.0</div>
+    <aside class="notes">Das Problem als Schema wie am Anfang: Rein kommt ein Bild aus 28 mal 28 Pixeln, raus soll eine von zehn Antworten kommen, die Ziffern 0 bis 9. Fachleute sagen dazu zehn Klassen. Die Bilder hier sind echte Handschrift aus dem MNIST-Datensatz. Die Frage ist, was in der Box steht: Welche Regeln würdet ihr which_digit() mitgeben? Probieren wir es für eine einzige Ziffer, die 3.</aside>
+  </section>
+
+  <section class="slide" data-case="digit" data-on-show="showDigit" data-on-step="showDigit">
     <h2>a rule for the digit 3</h2>
     <div class="figure" id="fig-digit"></div>
     <span data-step="1"></span><span data-step="2"></span>
-    <aside class="notes">Die Regel vergleicht Pixel für Pixel mit einer Vorlage und sagt „3“, wenn mindestens 80 Prozent übereinstimmen. Übereinstimmung heißt hier: gemeinsame weiße Pixel geteilt durch alle Pixel, die in einem der beiden Bilder weiß sind. Alle drei Bilder zeigen eine 3. Schon um einen Pixel verschoben, fällt die Übereinstimmung auf 22 Prozent, und eine 3 mit flachem Dach kommt auf 71 Prozent.</aside>
+    <aside class="notes">Die Regel vergleicht Pixel für Pixel mit einer Vorlage, links in Gelb, und sagt „3“, wenn mindestens 80 Prozent übereinstimmen. Mit dem nächsten Klick liegt die Vorlage blass hinter den beiden anderen Ziffern: Ein weißes Pixel mit gelbem Rand passt zur Vorlage, ein blassgelbes Feld ist ein Vorlagenpixel, das der Ziffer fehlt, und ein weißes Pixel ohne Rand liegt außerhalb. Übereinstimmung heißt hier: gemeinsame weiße Pixel geteilt durch alle Pixel, die in einem der beiden Bilder weiß sind. Alle drei Bilder zeigen eine 3. Schon um einen Pixel verschoben, fällt die Übereinstimmung auf 22 Prozent, und eine 3 mit flachem Dach kommt auf 71 Prozent.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="digit">
     <h2>thirty 3s from real handwriting</h2>
     <div class="figure" id="fig-mnist"></div>
     <div class="footnote">from the test set of <span class="keep-case">MNIST</span> (<span class="keep-case">LeCun, Cortes, Burges</span>), <span class="keep-case">CC BY-SA</span> 3.0</div>
@@ -233,18 +245,18 @@ return "no orange"</div>
       <div class="experts">
         <div>
           <div class="name"><span class="keep-case">MYCIN</span>, 1970s: infections</div>
-          <div class="code">if   the stain is gram-positive
-and  the shape is coccus
-and  the cells grow in chains
-then it is streptococcus (0.7)</div>
+          <div class="rule"><b>if</b>   the stain is gram-positive
+<b>and</b>  the shape is coccus
+<b>and</b>  the cells grow in chains
+<b>then</b> it is streptococcus (0.7)</div>
           <div class="fact">about 600 such rules, as accurate as specialists in studies</div>
           <div class="fact weak" data-step="1">never used in a clinic: every case outside the rules needed an expert to change them</div>
         </div>
         <div>
           <div class="name"><span class="keep-case">XCON</span>, 1980: orders at <span class="keep-case">DEC</span></div>
-          <div class="code">if   the order has a disk drive
-and  no cable for it is listed
-then add the cable to the order</div>
+          <div class="rule"><b>if</b>   the order has a disk drive
+<b>and</b>  no cable for it is listed
+<b>then</b> add the cable to the order</div>
           <div class="fact">750 such rules, saved 25 million dollars a year</div>
           <div class="fact weak" data-step="1">more than 2,500 rules by 1986, since every new product needed new ones</div>
         </div>
@@ -254,7 +266,7 @@ then add the cable to the order</div>
     <aside class="notes">Damit es nicht so klingt, als hätten Regeln nie funktioniert: In den 1970er und 80er Jahren waren Expertensysteme die KI. Ein Expertensystem besteht aus vielen Wenn-Dann-Regeln, die Fachleute formuliert haben. MYCIN aus Stanford bestimmte den Erreger einer Blutinfektion: Ist der Erreger in der Färbung grampositiv, kugelförmig und wächst in Ketten, dann ist es mit Sicherheit 0,7 ein Streptokokkus. Mit rund 600 solcher Regeln war MYCIN in Studien so gut wie Fachärzte, wurde aber nie klinisch eingesetzt. XCON stellte bei der Firma DEC Computerbestellungen zusammen, etwa welches Kabel zu welcher Festplatte gehört, sparte viel Geld und wuchs von 750 auf über 2500 Regeln, weil jedes neue Produkt neue Regeln brauchte. Regelsysteme scheitern also selten an der Logik, sondern an der Pflege.</aside>
   </section>
 
-  <section class="slide has-punch">
+  <section class="slide has-punch" data-case="chat">
     <h2><span class="keep-case">ELIZA</span>, 1966: a chat made of rules</h2>
     <div class="figure" id="fig-eliza"></div>
     <div class="punch"><span class="keep-case">ELIZA</span> looked for keywords and turned your sentence into a question, with about two dozen rules.</div>
@@ -262,7 +274,7 @@ then add the cable to the order</div>
     <aside class="notes">ELIZA von Joseph Weizenbaum spielte eine Psychotherapeutin. Sie suchte nach Schlüsselwörtern wie „Bruder“ und antwortete mit einer passenden Floskel, oder sie drehte den Satz in eine Frage um. Menschen führten trotzdem lange, persönliche Gespräche mit ihr; Weizenbaums Sekretärin bat ihn, den Raum zu verlassen. Weizenbaums eigenes Paper von 1966 ist kurz und gut lesbar, es steht auf der Plattform bei dieser Lektion. Auf der nächsten Folie reden wir selbst mit ihr.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="chat">
     <h2>try it: talk with <span class="keep-case">ELIZA</span>, then change her rules</h2>
     <div class="embed z125"><iframe src="demo/eliza.html" title="ELIZA with editable rules"></iframe></div>
     <aside class="notes">Live-Moment: ELIZA mit einer gekürzten Fassung von Weizenbaums Skript DOCTOR, links das Gespräch, rechts das Skript. Erst zwei, drei Sätze aus dem Saal eintippen, etwa „I am unhappy“ oder „My mother takes care of me“, und jedes Mal die graue Zeile unter der Antwort lesen: welches Schlüsselwort gewonnen hat, welches Muster den Satz zerschnitten hat und welche Vorlage die Antwort baut. Ein Klick auf die Vorlage springt zu ihrer Zeile im Skript. Dann einen Satz ohne Schlüsselwort probieren, etwa über das Wetter: Sie weicht aus oder holt etwas aus dem Gedächtnis. Zum Schluss live eine Regel ergänzen, am Ende des Skripts: key: cat 20, decomp: * my cat *, reasmb: What do you feel when your cat (4)? Und dann „My cat ignores me“ eintippen. Die Antwort kommt aus genau dieser Zeile, und nichts davon ist gelernt. Ein heutiges Chatmodell hat dagegen keine einzige aufgeschriebene Regel: Alles, was es kann, hat es aus Texten gelernt. Wie das geht, ist der nächste Teil. Die Änderungen bleiben im Browser gespeichert; der Knopf „Back to the original“ stellt das Skript zurück.</aside>
@@ -295,7 +307,7 @@ then add the cable to the order</div>
     <aside class="notes">Lernen passiert einmal, vorab: das Training. Danach wird das fertige Modell nur noch angewendet, das heißt Inferenz oder Vorhersage. Eine neue Mail geht hinein, und heraus kommt keine sichere Antwort, sondern eine Wahrscheinlichkeit. Bei Sprachmodellen ist das genauso: Das Training kostet Monate und Millionen, jede einzelne Antwort danach ist Inferenz.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="mail">
     <h2>training a spam filter by counting</h2>
     <div class="content">
       <table class="counts">
@@ -309,7 +321,7 @@ then add the cable to the order</div>
     <aside class="notes">Das einfachste lernende Verfahren für Spam ist ein Zählverfahren. Wir nehmen 100 Mails, die schon gekennzeichnet sind: 25 Spam, 75 keine. Dann zählen wir, in wie vielen Mails jeder Art die Wörter „buy“ und „cheap“ vorkommen. Im nächsten Schritt werden daraus Anteile: 20 von 25 Spam-Mails enthalten „buy“, das sind 0,8. Mehr passiert im Training nicht. Ein echter Filter zählt so für Tausende Wörter, aber das Prinzip bleibt.</aside>
   </section>
 
-  <section class="slide">
+  <section class="slide" data-case="mail">
     <h2>inference: a new email arrives</h2>
     <div class="content">
       <div class="calc">
@@ -412,7 +424,7 @@ then add the cable to the order</div>
 <!-- order matters: deck.js before stagekit.js -->
 <script src="../../stagekit/draw.js?v=0.17.0-a35862"></script>
 <script src="../../stagekit/anim.js?v=0.17.0-a35862"></script>
-<script src="deck.js?v=20261208e"></script>
+<script src="deck.js?v=20261208h"></script>
 <script src="../../stagekit/stagekit.js?v=0.17.0-a35862"></script>
 </body>
 </html>

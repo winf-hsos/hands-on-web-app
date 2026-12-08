@@ -44,6 +44,26 @@ const ICON = {
   mail: '<path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>',
 };
 
+// Lucide 1.50.0 (ISC, (c) Lucide Contributors), line icons for the examples:
+// one per use case, top right on every slide of that example and next to the
+// input where the example is introduced
+const CASE = {
+  chess: '<path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"/><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"/><path d="m15 5 1.425-1.425"/><path d="m17 8 1.53-1.53"/><path d="M9.713 12.185 7 18"/>',
+  mail: '<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  thermo: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+  home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  sort: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><rect x="15" y="4" width="4" height="6" ry="2"/><path d="M17 20v-6h-2"/><path d="M15 20h4"/>',
+  orange: '<path d="M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z"/><path d="M19.65 15.66A8 8 0 0 1 8.35 4.34"/><path d="m14 10-5.5 5.5"/><path d="M14 17.85V10H6.15"/>',
+  digit: '<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  chat: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+};
+/* a use-case icon in a drawing, `size` px square with its top left at x, y */
+function caseIcon(x, y, size, name, color) {
+  return `<g transform="translate(${x} ${y}) scale(${size / 24})" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${CASE[name]}</g>`;
+}
+/* the icon left of the input of an IPO row at y (input centred at 310) */
+const inputIcon = (c, y, input, name) => caseIcon(310 - textWidth(input, 32) / 2 - 84, y + 65 - 32, 64, name, c.light);
+
 /* d.ipo with x = 10 spans 10 … 1470: input centred at 310, box 590 … 1090
  * (centre 840, the middle of the 1680 drawing), output centred at 1390. */
 const IPO_X = 10;
@@ -89,8 +109,8 @@ function figTemp() {
   const y = 40, cy = y + 65;
   const parts = [d.ipo(y, "20 °C", "", "68 °F", { x: IPO_X, keepCase: true })];
   // a thermometer left of input and output (centred at 310 and 1390)
-  parts.push(d.icon(310 - textWidth("20 °C", 32) / 2 - 70, cy - 28, 56, ICON.thermo, { color: c.gray }));
-  parts.push(d.icon(1390 - textWidth("68 °F", 32) / 2 - 70, cy - 28, 56, ICON.thermo, { color: c.gray }));
+  parts.push(caseIcon(310 - textWidth("20 °C", 32) / 2 - 76, cy - 30, 60, "thermo", c.light));
+  parts.push(caseIcon(1390 - textWidth("68 °F", 32) / 2 - 76, cy - 30, 60, "thermo", c.light));
   // f = 9/5 · c + 32 at 48, centred on the box: numerator and denominator ± 30 around the bar
   const left = "f =", right = "· c + 32", gap = 20, fw = textWidth("9", 48) + 20;
   let x = 840 - (textWidth(left, 48) + gap + fw + gap + textWidth(right, 48)) / 2;
@@ -205,6 +225,7 @@ function figChess() {
   const c = C();
   return d.svg(1680, 270,
     d.ipo(40, "a position", "best_move()", "e2 → e4", { x: IPO_X, monoBox: true, monoOut: true }),
+    inputIcon(c, 40, "a position", "chess"),
     d.label(840, 0, "the rules say which moves are allowed, not which one is good", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
 }
 
@@ -243,7 +264,52 @@ function figTree(step) {
   }
   return d.svg(1680, 680, ...d.layers(lines, dots, labels));
 }
-function showTree(slide, step) { put("fig-tree", figTree(step || 0)); }
+/* On the slide, every step adds one move: the lines of a move draw
+ * themselves, the number on the right counts up to the number of games and
+ * stays yellow until the next move. For move 2 the camera first goes close to
+ * the first answers, where single lines can still be told apart, and back out
+ * to all 400. */
+function drawTree() {
+  const el = $("fig-tree");
+  if (!el) return;
+  const c = C();
+  const rowY = (i) => 40 + i * 100;
+  const x0 = 200, x1 = 1150, cx = (x0 + x1) / 2;
+  const pos1 = Array.from({ length: 20 }, (_, k) => x0 + 20 + k * (x1 - x0 - 40) / 19);
+  const span = (x1 - x0 - 40) / 19;
+  const l1 = [], d1 = [], l2 = [], d2 = [];
+  pos1.forEach((x) => {
+    l1.push(d.line(cx, rowY(0), x, rowY(1), { color: c.dark, width: 2 }));
+    d1.push(`<circle cx="${x}" cy="${rowY(1)}" r="7" fill="${c.white}"/>`);
+    for (let k = 0; k < 20; k++) {
+      const xe = x - span * 0.45 + k * span * 0.9 / 19;
+      l2.push(`<line x1="${x}" y1="${rowY(1)}" x2="${xe.toFixed(1)}" y2="${rowY(2)}" stroke="${c.dark}" stroke-width="1"/>`);
+      d2.push(`<circle cx="${xe.toFixed(1)}" cy="${rowY(2)}" r="2" fill="${c.white}"/>`);
+    }
+  });
+  const bands = [], labels = [], nums = [];
+  for (let i = 3; i <= 6; i++) {
+    bands.push(grp(`b${i}`, `<rect x="${x0}" y="${rowY(i) - 12}" width="${x1 - x0}" height="24" rx="4" fill="${c.light}" fill-opacity="${0.35 + 0.1 * (i - 3)}"/>`));
+  }
+  for (let i = 0; i <= 6; i++) {
+    labels.push(grp(`lab${i}`, d.label(0, 0, i === 0 ? "start" : `move ${i}`, { size: 32, color: c.gray, centerY: rowY(i) })));
+    nums.push(grp(`n${i}`, d.label(1680, 0, i === 0 ? "1" : "0", { size: 48, mono: true, anchor: "end", centerY: rowY(i), color: c.white })));
+  }
+  el.innerHTML = d.svg(1680, 680, grp("l1", l1), grp("l2", l2), ...bands,
+    `<circle cx="${cx}" cy="${rowY(0)}" r="10" fill="${c.white}"/>`, grp("d1", d1), grp("d2", d2), ...labels, ...nums);
+  const a = d.anim("fig-tree");
+  for (let i = 1; i <= 6; i++) {
+    const text = el.querySelector(`[data-a="n${i}"] text`);
+    a.painter(`v${i}`, (v) => { text.textContent = Math.round(v).toLocaleString("en-US"); });
+  }
+  const count = (i) => a.par(a.show(`lab${i}`, { dur: 400 }), a.show(`n${i}`, { dur: 300 }),
+    a.value(`v${i}`, GAMES[i], { dur: 1400, ease: "out" }), a.color(`n${i}`, "yellow", { part: "text", dur: 400 }),
+    ...(i > 1 ? [a.color(`n${i - 1}`, "white", { part: "text", dur: 400 })] : []));
+  a.step(a.draw("l1", { dur: 900 }), a.show("d1", { dur: 300 }), count(1));
+  a.step(a.camera([150, 70, 560, 227], { dur: 1200 }), a.par(a.draw("l2", { dur: 1600 }), a.show("d2", { dur: 1600 })),
+    a.wait(300), a.camera([0, 0, 1680, 680], { dur: 1200 }), count(2));
+  for (let i = 3; i <= 6; i++) a.step(a.show(`b${i}`, { dur: 500 }), count(i));
+}
 
 /* Deep Blue: search a few moves, then score the positions with rules
  * The scores are invented; the opponent is assumed to answer with its best reply.
@@ -296,6 +362,7 @@ function figSpam() {
   const c = C();
   return d.svg(1680, 270,
     d.ipo(40, "an email", "is_spam()", "yes or no", { x: IPO_X, monoBox: true }),
+    inputIcon(c, 40, "an email", "mail"),
     d.label(840, 0, "which rules would you write?", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
 }
 
@@ -374,7 +441,12 @@ function figOranges(names, step) {
 const ORANGE_MISSES = ["peeled", "green", "bowl", "bw"];
 const ORANGE_FALSE = ["basketball", "pumpkin", "cone"];
 // the question and the rule: the first orange alone, large
-function figOrangeBig() { return d.svg(1680, 520, '<image href="img/orange.png" x="580" y="0" width="520" height="520"/>'); }
+// the orange glides from here onto the next slide, where the rule stands beside it
+/* The orange glides right onto the next slide (magic move). An invisible
+ * rect twice its width on its left, in both groups, makes the moving group
+ * wide enough that stagekit does not lift it over its neighbours in an arc:
+ * the move stays straight. */
+function figOrangeBig() { return d.svg(1680, 520, morph("orange", '<rect x="-460" y="0" width="1040" height="520" fill="none"/><image href="img/orange.png" x="580" y="0" width="520" height="520"/>')); }
 function showOrangeMisses(slide, step) { put("fig-orange-misses", figOranges(ORANGE_MISSES, step || 0)); }
 function showOrangeFalse(slide, step) { put("fig-orange-false", figOranges(ORANGE_FALSE, step || 0)); }
 
@@ -396,16 +468,22 @@ const DIGITS = [
   { title: "shifted by one pixel", cells: grid(THREE, 1) },
   { title: "written differently", cells: grid(FLAT, 0) },
 ];
+// The template is yellow; from step 1 it lies faintly behind the other two, so
+// a white pixel with a yellow rim matches, a faint yellow cell is a template
+// pixel the digit misses, and a white pixel without rim lies outside it.
 function figDigit(step) {
   const c = C();
-  const tpl = DIGITS[0].cells, cs = 34, cols = 7, rows = 9;
+  const tpl = DIGITS[0].cells, cs = 34, cols = 7, rows = 9, inset = 5;
   const parts = [];
   DIGITS.forEach((g, i) => {
     const cx = 280 + i * 560, x0 = cx - cols * cs / 2, y0 = 70;
     parts.push(d.label(cx, 0, g.title, { size: 32, color: c.gray, anchor: "middle", centerY: 30 }));
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const on = g.cells.has(`${x},${y}`);
-      parts.push(`<rect x="${x0 + x * cs + 1}" y="${y0 + y * cs + 1}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${on ? c.white : c.bg}" stroke="${c.dark}" stroke-width="1"/>`);
+      const key = `${x},${y}`, on = g.cells.has(key);
+      const rx = x0 + x * cs + 1, ry = y0 + y * cs + 1;
+      parts.push(`<rect x="${rx}" y="${ry}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${c.bg}" stroke="${c.dark}" stroke-width="1"/>`);
+      if (i > 0 && step >= 1 && tpl.has(key)) parts.push(`<rect x="${rx}" y="${ry}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${c.yellow}" fill-opacity="0.4"/>`);
+      if (on) parts.push(`<rect x="${rx + inset}" y="${ry + inset}" width="${cs - 2 - 2 * inset}" height="${cs - 2 - 2 * inset}" rx="2" fill="${i === 0 ? c.yellow : c.white}"/>`);
     }
     if (step >= 1) {
       const m = match(tpl, g.cells);
@@ -417,6 +495,22 @@ function figDigit(step) {
   return d.svg(1680, 700, ...parts);
 }
 function showDigit(slide, step) { put("fig-digit", figDigit(step || 0)); }
+
+/* reading a digit as input, processing, output: nine digits from the MNIST
+ * test set (img/mnist-mixed.png, 3 × 3 tiles of 112 px with 12 px gaps) in,
+ * one of ten classes out */
+function figDigitProblem() {
+  const c = C(), y = 80, cy = y + 65, side = 270, x = 175, top = cy - side / 2;
+  const tile = side * 112 / 360, step = side * 124 / 360;
+  const parts = [d.ipo(y, "", "which_digit()", "", { x: IPO_X, monoBox: true }),
+    `<image href="img/mnist-mixed.png" x="${x}" y="${top}" width="${side}" height="${side}" style="image-rendering: pixelated"/>`];
+  for (let k = 0; k < 9; k++) parts.push(`<rect x="${x + (k % 3) * step}" y="${top + Math.floor(k / 3) * step}" width="${tile}" height="${tile}" rx="3" fill="none" stroke="${c.dark}" stroke-width="1"/>`);
+  const cw = 70, gap = 12, ox = 1260, oy = cy - cw - gap / 2;
+  for (let k = 0; k < 10; k++) parts.push(d.box(ox + (k % 5) * (cw + gap), oy + Math.floor(k / 5) * (cw + gap), cw, cw, String(k), { mono: true, size: 48, border: c.light, color: c.white, width: 2, rx: 8 }));
+  parts.push(d.label(310, 0, "images of 28 × 28 pixels", { size: 32, color: c.gray, anchor: "middle", centerY: cy + side / 2 + 50 }));
+  parts.push(d.label(ox + (5 * cw + 4 * gap) / 2, 0, "ten classes", { size: 32, color: c.gray, anchor: "middle", centerY: cy + side / 2 + 50 }));
+  return d.svg(1680, cy + side / 2 + 80, ...parts);
+}
 
 /* thirty 3s from the MNIST test set, white on black (img/mnist-threes.png, 1580 × 460) */
 function figMnist() {
@@ -544,5 +638,15 @@ put("fig-orange-one", figOrangeBig());
 put("fig-chess", figChess());
 put("fig-spam", figSpam());
 put("fig-mnist", figMnist());
+put("fig-digit-problem", figDigitProblem());
 put("fig-eliza", figEliza());
-if (window.draw.anim) { drawModel(); drawSort(); drawMails(); }
+if (window.draw.anim) { drawModel(); drawSort(); drawMails(); drawTree(); }
+
+// the icon of the example top right, on every slide with data-case="…"
+document.querySelectorAll(".slide[data-case]").forEach((s) => {
+  if (s.querySelector(".case-icon")) return;
+  const icon = document.createElement("div");
+  icon.className = "case-icon";
+  icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${CASE[s.dataset.case]}</svg>`;
+  s.appendChild(icon);
+});
