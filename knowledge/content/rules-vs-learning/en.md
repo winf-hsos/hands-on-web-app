@@ -155,7 +155,7 @@ images share, divided by the number of pixels that are white in either.
 
 ![Three grids of 7 by 9 pixels, each showing a 3: the template, the same 3 shifted one pixel to the right, and a 3 with a flat top. Below them 100 % match with the answer 3 and a check mark, 22 % match with the answer no 3 and a cross, and 71 % match with the answer no 3 and a cross. Below all: rule: if at least 80 % of the pixels match the template, it is a 3.](media/digit-three.en.svg "All three images show a 3, but the template rule recognizes only the template itself.")
 
-Real handwriting is far messier than these three grids. The MNIST collection
+Real handwriting is far messier than these three grids. The [[mnist|MNIST collection]]
 of 70,000 handwritten digits, for decades the standard test for reading
 digits, contains a thousand 3s in its test set alone: slanted, thick, thin,
 open, closed and with flourishes. No template covers them all.
