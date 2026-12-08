@@ -104,6 +104,16 @@ areas:
   ds: { de: Hands-on Data Science, en: Hands-on Data Science, short: Data Science }
   ai: { de: Hands-on Artificial Intelligence, en: Hands-on Artificial Intelligence, short: Artificial Intelligence }
 
+# Parts of the platform outside this site. They stand next to the areas on the
+# entrance and in the area menu, and the link carries the language (?lang=de).
+outside_areas:
+  code:
+    de: Hands-on Code
+    en: Hands-on Code
+    url: https://code.hands-on-computer-science.de/
+    summary_de: Python im Browser schreiben und Tinkerforge-Geräte per USB steuern, ohne etwas zu installieren; in Chrome oder Edge.
+    summary_en: Write Python in the browser and control Tinkerforge devices over USB without installing anything, in Chrome or Edge.
+
 # Institutions that offer courses: name, address and a logo from media/.
 institutions:
   hs-osnabrueck:

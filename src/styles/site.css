@@ -3846,6 +3846,9 @@ details.callout[open] > summary::before {
   /* artificial intelligence: pink, the colour data science had before */
   --ai: #db2777;
   --ai-ink: #be185d;
+  /* the code platform on its own subdomain: the green of its neon, darker in light mode */
+  --code: #00a85a;
+  --code-ink: #008548;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -3854,6 +3857,8 @@ details.callout[open] > summary::before {
     --ds: #3d8fc4;
     --ds-ink: #8ab9e0;
     --ai-ink: #f472b6;
+    --code: #3dff9a;
+    --code-ink: #3dff9a;
   }
 }
 :root[data-theme='dark'] {
@@ -3861,6 +3866,8 @@ details.callout[open] > summary::before {
   --ds: #3d8fc4;
   --ds-ink: #8ab9e0;
   --ai-ink: #f472b6;
+  --code: #3dff9a;
+  --code-ink: #3dff9a;
 }
 
 /* The page of an area takes its colour; so does each card on the entrance.
@@ -3882,6 +3889,11 @@ details.callout[open] > summary::before {
 [data-area='cs']:not(:root) {
   --accent: var(--cs);
   --accent-ink: var(--cs-ink);
+}
+
+[data-area='code'] {
+  --accent: var(--code);
+  --accent-ink: var(--code-ink);
 }
 
 /* The title opens a menu with the other area, in that area's colour. */

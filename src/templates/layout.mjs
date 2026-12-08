@@ -68,7 +68,7 @@ export function layout({ site, lang, path, title, description, current, content,
         ${entrances
           .filter((e) => e.key !== site.area)
           .map(
-            (e) => html`<a class="area-option" href="${site.base}/${e.key}/${lang}/" data-area="${e.key}">
+            (e) => html`<a class="area-option" href="${e.href ?? `${site.base}/${e.key}/${lang}/`}" data-area="${e.key}">
               <span class="area-option-name"><span class="area-dot" aria-hidden="true"></span>${e.name}</span>
               <span class="area-option-text">${e.summary}</span>
             </a>`,
@@ -136,7 +136,7 @@ export function chooser({ lang, areas, asset, base = '', finder }) {
     <h1 class="chooser-title">${mark}<span>${t(lang, 'choose_area')}</span></h1>
     <ul class="chooser-areas">
       ${areas.map(
-        (a) => html`<li><a class="area-card" href="${base}/${a.key}/${lang}/" data-area="${a.key}">
+        (a) => html`<li><a class="area-card" href="${a.href ?? `${base}/${a.key}/${lang}/`}" data-area="${a.key}">
           <span class="area-name">${a.name}</span>
           <span class="area-summary">${a.summary}</span>
           <span class="area-go" aria-hidden="true">→</span>

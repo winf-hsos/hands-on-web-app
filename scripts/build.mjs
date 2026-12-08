@@ -269,10 +269,19 @@ function renderSite(knowledge, base, { write, asset }) {
   const entrances = Object.fromEntries(
     LANGS.map((lang) => [
       lang,
-      areas.map((key) => {
-        const site = createSite(knowledge, key, base);
-        return { key, name: knowledge.vocabulary.areas[key][lang], summary: site.localize(site.home, lang).summary };
-      }),
+      [
+        ...areas.map((key) => {
+          const site = createSite(knowledge, key, base);
+          return { key, name: knowledge.vocabulary.areas[key][lang], summary: site.localize(site.home, lang).summary };
+        }),
+        // parts of the platform on their own subdomain, such as the code platform
+        ...Object.entries(knowledge.vocabulary.outside_areas ?? {}).map(([key, area]) => ({
+          key,
+          name: area[lang],
+          summary: area[`summary_${lang}`],
+          href: `${area.url}?lang=${lang}`,
+        })),
+      ],
     ]),
   );
   // every area is a part of the site of its own, built from the same knowledge
