@@ -51,7 +51,7 @@ updated: 2026-12-08
 - [x] It searched a few moves ahead and scored the positions with rules that grandmasters had formulated.
   > Correct: Deep Blue learned nothing; it combined a lot of computing power with rules from people.
 
-## A rule says “orange” when more than 30 % of the pixels are orange. A basketball reaches 84 %, a green orange 0 %. What does this show? {#rl-004}
+## A rule says “orange” when more than 30 % of the pixels are orange. A basketball reaches 83 %, a green orange 0 %. What does this show? {#rl-004}
 
 - [x] The rule fails at cases nobody foresaw when it was written down.
   > Correct: for such problems nobody finds rules that work for every case.

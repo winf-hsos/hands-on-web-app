@@ -41,7 +41,7 @@ based_on: 2026-12-08
 - [x] Er rechnete einige Züge voraus und bewertete die Stellungen mit Regeln, die Großmeister formuliert hatten.
   > Richtig: Gelernt hat Deep Blue nichts; es verband viel Rechenleistung mit Regeln von Menschen.
 
-## Eine Regel sagt „Orange“, wenn mehr als 30 % der Pixel orange sind. Ein Basketball kommt auf 84 %, eine grüne Orange auf 0 %. Was zeigt das? {#rl-004}
+## Eine Regel sagt „Orange“, wenn mehr als 30 % der Pixel orange sind. Ein Basketball kommt auf 83 %, eine grüne Orange auf 0 %. Was zeigt das? {#rl-004}
 
 - [x] Die Regel scheitert an Fällen, die beim Aufschreiben niemand vorhergesehen hat.
   > Richtig: Für solche Probleme findet niemand Regeln, die für alle Fälle funktionieren.

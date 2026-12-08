@@ -17,23 +17,32 @@ fails, and what to do instead.
 ## Rules
 
 Almost every program fits one schema: something goes in, it is processed, and
-something comes out. At first the processing is a black box; inside it are
-rules, instructions a person wrote down. That is the normal case of
-programming.
+something comes out. At first the processing is a black box; then the rules
+come into it from outside, instructions a person wrote down. That is the
+normal case of programming.
 
-A simple rule converts degrees Celsius to degrees Fahrenheit,
-`f = c × 9 / 5 + 32`. It holds for every input, −40 °C as well as 100 °C, and
-anyone can check why the result comes out. No examples are needed.
+Some problems can be solved with a simple formula. Degrees Celsius become
+degrees Fahrenheit with f = 9/5 · c + 32, which holds for every input, −40 °C
+as well as 100 °C, and anyone can check why the result comes out. No examples
+are needed.
 
-A set of rules is an algorithm. Selection sort finds the smallest number,
-swaps it to the front and repeats with the rest. The list 9, 5, 2, 1, 4, 7 is
-sorted after five passes, and the same rule sorts any other list as well.
+Sorting a list needs more than a formula. A set of rules is an algorithm, and
+selection sort fits into three lines of pseudocode: for each position from
+left to right, find the smallest number from there on and swap it into that
+position. The list 9, 5, 2, 1, 4, 7 is sorted after five passes, and the same
+three lines sort any other list as well.
+
+Rules are part of everyday life, too. In the app of a smart home you set up
+automations of the form "if this happens, then do that": if the sun sets,
+the outdoor lights go on; if the room reaches 21 °C, the heating goes off.
+They work as long as the world is as clear-cut as the rule.
 
 ## Too many moves
 
 Chess is described completely by rules, and a program that lists all legal
-moves of a position is an exercise for a programming course. The hard
-question is which move is best. Computing every sequence of moves to the end
+moves of a position is an exercise for a programming course. But knowing the
+rules is not enough to play well: they say which moves are allowed, not which
+one is good. The hard question is which move is best. Computing every sequence of moves to the end
 does not work, because every move multiplies the possibilities: 20 games after
 the first move of white, 400 after the answer of black, 119,060,324 after six
 moves (OEIS A048987). Claude Shannon estimated about 10¹²⁰ possible games
@@ -42,7 +51,8 @@ moves (OEIS A048987). Claude Shannon estimated about 10¹²⁰ possible games
 Deep Blue, which beat world champion Garry Kasparov in 1997, therefore
 searched only a few moves ahead and scored the positions at that limit with
 rules written by grandmasters, at about 200 million positions per second
-(p. 34). For each of its moves it assumed that the opponent answers with the
+(p. 34); on the slide the made-up scores are green when good for us, yellow
+when even and red when bad. For each of its moves it assumed that the opponent answers with the
 reply that is worst for Deep Blue, and it played the move whose worst case was
 best. Deep Blue learned nothing; it combined a great deal of computing power
 with rules from people.
@@ -53,30 +63,41 @@ are too big for rules alone, so we need shortcuts.
 ## No rules in sight
 
 Is an email spam? Every rule we try catches some spam and some real mail as
-well. "Free" in the text also appears in a message from the bank, three
+well, and on the slide the real emails land on a pile one after the other.
+"Free" in the text also appears in a message from the bank, three
 exclamation marks in a friend's congratulations, an unknown sender is every
 new colleague. Each repair adds new gaps, and the book describes exactly this
 pile of rules about suspicious wording (p. 51).
 
-Is there an orange in an image? A rule that counts orange pixels and says
-"orange" above a share of 0.3 was tried on four images: an orange (98 %
-orange pixels), a basketball (84 %), a peeled orange (6 %) and a green orange
-(0 %). The rule is wrong three times out of four. A rule for the handwritten
-digit 3 that compares pixels with a template fails as soon as the digit is
-shifted by one pixel (22 % match) or written with a flat top (71 %).
+How do you decide whether an image shows an orange? A rule that counts orange
+pixels and says "orange" above a share of 0.3 gets the first orange right,
+with 96 % orange pixels. It misses a peeled orange (7 %), a green one (0 %),
+one in a fruit bowl (10 %) and one in a black-and-white photo (0 %), and it
+takes a basketball (83 %), a pumpkin (91 %) and a traffic cone (58 %) for
+oranges.
+
+Deutsche Post lets you write a postage code by hand on an envelope instead of
+a stamp, and a machine has to read it. A rule for the handwritten digit 3 that
+compares pixels with a template fails as soon as the digit is shifted by one
+pixel (22 % match) or written with a flat top (71 %), and thirty 3s from the
+MNIST collection of real handwriting show how much more varied it is.
 
 The book tells the same story with a cat (p. 54): pointed ears, four legs and
 a tail, and a cat curled up into a ball shows none of them. What is effortless
 for us is the hardest to put into rules, which is Moravec's paradox (p. 31).
 
 Rules went a long way all the same. The expert system MYCIN diagnosed blood
-infections in the 1970s with about 600 if-then rules as accurately as
+infections in the 1970s with about 600 if-then rules such as "if the stain is
+gram-positive, the shape is coccus and the cells grow in chains, then it is
+streptococcus (0.7)" (shortened after Davis, Buchanan and Shortliffe 1977), as
+accurately as
 specialists, yet it was never used in a clinic, partly because every case
 outside the rules needed an expert to change them (pp. 32, 49–50). XCON
 configured computers at DEC, saved 25 million dollars a year and grew from
 750 rules in 1980 to more than 2,500 in 1986, since every new product needed
 new rules (p. 32). ELIZA (1966) chatted with about two dozen rules that looked
-for keywords and turned a sentence into a question (p. 29); a modern chat
+for keywords and turned a sentence into a question (p. 29); Weizenbaum
+describes it in his paper in *Communications of the ACM* 9 (1). A modern chat
 model has no rule written down at all.
 
 The third thesis: for some problems, nobody can write down rules that work.

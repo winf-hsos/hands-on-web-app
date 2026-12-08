@@ -1,13 +1,15 @@
 "use strict";
 
-/* Drawings of the deck "Rules vs. Learning" (2026-12-08).
+/* Drawings of the deck "Rules vs. Learning" (2026-12-08, revised the same day
+ * after Nicolas' feedback).
  *
  * Allowed font sizes: 20, 32, 48, 80, nothing else.
- * Lines first, then boxes, then labels. Slides with a build-up redraw the same
- * canvas in every step; what is not visible yet is left out, never moved.
+ * Lines first, then boxes, then labels. Slides with a build-up either redraw
+ * the same canvas in every step (data-on-step) or are animated (anim.js, drawn
+ * once); what is not visible yet is left out, never moved.
  *
- * Numbers that are real: the orange-pixel shares (measured on the four images
- * in img/, see the footnote of the slide), the number of possible chess games
+ * Numbers that are real: the orange-pixel shares (measured on the images in
+ * img/, see the footnote of the slides), the number of possible chess games
  * after n moves (OEIS A048987) and the template matches of the digit 3
  * (computed below). Invented: the evaluation scores of the chess tree and the
  * email counts of the spam filter; the slides say so.
@@ -17,6 +19,11 @@ const d = window.draw;
 const $ = (id) => document.getElementById(id);
 const C = () => window.draw.colors();
 const put = (id, svg) => { const e = $(id); if (e) e.innerHTML = svg; };
+// a named group for anim.js (the same markup as d.g, which only exists with anim.js loaded)
+const grp = (name, ...parts) => `<g data-a="${name}">${parts.flat().join("")}</g>`;
+// a group that travels to the next slide (magic move)
+const morph = (key, ...parts) => `<g data-morph="${key}">${parts.flat().join("")}</g>`;
+const keepCase = (svg) => svg.replace(/<text (?!class)/g, '<text class="keep-case" ');
 
 /* text width in Arial, measured in the browser; the code font is 0.6 × size */
 function textWidth(text, size, mono) {
@@ -26,75 +33,179 @@ function textWidth(text, size, mono) {
   return ctx.measureText(text).width;
 }
 
-/* ------------------------------------------------------------------ */
-/* a model for solving problems                                        */
-/* ------------------------------------------------------------------ */
-// d.ipo spans x … x + 1460; x = 110 centres it on 1680 (box centre 110 + 830 = 940)
-function figModel(step) {
-  const c = C();
-  const parts = [d.ipo(40, "input", step >= 1 ? "rules" : "computation", "output", { x: 110 })];
-  if (step >= 1) parts.push(d.label(940, 0, "written down by a person", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
-  return d.svg(1680, 270, ...parts);
-}
-function showModel(slide, step) { put("fig-model", figModel(step || 0)); }
+// Bootstrap Icons 1.11.3 (MIT, (c) The Bootstrap Authors), from tools/icon.py
+const ICON = {
+  rules: '<path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/><path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>',
+  thermo: '<path d="M9.5 12.5a1.5 1.5 0 1 1-2-1.415V6.5a.5.5 0 0 1 1 0v4.585a1.5 1.5 0 0 1 1 1.415"/><path d="M5.5 2.5a2.5 2.5 0 0 1 5 0v7.55a3.5 3.5 0 1 1-5 0zM8 1a1.5 1.5 0 0 0-1.5 1.5v7.987l-.167.15a2.5 2.5 0 1 0 3.333 0l-.166-.15V2.5A1.5 1.5 0 0 0 8 1"/>',
+  sunset: '<path d="M7.646 4.854a.5.5 0 0 0 .708 0l1.5-1.5a.5.5 0 0 0-.708-.708l-.646.647V1.5a.5.5 0 0 0-1 0v1.793l-.646-.647a.5.5 0 1 0-.708.708zm-5.303-.51a.5.5 0 0 1 .707 0l1.414 1.413a.5.5 0 0 1-.707.707L2.343 5.05a.5.5 0 0 1 0-.707zm11.314 0a.5.5 0 0 1 0 .706l-1.414 1.414a.5.5 0 1 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0zM8 7a3 3 0 0 1 2.599 4.5H5.4A3 3 0 0 1 8 7m3.71 4.5a4 4 0 1 0-7.418 0H.499a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1h-3.79zM0 10a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2A.5.5 0 0 1 0 10m13 0a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>',
+  bulb: '<path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/>',
+  fire: '<path d="M8 16c3.314 0 6-2 6-5.5 0-1.5-.5-4-2.5-6 .25 1.5-1.25 2-1.25 2C11 4 9 .5 6 0c.357 2 .5 4-2 6-1.25 1-2 2.729-2 4.5C2 14 4.686 16 8 16m0-1c-1.657 0-3-1-3-2.75 0-.75.25-2 1.25-3C6.125 10 7 10.5 7 10.5c-.375-1.25.5-3.25 2-3.5-.179 1-.25 2 1 3 .625.5 1 1.364 1 2.25C11 14 9.657 15 8 15"/>',
+  door: '<path d="M3 2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v13h1.5a.5.5 0 0 1 0 1h-13a.5.5 0 0 1 0-1H3zm1 13h8V2H4z"/><path d="M9 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0"/>',
+  mail: '<path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/>',
+};
 
-/* a simple rule: degrees Celsius to degrees Fahrenheit */
+/* d.ipo with x = 10 spans 10 … 1470: input centred at 310, box 590 … 1090
+ * (centre 840, the middle of the 1680 drawing), output centred at 1390. */
+const IPO_X = 10;
+
+/* ------------------------------------------------------------------ */
+/* a schema for solving problems                                       */
+/* ------------------------------------------------------------------ */
+// The rules come from outside: a document icon appears above the box and moves
+// into it, where it replaces "computation". Row at y 160 … 290 (centre 225).
+const MODEL_Y = 160;
+function modelParts(c, end) {
+  const cy = MODEL_Y + 65;
+  return {
+    row: d.ipo(MODEL_Y, "input", "", "output", { x: IPO_X }),
+    blackbox: d.label(840, 0, "computation", { size: 32, color: c.light, anchor: "middle", centerY: cy }),
+    // icon 80 wide, centred on 840 above the box; at the end 60 wide, centred at 770, cy
+    icon: end ? d.icon(740, cy - 30, 60, ICON.rules, { color: c.yellow }) : d.icon(800, 10, 80, ICON.rules, { color: c.yellow }),
+    word: d.label(870, 0, "rules", { size: 32, color: c.white, anchor: "middle", centerY: cy }),
+    by: d.label(840, 0, "written down by a person", { size: 32, color: c.gray, anchor: "middle", centerY: MODEL_Y + 185 }),
+  };
+}
+// static, for the lesson: 0 the black box, 1 the rules in place
+function figModel(step) {
+  const c = C(), p = modelParts(c, true);
+  return d.svg(1680, 380, p.row, ...(step >= 1 ? [p.icon, p.word, p.by] : [p.blackbox]));
+}
+function drawModel() {
+  const el = $("fig-model");
+  if (!el) return;
+  const c = C(), p = modelParts(c, false);
+  el.innerHTML = d.svg(1680, 380, p.row, grp("blackbox", p.blackbox), grp("rules-icon", p.icon),
+    grp("rules-word", p.word), grp("rules-by", p.by));
+  const a = d.anim("fig-model");
+  // from centre (840, 50) to (770, 225), shrinking from 80 to 60
+  a.step(a.show("rules-icon", { dur: 500 }), a.wait(300),
+    a.par(a.move("rules-icon", -70, 175, { dur: 1100 }), a.scale("rules-icon", 0.75, { dur: 1100 }), a.hide("blackbox", { dur: 500 })),
+    a.par(a.show("rules-word", { dur: 400 }), a.show("rules-by", { dur: 400 })));
+}
+
+/* a simple rule: degrees Celsius to degrees Fahrenheit, with a real fraction */
 function figTemp() {
   const c = C();
-  // box 500 wide: "f = c × 9 / 5 + 32" has 18 characters × 32 × 0.6 = 346 < 460.
-  // d.ipo marks only the box as keep-case; °C and °F in input and output need it too
-  return d.svg(1680, 270,
-    d.ipo(40, "20 °C", "f = c × 9 / 5 + 32", "68 °F", { x: 110, monoBox: true, keepCase: true }),
-    d.label(940, 0, "the same rule for every input: −40 °C gives −40 °F, 100 °C gives 212 °F",
-      { size: 32, color: c.gray, anchor: "middle", centerY: 235, keepCase: true })).replace(/<text (?!class)/g, '<text class="keep-case" ');
+  const y = 40, cy = y + 65;
+  const parts = [d.ipo(y, "20 °C", "", "68 °F", { x: IPO_X, keepCase: true })];
+  // a thermometer left of input and output (centred at 310 and 1390)
+  parts.push(d.icon(310 - textWidth("20 °C", 32) / 2 - 70, cy - 28, 56, ICON.thermo, { color: c.gray }));
+  parts.push(d.icon(1390 - textWidth("68 °F", 32) / 2 - 70, cy - 28, 56, ICON.thermo, { color: c.gray }));
+  // f = 9/5 · c + 32 at 48, centred on the box: numerator and denominator ± 30 around the bar
+  const left = "f =", right = "· c + 32", gap = 20, fw = textWidth("9", 48) + 20;
+  let x = 840 - (textWidth(left, 48) + gap + fw + gap + textWidth(right, 48)) / 2;
+  parts.push(d.label(x, 0, left, { size: 48, centerY: cy }));
+  x += textWidth(left, 48) + gap;
+  parts.push(d.label(x + fw / 2, 0, "9", { size: 48, anchor: "middle", centerY: cy - 32 }));
+  parts.push(d.line(x, cy, x + fw, cy, { color: c.white, width: 3 }));
+  parts.push(d.label(x + fw / 2, 0, "5", { size: 48, anchor: "middle", centerY: cy + 32 }));
+  x += fw + gap;
+  parts.push(d.label(x, 0, right, { size: 48, centerY: cy }));
+  // d.ipo marks only the box as keep-case; °C and °F need it too
+  return keepCase(d.svg(1680, 210, ...parts));
 }
 
 /* ------------------------------------------------------------------ */
-/* an algorithm: selection sort                                         */
+/* a set of rules: selection sort                                      */
 /* ------------------------------------------------------------------ */
 const SORT = [9, 5, 2, 1, 4, 7];
+// the problem: six large cells, centred (6 × 170 + 5 × 30 = 1170, x0 = 255)
+function figSortProblem() {
+  const c = C(), cw = 170, gap = 30, x0 = (1680 - 6 * cw - 5 * gap) / 2;
+  return d.svg(1680, 300,
+    d.label(840, 0, "put the numbers in order, from small to large", { size: 32, color: c.white, anchor: "middle", centerY: 30 }),
+    ...SORT.map((v, i) => morph(`sort-${v}`, d.box(x0 + i * (cw + gap), 90, cw, cw, String(v), { border: c.light, color: c.light, size: 80, mono: true }))));
+}
+// the rules next to a smaller list: list 6 × 100 + 5 × 16 = 680, code 44 × 32 × 0.6 = 845, gap 120 → 1645, x0 = 17
+const SORT_GEO = { cw: 100, gap: 16, x0: 17, y: 100 };
+const SORT_CODE = [
+  "for each position, from left to right:",
+  "    find the smallest number from here on",
+  "    swap it with the number at this position",
+];
 const SORT_CAPTIONS = [
+  "",
   "the smallest number is 1, so it swaps places with the 9 at the front",
   "1 is in place; of the rest, the smallest is 2, it swaps with the 5",
   "of the rest, the smallest is 4, it swaps with the 5",
   "of the rest, the smallest is 5, it swaps with the 9",
   "of the rest, the smallest is 7, it swaps with the 9",
-  "sorted after five passes, and the same rule works for any list",
+  "sorted after five passes, and the same rules sort any list",
 ];
-function sortStates() {
-  const a = SORT.slice(), out = [];
+function drawSort() {
+  const el = $("fig-sort");
+  if (!el) return;
+  const c = C(), { cw, gap, x0, y } = SORT_GEO, codeX = x0 + 6 * cw + 5 * gap + 120;
+  const cells = SORT.map((v, i) => morph(`sort-${v}`, grp(`cell-${v}`,
+    d.box(x0 + i * (cw + gap), y, cw, cw, String(v), { border: c.light, color: c.light, size: 48, mono: true, width: 3 }))));
+  const code = SORT_CODE.map((l, i) => d.label(codeX, 0, l.replace(/ /g, " "), { size: 32, mono: true, color: c.white, centerY: y + i * 50 }));
+  const captions = SORT_CAPTIONS.map((t, i) => i ? grp(`cap-${i}`, d.label(840, 0, t, { size: 32, color: c.light, anchor: "middle", centerY: 310 })) : "");
+  el.innerHTML = d.svg(1680, 340,
+    d.label(codeX, 0, "the rules: selection sort", { size: 32, color: c.gray, centerY: 30 }),
+    ...cells, ...code, ...captions);
+  // play the algorithm: mark the smallest of the rest, then swap with a little hop
+  const a = d.anim("fig-sort"), arr = SORT.slice(), step = cw + gap;
+  const mark = (v, col) => a.par(a.color(`cell-${v}`, col, { dur: 300 }), a.color(`cell-${v}`, col, { part: "text", dur: 300 }));
+  let prevCap = 0;
   for (let s = 0; s <= 5; s++) {
-    let m = s;
-    for (let i = s; i < a.length; i++) if (a[i] < a[m]) m = i;
-    out.push({ arr: a.slice(), done: s === 5 ? a.length : s, min: s < 5 ? m : -1 });
-    if (s < 5) [a[s], a[m]] = [a[m], a[s]];
+    const items = [];
+    if (s > 0) {
+      // swap the marked number into place s − 1
+      const p = s - 1;
+      let m = p; for (let i = p; i < arr.length; i++) if (arr[i] < arr[m]) m = i;
+      if (m !== p) {
+        const a1 = `cell-${arr[p]}`, a2 = `cell-${arr[m]}`, dx = (m - p) * step;
+        items.push(a.par(a.move(a1, 0, -70, { dur: 300 }), a.move(a2, 0, 70, { dur: 300 })),
+          a.par(a.move(a1, dx, 0, { dur: 700 }), a.move(a2, -dx, 0, { dur: 700 })),
+          a.par(a.move(a1, 0, 70, { dur: 300 }), a.move(a2, 0, -70, { dur: 300 })));
+        [arr[p], arr[m]] = [arr[m], arr[p]];
+      }
+      items.push(mark(arr[p], "green"));
+      if (s === 5) items.push(mark(arr[5], "green"));
+    }
+    if (s < 5) {
+      let m = s; for (let i = s; i < arr.length; i++) if (arr[i] < arr[m]) m = i;
+      items.push(mark(arr[m], "yellow"));
+    }
+    const cap = s + 1;
+    items.push(prevCap ? a.swap(`cap-${prevCap}`, `cap-${cap}`, { dur: 400 }) : a.show(`cap-${cap}`, { dur: 400 }));
+    prevCap = cap;
+    a.step(...items);
   }
-  return out;
 }
-function figSort(step) {
+
+/* rules at home: if this happens, do that */
+const HOME = [
+  [ICON.sunset, "the sun sets", ICON.bulb, "outdoor lights on"],
+  [ICON.thermo, "the room reaches 21 °C", ICON.fire, "heating off"],
+  [ICON.door, "the front door opens at night", ICON.bulb, "hallway light on"],
+];
+function figHome(step) {
   const c = C();
-  const st = sortStates()[Math.min(step, 5)];
-  // six cells of 170 with gaps of 30: 6 × 170 + 5 × 30 = 1170, centred: x0 = 255
-  const cw = 170, gap = 30, x0 = (1680 - 6 * cw - 5 * gap) / 2, y = 90;
-  const parts = [d.label(840, 0, "find the smallest number, swap it to the front, repeat with the rest",
-    { size: 32, color: c.white, anchor: "middle", centerY: 30 })];
-  st.arr.forEach((v, i) => {
-    const col = i < st.done ? c.green : i === st.min ? c.yellow : c.light;
-    parts.push(d.box(x0 + i * (cw + gap), y, cw, cw, String(v), { border: col, color: col, size: 80, mono: true, width: i < st.done || i === st.min ? 4 : 2 }));
+  // widths: icon 64, gap 30, text; arrow 120 between the columns; centre the whole row
+  const leftW = 64 + 30 + Math.max(...HOME.map((r) => textWidth(r[1], 32)));
+  const rightW = 64 + 30 + Math.max(...HOME.map((r) => textWidth(r[3], 32)));
+  const x0 = (1680 - (leftW + 200 + rightW)) / 2, x1 = x0 + leftW + 200;
+  const parts = [d.label(x0, 0, "if", { size: 32, color: c.gray, centerY: 30 }), d.label(x1, 0, "then", { size: 32, color: c.gray, centerY: 30 })];
+  HOME.forEach(([ia, ta, ib, tb], i) => {
+    if (i > step) return;
+    const cy = 130 + i * 130;
+    parts.push(d.icon(x0, cy - 32, 64, ia, { color: c.light }), d.label(x0 + 94, 0, ta, { size: 32, centerY: cy, keepCase: true }));
+    parts.push(d.arrow(x0 + leftW + 40, cy, x1 - 40, cy, { color: c.light, width: 3, head: 16 }));
+    parts.push(d.icon(x1, cy - 32, 64, ib, { color: c.yellow }), d.label(x1 + 94, 0, tb, { size: 32, centerY: cy }));
   });
-  parts.push(d.label(840, 0, SORT_CAPTIONS[Math.min(step, 5)], { size: 32, color: c.light, anchor: "middle", centerY: 330 }));
-  return d.svg(1680, 370, ...parts);
+  return d.svg(1680, 440, ...parts);
 }
-function showSort(slide, step) { put("fig-sort", figSort(step || 0)); }
+function showHome(slide, step) { put("fig-home", figHome(step || 0)); }
 
 /* ------------------------------------------------------------------ */
-/* chess: easy rules, too many games                                    */
+/* chess: the rules are easy, a good move is not                        */
 /* ------------------------------------------------------------------ */
 function figChess() {
   const c = C();
   return d.svg(1680, 270,
-    d.ipo(40, "a position", "next_move()", "e2 → e4", { x: 110, monoBox: true, monoOut: true }),
-    d.label(940, 0, "the rules for a single move fit on one page", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
+    d.ipo(40, "a position", "best_move()", "e2 → e4", { x: IPO_X, monoBox: true, monoOut: true }),
+    d.label(840, 0, "the rules say which moves are allowed, not which one is good", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
 }
 
 // OEIS A048987: number of possible chess games at the end of the n-th move of either side
@@ -135,9 +246,11 @@ function figTree(step) {
 function showTree(slide, step) { put("fig-tree", figTree(step || 0)); }
 
 /* Deep Blue: search a few moves, then score the positions with rules
- * The scores are invented; the opponent is assumed to answer with its best reply. */
+ * The scores are invented; the opponent is assumed to answer with its best reply.
+ * Colours rate a score for us: green good (1 and more), yellow even (0 to 1), red bad. */
 const LEAVES = [[0.5, -1.0, 0.8], [0.6, 0.4, 1.2], [2.0, -3.0, 0.1]];
 const fmt = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+const rate = (c, v) => (v >= 1 ? c.green : v >= 0 ? c.yellow : c.red);
 const BLUE_CAPTIONS = [
   "search only a few moves ahead, not to the end of the game",
   "rules written by grandmasters score every position where the search stops",
@@ -151,20 +264,21 @@ function figBlue(step) {
   const lines = [], nodes = [], labels = [];
   kids.forEach((kx, i) => {
     const onPath = step >= 3 && i === best;
-    lines.push(d.line(root[0], root[1], kx, ky, { color: onPath ? c.yellow : c.light, width: onPath ? 4 : 2 }));
+    lines.push(d.line(root[0], root[1], kx, ky, { color: onPath ? c.blue : c.light, width: onPath ? 6 : 2 }));
     LEAVES[i].forEach((v, j) => {
       const lx = kx - 150 + j * 150;
       lines.push(d.line(kx, ky, lx, ly, { color: c.light, width: 2 }));
       nodes.push(`<circle cx="${lx}" cy="${ly}" r="14" fill="${c.bg}" stroke="${c.light}" stroke-width="3"/>`);
       // score box: "−3.0" has 4 characters × 32 × 0.6 = 77, box 120 wide
-      if (step >= 1) nodes.push(d.box(lx - 60, ly + 40, 120, 64, fmt(v), { border: c.gray, size: 32, mono: true }));
+      if (step >= 1) nodes.push(d.box(lx - 60, ly + 40, 120, 64, fmt(v), { border: rate(c, v), color: rate(c, v), size: 32, mono: true, width: 3 }));
     });
-    nodes.push(`<circle cx="${kx}" cy="${ky}" r="18" fill="${c.bg}" stroke="${onPath ? c.yellow : c.white}" stroke-width="4"/>`);
+    nodes.push(`<circle cx="${kx}" cy="${ky}" r="18" fill="${c.bg}" stroke="${onPath ? c.blue : c.white}" stroke-width="4"/>`);
     if (step >= 2) {
+      // the worst case beside the move, on the side away from the line to the root:
+      // left of the first move, right of the other two, above the lines to the leaves
       const worst = Math.min(...LEAVES[i]);
-      // on a box filled with the background, so that the line to the root passes behind the value;
-      // "−3.0" has 4 × 48 × 0.6 = 115 characters' width, box 140
-      labels.push(d.box(kx + 28, ky - 34, 140, 68, fmt(worst), { border: null, size: 48, mono: true, color: onPath ? c.yellow : c.white }));
+      labels.push(d.label(i === 0 ? kx - 36 : kx + 36, 0, fmt(worst),
+        { size: 48, mono: true, anchor: i === 0 ? "end" : "start", centerY: ky - 40, color: rate(c, worst) }));
     }
   });
   nodes.push(`<circle cx="${root[0]}" cy="${root[1]}" r="18" fill="${c.white}"/>`);
@@ -181,22 +295,72 @@ function showBlue(slide, step) { put("fig-blue", figBlue(step || 0)); }
 function figSpam() {
   const c = C();
   return d.svg(1680, 270,
-    d.ipo(40, "an email", "is_spam()", "yes or no", { x: 110, monoBox: true }),
-    d.label(940, 0, "which rules would you write?", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
+    d.ipo(40, "an email", "is_spam()", "yes or no", { x: IPO_X, monoBox: true }),
+    d.label(840, 0, "which rules would you write?", { size: 32, color: c.gray, anchor: "middle", centerY: 235 }));
 }
 
-/* four images, the measured share of orange pixels and the rule's answer (share > 0.3) */
-const FRUIT = [
-  { img: "orange", share: 0.976, truth: true },
-  { img: "basketball", share: 0.844, truth: false },
-  { img: "peeled", share: 0.058, truth: true },
-  { img: "green", share: 0.0, truth: true },
+/* three rules and the email that breaks each: the email flies in, the rule
+ * appears next to it, and with the next rule the email drops onto a pile.
+ * The part that triggers the rule is marked in yellow. */
+const MAILS = [
+  { rule: '"free" in the text → spam', from: "your bank", subject: "free transfers from today on", body: "all transfers are now free of charge.", mark: ["subject", "free"] },
+  { rule: 'three "!" or more → spam', from: "a friend", subject: "you passed!!! congrats!!!", body: "let's celebrate tonight!", mark: ["subject", "!!!"] },
+  { rule: "unknown sender → spam", from: "new.colleague@yourcompany.com", subject: "hello from your new colleague", body: "i start in your team on monday.", mark: ["from", "new.colleague@yourcompany.com"] },
 ];
-function figOranges(step) {
+// card 720 × 250 at x 920, y 70 (centre 1280, 195); the pile below it around y 490
+const CARD = { x: 920, y: 70, w: 720, h: 250 };
+const PILE = [[-110, 300, -7], [10, 290, 5], [110, 305, -3]];
+function mailCard(c, m) {
+  const { x, y, w, h } = CARD;
+  const rows = { from: { x: x + 92, cy: y + 52, color: c.gray }, subject: { x: x + 36, cy: y + 130, color: c.white }, body: { x: x + 36, cy: y + 195, color: c.light } };
+  const parts = [`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${c.bg}" stroke="${c.light}" stroke-width="3"/>`,
+    d.icon(x + 36, y + 32, 40, ICON.mail, { color: c.gray })];
+  // marks first, so that the text lies on them: every occurrence of the trigger
+  const [field, word] = m.mark, r = rows[field], text = m[field];
+  for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + word.length))
+    parts.push(d.highlight(r.x + textWidth(text.slice(0, i), 32), textWidth(word, 32), r.cy, 32, { color: c.yellow }));
+  for (const k of ["from", "subject", "body"]) parts.push(d.label(rows[k].x, 0, m[k], { size: 32, color: rows[k].color, centerY: rows[k].cy }));
+  return parts.join("");
+}
+function drawMails() {
+  const el = $("fig-mails");
+  if (!el) return;
+  const c = C();
+  const rules = MAILS.map((m, i) => grp(`rule-${i}`, d.label(0, 0, m.rule, { size: 32, mono: true, color: c.white, centerY: 140 + i * 110 })));
+  el.innerHTML = d.svg(1680, 620,
+    d.label(0, 0, "rule", { size: 32, color: c.gray, centerY: 40 }),
+    ...rules, ...MAILS.map((m, i) => grp(`mail-${i}`, mailCard(c, m))));
+  const a = d.anim("fig-mails"), cx = CARD.x + CARD.w / 2, cy = CARD.y + CARD.h / 2;
+  MAILS.forEach((m, i) => a.set(`mail-${i}`, { x: 900, opacity: 0 }));
+  MAILS.forEach((m, i) => {
+    const items = [];
+    if (i > 0) {
+      const [dx, dy, rot] = PILE[i - 1];
+      items.push(a.par(a.move(`mail-${i - 1}`, dx, dy, { dur: 900 }), a.scale(`mail-${i - 1}`, 0.4, { dur: 900 }), a.rotate(`mail-${i - 1}`, rot, { dur: 900 }),
+        a.color(`rule-${i - 1}`, "gray", { part: "text", dur: 600 })));
+    }
+    items.push(a.par(a.show(`rule-${i}`, { dur: 500 }), a.show(`mail-${i}`, { dur: 500 }), a.move(`mail-${i}`, -900, 0, { dur: 900, ease: "out" })));
+    a.step(...items);
+  });
+  return [cx, cy];
+}
+
+/* the oranges: images with the measured share of orange pixels and the rule's answer (share > 0.3) */
+const FRUIT = {
+  orange: { img: "orange", share: 0.961, truth: true },
+  peeled: { img: "peeled", share: 0.069, truth: true },
+  green: { img: "green", share: 0.0, truth: true },
+  bowl: { img: "bowl", share: 0.104, truth: true },
+  bw: { img: "bw", share: 0.0, truth: true },
+  basketball: { img: "basketball", share: 0.826, truth: false },
+  pumpkin: { img: "pumpkin", share: 0.911, truth: false },
+  cone: { img: "cone", share: 0.583, truth: false },
+};
+function figOranges(names, step) {
   const c = C();
   const parts = [];
-  FRUIT.forEach((f, i) => {
-    const cx = 210 + i * 420;
+  names.forEach((n, i) => {
+    const f = FRUIT[n], cx = 840 + (i - (names.length - 1) / 2) * 420;
     parts.push(`<image href="img/${f.img}.png" x="${cx - 150}" y="0" width="300" height="300"/>`);
     if (step >= 1) {
       parts.push(d.label(cx, 0, `${Math.round(f.share * 100)} % orange`, { size: 32, color: c.light, anchor: "middle", centerY: 345 }));
@@ -207,7 +371,12 @@ function figOranges(step) {
   });
   return d.svg(1680, 545, ...parts);
 }
-function showOranges(slide, step) { put("fig-oranges", figOranges(step || 0)); }
+const ORANGE_MISSES = ["peeled", "green", "bowl", "bw"];
+const ORANGE_FALSE = ["basketball", "pumpkin", "cone"];
+// the question and the rule: the first orange alone, large
+function figOrangeBig() { return d.svg(1680, 520, '<image href="img/orange.png" x="580" y="0" width="520" height="520"/>'); }
+function showOrangeMisses(slide, step) { put("fig-orange-misses", figOranges(ORANGE_MISSES, step || 0)); }
+function showOrangeFalse(slide, step) { put("fig-orange-false", figOranges(ORANGE_FALSE, step || 0)); }
 
 /* the digit 3 against a template, pixel by pixel; match = shared pixels / pixels in either.
  * All three are a 3, so the rule is right only where it says "3". */
@@ -249,6 +418,11 @@ function figDigit(step) {
 }
 function showDigit(slide, step) { put("fig-digit", figDigit(step || 0)); }
 
+/* thirty 3s from the MNIST test set, white on black (img/mnist-threes.png, 1580 × 460) */
+function figMnist() {
+  return d.svg(1680, 460, '<image href="img/mnist-threes.png" x="50" y="0" width="1580" height="460" style="image-rendering: pixelated"/>');
+}
+
 /* ELIZA: the dialog from the book, translated */
 const ELIZA = [
   ["you", "i am fighting with my brother."],
@@ -281,16 +455,17 @@ function figFlip(step) {
   const c = C();
   const top = step >= 3 ? "trained model" : step >= 1 ? "?" : "rules written by a person";
   const wires = [], rows = [], labels = [];
-  rows.push(d.ipo(40, "input", top, "output", { x: 110, color: step >= 3 ? c.yellow : undefined }));
-  if (step >= 2) rows.push(d.ipo(360, "inputs and\noutputs", "learning algorithm", "trained\nmodel", { x: 110 }));
+  rows.push(d.ipo(40, "input", top, "output", { x: IPO_X, color: step >= 3 ? c.yellow : undefined }));
+  if (step >= 2) rows.push(d.ipo(360, "inputs and\noutputs", "learning algorithm", "trained\nmodel", { x: IPO_X }));
   if (step >= 3) {
-    // from the trained model below up into the box above (x 690 … 1190): right angles only, the arrow ends at the box edge (y 170)
-    wires.push(d.line(1490, 372, 1490, 300, { color: c.yellow, width: 3 }));
-    wires.push(d.line(1490, 300, 1100, 300, { color: c.yellow, width: 3 }));
-    wires.push(d.arrow(1100, 300, 1100, 176, { color: c.yellow, width: 3, head: 16 }));
+    // from the trained model below (centre 1390) up into the box above (590 … 1090): right angles only,
+    // the arrow ends at the box edge (y 170)
+    wires.push(d.line(1390, 372, 1390, 300, { color: c.yellow, width: 3 }));
+    wires.push(d.line(1390, 300, 1000, 300, { color: c.yellow, width: 3 }));
+    wires.push(d.arrow(1000, 300, 1000, 176, { color: c.yellow, width: 3, head: 16 }));
   }
-  if (FLIP_CAPTIONS[step]) // caption left of the yellow path: the longest one ≈ 55 × 32 × 0.5 = 880, centred at 560 it ends at 1000 < 1100
-    labels.push(d.label(560, 0, FLIP_CAPTIONS[Math.min(step, 3)], { size: 32, color: c.gray, anchor: "middle", centerY: 255 }));
+  if (FLIP_CAPTIONS[step]) // caption left of the yellow path: the longest ≈ 55 × 32 × 0.5 = 880, centred at 470 it ends at 910 < 1000
+    labels.push(d.label(470, 0, FLIP_CAPTIONS[Math.min(step, 3)], { size: 32, color: c.gray, anchor: "middle", centerY: 255 }));
   return d.svg(1680, 510, ...wires, ...rows, ...labels);
 }
 function showFlip(slide, step) { put("fig-flip", figFlip(step || 0)); }
@@ -360,10 +535,14 @@ function showNest(slide, step) { put("fig-nest", figNest(step || 0)); }
 function showNestExamples(slide, step) { put("fig-nest-examples", figNest(2, (step || 0) + 1)); }
 
 /* ------------------------------------------------------------------ */
-/* static drawings, written once                                        */
+/* static and animated drawings, written once                           */
 /* ------------------------------------------------------------------ */
-// deck.js runs at the end of the body, before stagekit.js: the slides exist already
+// deck.js runs at the end of the body, after anim.js and before stagekit.js: the slides exist already
 put("fig-temp", figTemp());
+put("fig-sort-problem", figSortProblem());
+put("fig-orange-one", figOrangeBig());
 put("fig-chess", figChess());
 put("fig-spam", figSpam());
+put("fig-mnist", figMnist());
 put("fig-eliza", figEliza());
+if (window.draw.anim) { drawModel(); drawSort(); drawMails(); }

@@ -10,7 +10,7 @@ objectives:
   intro: "This lesson shows you where written rules carry a program and where learning from data takes over, and afterwards you can:"
   goals:
     - "describe a program as input, processing and output, and explain what it means that the processing follows rules a person wrote down"
-    - "explain with chess why a problem can be made entirely of easy rules and still be too big to compute, and how Deep Blue got around this"
+    - "explain with chess why knowing the easy rules of a problem is not enough to find a good move, and how Deep Blue got around this"
     - "show with examples such as spam, oranges and handwritten digits why rules fail at exceptions, and why expert systems failed at maintenance"
     - "explain how machine learning turns the schema around, and distinguish training data, learning algorithm, trained model, training and inference"
     - "compute by hand how a spam filter that counts words decides about a new email"
@@ -56,19 +56,34 @@ inside, it consists of **rules**, instructions a person wrote down.
 
 ![An input on the left, an arrow into a box labeled rules, an arrow to an output on the right. Below the box: written down by a person.](media/schema.en.svg "The processing follows rules that a person wrote down.")
 
-A simple rule converts degrees Celsius to degrees Fahrenheit:
-`f = c × 9 / 5 + 32`. It holds for every input, −40 °C as well as 100 °C, and
-anyone can check why a result comes out. Nobody needs examples for it. A set
-of rules that solves a problem step by step is an **algorithm**. Selection
-sort is one: find the smallest number, swap it to the front, and repeat with
-the rest. The list 9, 5, 2, 1, 4, 7 is sorted after five passes, and the same
-rule sorts every other list as well.
+Some problems can be solved with a simple formula. Degrees Celsius become
+degrees Fahrenheit with `f = 9/5 · c + 32`, which holds for every input,
+−40 °C as well as 100 °C, and anyone can check why a result comes out. Nobody
+needs examples for it.
+
+A set of rules that solves a problem step by step is an **algorithm**.
+Selection sort is one, and written as pseudocode, half program and half
+plain language, it takes three lines:
+
+```text
+for each position, from left to right:
+    find the smallest number from here on
+    swap it with the number at this position
+```
+
+The list 9, 5, 2, 1, 4, 7 is sorted after five passes, and the same three
+lines sort every other list as well. Rules like these are part of everyday
+life, too: in the app of a smart home you set up automations such as "if the
+sun sets, turn on the outdoor lights" or "if the room reaches 21 °C, turn the
+heating off". They work as long as the world is as clear-cut as the rule.
 
 ## Too big for rules alone
 
 Chess is made of rules entirely: how each piece moves, what check and mate
 are. A program that lists all legal moves of a position is a programming
-exercise. The hard question is which of these moves is best, and the obvious
+exercise, but knowing the rules does not make a good player: they say which
+moves are allowed, not which one is good. The hard question is which of these
+moves is best, and the obvious
 answer, to compute every sequence of moves to the end of the game, fails
 because every move multiplies the possibilities.
 
@@ -85,7 +100,7 @@ the positions at that limit with rules written by grandmasters, which judged
 things like material and the safety of the king. Special chips let it score
 about 200 million positions per second (Überschär 2026, p. 34).
 
-![A small game tree: from the root three moves, each with three replies. The replies are scored +0.5, −1.0, +0.8 under the left move, +0.6, +0.4, +1.2 under the middle move and +2.0, −3.0, +0.1 under the right move. Each move carries the worst score of its replies, −1.0, +0.4 and −3.0, and the path to the middle move is highlighted.](media/deep-blue.en.svg "For each move, assume the reply that is worst for you, then play the move whose worst case is best; the scores are made up.")
+![A small game tree: from the root three moves, each with three replies. The replies are scored +0.5, −1.0, +0.8 under the left move, +0.6, +0.4, +1.2 under the middle move and +2.0, −3.0, +0.1 under the right move. Scores of 1 and more are green, scores from 0 to 1 yellow and negative scores red. Each move carries the worst score of its replies, −1.0, +0.4 and −3.0, and the path to the middle move is highlighted.](media/deep-blue.en.svg "For each move, assume the reply that is worst for you, then play the move whose worst case is best; the scores are made up.")
 
 The tree above shows the idea on a tiny scale with made-up scores. For each
 of its moves, the program assumes that the opponent answers with the reply
@@ -114,22 +129,36 @@ of rules about suspicious wording that nobody can keep track of (Überschär
 
 Images fare no better. A rule for "is there an orange in the image?" could
 count the orange pixels and say "orange" when more than 30 % of the object is
-orange. Measured on four pictures from the slides, with orange meaning a hue
-between 15° and 45° and saturation and brightness of at least 50 %, the rule
-gets one of four right:
+orange. Measured on the eight pictures from the slides, with orange meaning a
+hue between 15° and 45° and saturation and brightness of at least 50 %, the
+rule gets only the first one right. It misses oranges that are peeled, unripe,
+hidden in a bowl or photographed in black and white, and it takes orange
+things for oranges:
 
 | Picture | Orange pixels | The rule says | Right? |
 |---|---:|---|---|
-| an orange | 98 % | orange | yes |
-| a basketball | 84 % | orange | no |
-| a peeled orange | 6 % | no orange | no |
+| an orange | 96 % | orange | yes |
+| a peeled orange | 7 % | no orange | no |
 | a green orange | 0 % | no orange | no |
+| an orange in a fruit bowl | 10 % | no orange | no |
+| an orange in black and white | 0 % | no orange | no |
+| a basketball | 83 % | orange | no |
+| a pumpkin | 91 % | orange | no |
+| a traffic cone | 58 % | orange | no |
 
-A rule for the handwritten digit 3 that compares an image pixel by pixel with
-a template does no better. Here a match is the number of white pixels both
+Handwriting is the next case. Deutsche Post lets you buy postage on your
+phone and write a short code by hand on the envelope instead of a stamp, and
+in the sorting center a machine has to read that code. A rule for the
+handwritten digit 3 that compares an image pixel by pixel with a template does
+no better than the orange rule. Here a match is the number of white pixels both
 images share, divided by the number of pixels that are white in either.
 
 ![Three grids of 7 by 9 pixels, each showing a 3: the template, the same 3 shifted one pixel to the right, and a 3 with a flat top. Below them 100 % match with the answer 3 and a check mark, 22 % match with the answer no 3 and a cross, and 71 % match with the answer no 3 and a cross. Below all: rule: if at least 80 % of the pixels match the template, it is a 3.](media/digit-three.en.svg "All three images show a 3, but the template rule recognizes only the template itself.")
+
+Real handwriting is far messier than these three grids. The MNIST collection
+of 70,000 handwritten digits, for decades the standard test for reading
+digits, contains a thousand 3s in its test set alone: slanted, thick, thin,
+open, closed and with flourishes. No template covers them all.
 
 The textbook tells the same story with a cat (Überschär 2026, p. 54). A rule
 might say that a cat has pointed ears, four legs and a tail, and a cat curled
@@ -141,7 +170,10 @@ rules; this observation is known as Moravec's paradox (Überschär 2026, p. 31).
 
 In the 1970s and 1980s, **expert systems** were the most successful kind of
 AI, and they consisted of rules. MYCIN from Stanford diagnosed blood
-infections with about 600 if-then rules and was as accurate as specialists in
+infections with about 600 if-then rules, such as "if the stain is
+gram-positive, the shape is coccus and the cells grow in chains, then the
+organism is streptococcus, with certainty 0.7" (shortened after Davis,
+Buchanan and Shortliffe 1977), and was as accurate as specialists in
 studies, yet it was never used in a clinic. A new pathogen or a patient who
 did not fit the pattern brought it to its limits, and every change needed
 expensive experts (Überschär 2026, pp. 32, 49–50). XCON configured computers
@@ -153,8 +185,13 @@ at their logic; they fail at keeping up with a world full of exceptions.
 The same holds for language. ELIZA, written by Joseph Weizenbaum in 1966,
 played a psychotherapist with about two dozen rules: it looked for keywords
 such as "brother" and answered with a matching phrase, or it turned the
-sentence into a question (Überschär 2026, p. 29). A modern chat model has no
-rule of this kind written down at all.
+sentence into a question (Überschär 2026, p. 29). Weizenbaum's own paper
+describes how the keywords and templates work and is short enough to read in
+one sitting:
+
+![The paper on ELIZA](item:eliza-weizenbaum-1966)
+
+A modern chat model has no rule of this kind written down at all.
 
 ## Learning the rules from data
 
@@ -257,5 +294,5 @@ desk.
 - Michael H. Überschär: *Basiswissen Künstliche Intelligenz*, Springer 2026, the sections on the two worlds of AI and on the terms AI, machine learning and deep learning (pp. 48–53), and chapter 2 on the history from Turing to ChatGPT (pp. 25–45).
 - Claude E. Shannon: [Programming a Computer for Playing Chess](https://doi.org/10.1080/14786445008521796), *Philosophical Magazine* 41 (314), 1950, with the estimate of 10¹²⁰ possible games.
 - [OEIS A048987](https://oeis.org/A048987): the number of possible chess games after each move, counted exactly.
-- Joseph Weizenbaum: [ELIZA – a computer program for the study of natural language communication between man and machine](https://doi.org/10.1145/365153.365168), *Communications of the ACM* 9 (1), 1966.
+- Joseph Weizenbaum: [[eliza-weizenbaum-1966|ELIZA – a computer program for the study of natural language communication between man and machine]], *Communications of the ACM* 9 (1), 1966.
 - [Teachable Machine](https://teachablemachine.withgoogle.com/): train an image model in the browser from a few dozen photos of your own and watch it classify new ones.
