@@ -1,9 +1,12 @@
 // A dataset item points with `file:` to a CSV in knowledge/media/datasets/,
-// which the site serves under /media/datasets/. The page offers it for
-// download with its size, rows and columns, measured here at build time,
-// and with the lines that load it in R and in Python.
+// which the site serves under /media/datasets/. A large CSV may lie there
+// packed with gzip (.csv.gz): readr and pandas read it as it is, and the
+// download shrinks to a fraction (MNIST: 18 MB to 2 MB, Nicolas 2026-12-08).
+// The page offers it for download with its size, rows and columns, measured
+// here at build time, and with the lines that load it in R and in Python.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 /** Where the file of a dataset item lies; items live in knowledge/content/<id>. */
 export const datasetPath = (itemDir, file) => join(itemDir, '..', '..', 'media', 'datasets', file);
@@ -15,10 +18,11 @@ export function datasetInfo(itemDir, file) {
   const path = datasetPath(itemDir, file);
   if (measured.has(path)) return measured.get(path);
   let info;
-  if (!/^[\w.-]+\.csv$/.test(file)) info = { error: 'expected the name of a .csv file in media/datasets/' };
+  if (!/^[\w.-]+\.csv(\.gz)?$/.test(file)) info = { error: 'expected the name of a .csv or .csv.gz file in media/datasets/' };
   else if (!existsSync(path)) info = { error: `media/datasets/${file} does not exist` };
   else {
-    const text = readFileSync(path, 'utf8');
+    const bytes = readFileSync(path);
+    const text = (file.endsWith('.gz') ? gunzipSync(bytes) : bytes).toString('utf8');
     let rows = 0;
     let columns = 1;
     let quoted = false;
@@ -39,7 +43,7 @@ export function datasetInfo(itemDir, file) {
     R's own format and keeps the types of the columns, factors with the order
     of their levels included, which a CSV loses (Nicolas, 2026-11-09). */
 export function rdsFile(itemDir, file) {
-  const rds = file.replace(/\.csv$/, '.rds');
+  const rds = file.replace(/\.csv(\.gz)?$/, '.rds');
   return rds !== file && existsSync(datasetPath(itemDir, rds)) ? rds : null;
 }
 
@@ -59,7 +63,7 @@ export function loadingCode(file, rds = null, rdsComment = '') {
 
 /** The name a table goes by when it is read from `file`: the file's name as an R name. */
 export function tableName(file) {
-  return file.replace(/\.csv$/, '').replace(/[^\w]/g, '_').replace(/^(\d)/, 'd_$1');
+  return file.replace(/\.csv(\.gz)?$/, '').replace(/[^\w]/g, '_').replace(/^(\d)/, 'd_$1');
 }
 
 /**

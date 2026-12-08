@@ -9,7 +9,7 @@ summary: >-
 authors: [Yann LeCun, Corinna Cortes, Christopher J. C. Burges]
 year: 1998
 license: CC BY-SA 3.0
-file: mnist_test.csv
+file: mnist_test.csv.gz
 level: 1
 duration: 10
 topics: [learning-from-data]
@@ -38,8 +38,10 @@ fail at reading digits: the test set alone contains 1,010 threes, slanted,
 thick, thin, open, closed and with flourishes. A program that learns from
 examples reaches over 99 % correct answers on the same test set.
 
-The file here holds the 10,000 test digits; the 60,000 training digits
-would make a file of about 110 MB. For a first model of your own, the test
+The file here holds the 10,000 test digits, packed with gzip from 18 MB to
+2 MB; `read_csv()` in R and `pd.read_csv()` in Python read it as it is,
+without unpacking it first. The 60,000 training digits would make a CSV
+file of about 110 MB. For a first model of your own, the test
 digits are enough: split them into a part to learn from and a part to check
 with.
 
@@ -75,7 +77,7 @@ the grid from the bottom up, which is why the rows are turned around first.
 ```r static
 library(readr)
 
-mnist_test <- read_csv("mnist_test.csv")
+mnist_test <- read_csv("mnist_test.csv.gz")
 
 digit <- matrix(unlist(mnist_test[1, -1]), nrow = 28, byrow = TRUE)
 image(t(digit[28:1, ]), col = gray.colors(256, start = 0, end = 1), axes = FALSE)

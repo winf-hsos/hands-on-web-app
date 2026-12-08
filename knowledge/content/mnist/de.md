@@ -27,8 +27,10 @@ Testdatensatz enthält 1.010 Dreien, schräge, dicke, dünne, offene,
 geschlossene und solche mit Schnörkeln. Ein Programm, das aus Beispielen
 lernt, erkennt auf demselben Testdatensatz über 99 % richtig.
 
-Die Datei hier enthält die 10.000 Testziffern; die 60.000 Trainingsziffern
-ergäben eine Datei von rund 110 MB. Für ein erstes eigenes Modell genügen
+Die Datei hier enthält die 10.000 Testziffern, mit gzip von 18 MB auf 2 MB
+gepackt; `read_csv()` in R und `pd.read_csv()` in Python lesen sie so, wie
+sie ist, ohne dass du sie vorher entpackst. Die 60.000 Trainingsziffern
+ergäben eine CSV-Datei von rund 110 MB. Für ein erstes eigenes Modell genügen
 die Testziffern: Teile sie in einen Teil zum Lernen und einen zum Prüfen.
 
 ## Die Spalten
@@ -64,7 +66,7 @@ werden die Zeilen vorher umgedreht.
 ```r static
 library(readr)
 
-mnist_test <- read_csv("mnist_test.csv")
+mnist_test <- read_csv("mnist_test.csv.gz")
 
 digit <- matrix(unlist(mnist_test[1, -1]), nrow = 28, byrow = TRUE)
 image(t(digit[28:1, ]), col = gray.colors(256, start = 0, end = 1), axes = FALSE)

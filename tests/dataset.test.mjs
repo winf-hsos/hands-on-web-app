@@ -65,3 +65,15 @@ test('a page works with the data sets its R boxes use, by any of their names, an
   // a name inside a longer one is not the name
   assert.deepEqual(datasetsUsed('```r\nmy_anscombe <- anscombe2\n```', { files }), []);
 });
+
+test('a CSV packed with gzip is measured unpacked and keeps the name of its table', async () => {
+  const { gzipSync } = await import('node:zlib');
+  const root = mkdtempSync(join(tmpdir(), 'dataset-'));
+  mkdirSync(join(root, 'media', 'datasets'), { recursive: true });
+  mkdirSync(join(root, 'content', 'sample'), { recursive: true });
+  writeFileSync(join(root, 'media', 'datasets', 'sample.csv.gz'), gzipSync('label,pixel1\n7,0\n2,255\n1,0\n'));
+  const info = datasetInfo(join(root, 'content', 'sample'), 'sample.csv.gz');
+  assert.deepEqual({ rows: info.rows, columns: info.columns }, { rows: 3, columns: 2 });
+  assert.match(loadingCode('sample.csv.gz').r, /\nsample <- read_csv\("sample.csv.gz"\)$/);
+  assert.equal(rdsFile(join(root, 'content', 'sample'), 'sample.csv.gz'), null);
+});
