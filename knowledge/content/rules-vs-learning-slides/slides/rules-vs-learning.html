@@ -259,7 +259,13 @@ then add the cable to the order</div>
     <div class="figure" id="fig-eliza"></div>
     <div class="punch"><span class="keep-case">ELIZA</span> looked for keywords and turned your sentence into a question, with about two dozen rules.</div>
     <div class="footnote">dialog after <span class="keep-case">Überschär</span>: <span class="keep-case">Basiswissen Künstliche Intelligenz</span>, 2026, p. 29 · <span class="keep-case">J. Weizenbaum: ELIZA, Communications of the ACM</span> 9 (1), 1966</div>
-    <aside class="notes">ELIZA von Joseph Weizenbaum spielte eine Psychotherapeutin. Sie suchte nach Schlüsselwörtern wie „Bruder“ und antwortete mit einer passenden Floskel, oder sie drehte den Satz in eine Frage um. Menschen führten trotzdem lange, persönliche Gespräche mit ihr; Weizenbaums Sekretärin bat ihn, den Raum zu verlassen. Ein heutiges Chatmodell hat dagegen keine einzige aufgeschriebene Regel: Alles, was es kann, hat es aus Texten gelernt. Wie das geht, ist der nächste Teil. Weizenbaums eigenes Paper von 1966 ist kurz und gut lesbar, es steht auf der Plattform bei dieser Lektion; das Buch verlinkt außerdem eine Nachbildung von ELIZA zum Ausprobieren (S. 29).</aside>
+    <aside class="notes">ELIZA von Joseph Weizenbaum spielte eine Psychotherapeutin. Sie suchte nach Schlüsselwörtern wie „Bruder“ und antwortete mit einer passenden Floskel, oder sie drehte den Satz in eine Frage um. Menschen führten trotzdem lange, persönliche Gespräche mit ihr; Weizenbaums Sekretärin bat ihn, den Raum zu verlassen. Weizenbaums eigenes Paper von 1966 ist kurz und gut lesbar, es steht auf der Plattform bei dieser Lektion. Auf der nächsten Folie reden wir selbst mit ihr.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>try it: talk with <span class="keep-case">ELIZA</span>, then change her rules</h2>
+    <div class="embed z125"><iframe src="demo/eliza.html" title="ELIZA with editable rules"></iframe></div>
+    <aside class="notes">Live-Moment: ELIZA mit einer gekürzten Fassung von Weizenbaums Skript DOCTOR, links das Gespräch, rechts das Skript. Erst zwei, drei Sätze aus dem Saal eintippen, etwa „I am unhappy“ oder „My mother takes care of me“, und jedes Mal die graue Zeile unter der Antwort lesen: welches Schlüsselwort gewonnen hat, welches Muster den Satz zerschnitten hat und welche Vorlage die Antwort baut. Ein Klick auf die Vorlage springt zu ihrer Zeile im Skript. Dann einen Satz ohne Schlüsselwort probieren, etwa über das Wetter: Sie weicht aus oder holt etwas aus dem Gedächtnis. Zum Schluss live eine Regel ergänzen, am Ende des Skripts: key: cat 20, decomp: * my cat *, reasmb: What do you feel when your cat (4)? Und dann „My cat ignores me“ eintippen. Die Antwort kommt aus genau dieser Zeile, und nichts davon ist gelernt. Ein heutiges Chatmodell hat dagegen keine einzige aufgeschriebene Regel: Alles, was es kann, hat es aus Texten gelernt. Wie das geht, ist der nächste Teil. Die Änderungen bleiben im Browser gespeichert; der Knopf „Back to the original“ stellt das Skript zurück.</aside>
   </section>
 
   <section class="slide checklist">
@@ -406,7 +412,7 @@ then add the cable to the order</div>
 <!-- order matters: deck.js before stagekit.js -->
 <script src="../../stagekit/draw.js?v=0.17.0-a35862"></script>
 <script src="../../stagekit/anim.js?v=0.17.0-a35862"></script>
-<script src="deck.js?v=20261208d"></script>
+<script src="deck.js?v=20261208e"></script>
 <script src="../../stagekit/stagekit.js?v=0.17.0-a35862"></script>
 </body>
 </html>

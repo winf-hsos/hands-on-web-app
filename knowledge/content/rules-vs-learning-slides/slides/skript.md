@@ -97,8 +97,11 @@ configured computers at DEC, saved 25 million dollars a year and grew from
 750 rules in 1980 to more than 2,500 in 1986, since every new product needed
 new rules (p. 32). ELIZA (1966) chatted with about two dozen rules that looked
 for keywords and turned a sentence into a question (p. 29); Weizenbaum
-describes it in his paper in *Communications of the ACM* 9 (1). A modern chat
-model has no rule written down at all.
+describes it in his paper in *Communications of the ACM* 9 (1). On the next
+slide we talk with a shortened version of his DOCTOR script: under every
+answer a line names the keyword, the pattern and the template that produced
+it, and a rule added live, such as one for "my cat", changes the answers at
+once. A modern chat model has no rule written down at all.
 
 The third thesis: for some problems, nobody can write down rules that work.
 

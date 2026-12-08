@@ -1,0 +1,134 @@
+/* ELIZA on a slide: the same demonstrator as on the platform
+   (src/client/eliza.js), laid out for the projector in the colours of the
+   deck (../theme.css): the conversation on the left, the script on the
+   right, both as tall as the frame. */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--white);
+  font: 16px/1.45 var(--font);
+}
+
+.eliza {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  height: 100vh;
+  padding: 14px 16px;
+}
+
+.eliza p { margin: 0; }
+
+.el-chat { display: flex; flex-direction: column; min-height: 0; }
+
+.el-log {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 12px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--gray-dark);
+  border-radius: 10px;
+}
+
+.el-log li { margin: 0 0 12px; }
+.el-person { text-align: right; }
+
+.el-who {
+  display: block;
+  font: 12px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.el-text {
+  display: inline-block;
+  max-width: 88%;
+  margin-top: 2px;
+  padding: 5px 11px;
+  border: 1px solid var(--gray-dark);
+  border-radius: 8px;
+  font-size: 18px;
+  text-align: left;
+}
+
+.el-eliza .el-text { font-family: var(--mono); border-color: var(--blue); }
+
+.el-why { margin-top: 4px; font: 12.5px/1.55 var(--mono); color: var(--gray); }
+.el-why b { color: var(--white); font-weight: normal; }
+
+.el-ref {
+  padding: 0 4px;
+  border: 1px solid var(--gray-dark);
+  border-radius: 4px;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+}
+
+.el-say { display: flex; gap: 8px; margin-top: 10px; }
+
+.el-input, .el-script {
+  border: 1px solid var(--gray-dark);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--white);
+}
+
+.el-input { flex: 1; min-width: 0; padding: 7px 10px; font: 17px var(--font); }
+.el-input:focus, .el-script:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+
+.button {
+  padding: 7px 14px;
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  background: none;
+  color: var(--blue);
+  font: 15px var(--font);
+  cursor: pointer;
+}
+
+.el-try { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.el-try .dg-note { color: var(--gray); font-size: 13px; }
+
+.el-chip {
+  padding: 2px 9px;
+  border: 1px solid var(--gray-dark);
+  border-radius: 14px;
+  background: none;
+  color: var(--gray-light);
+  font: 13px var(--mono);
+  cursor: pointer;
+}
+
+.el-chip:hover, .el-ref:hover { border-color: var(--blue); }
+
+.el-rules { display: flex; flex-direction: column; min-height: 0; }
+.el-rules > summary { cursor: pointer; color: var(--gray-light); font-size: 15px; }
+
+.el-script {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 150px);
+  margin-top: 8px;
+  padding: 8px 10px;
+  font: 14px/1.5 var(--mono);
+  resize: none;
+  tab-size: 2;
+}
+
+.el-status { min-height: 40px; margin-top: 6px; font-size: 13px; color: var(--gray); }
+.el-status[data-state='error'] { color: var(--red); }
+.el-status ul { margin: 2px 0 0; padding-left: 18px; }
+.el-warning { color: var(--yellow); }
+
+.el-end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+/* on the slide the hint and the syntax table would only crowd the script */
+.el-end .dg-note, .el-help { display: none; }

@@ -72,3 +72,11 @@ test('an edited script changes the answers at once', () => {
   assert.equal(r.text, 'Your cat ignores you?');
   assert.equal(r.trace.steps[0].reasmb.line, text.split('\n').length - 1);
 });
+
+test('the copies on the slide of rules-vs-learning-slides equal the platform code', async () => {
+  const { readFileSync } = await import('node:fs');
+  const deck = new URL('../knowledge/content/rules-vs-learning-slides/slides/demo/', import.meta.url);
+  for (const file of ['eliza.js', 'eliza-model.js', 'demo-frame.js']) {
+    assert.equal(readFileSync(new URL(file, deck), 'utf8'), readFileSync(new URL(`../src/client/${file}`, import.meta.url), 'utf8'), `${file}: copy it again from src/client/`);
+  }
+});
