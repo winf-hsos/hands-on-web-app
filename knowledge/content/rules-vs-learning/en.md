@@ -18,6 +18,7 @@ objectives:
 level: 1
 duration: 25
 topics: [learning-from-data, applying-ai]
+datasets: [mnist]
 relations:
   see_also: [a-brief-history-of-ai, a-language-model-by-counting, the-bitter-lesson]
 modules: [aai]
@@ -158,7 +159,11 @@ images share, divided by the number of pixels that are white in either.
 Real handwriting is far messier than these three grids. The [[mnist|MNIST collection]]
 of 70,000 handwritten digits, for decades the standard test for reading
 digits, contains a thousand 3s in its test set alone: slanted, thick, thin,
-open, closed and with flourishes. No template covers them all.
+open, closed and with flourishes. No template covers them all. The test set
+is here as a file of 10,000 digits, and its page explains the columns and
+shows how to draw a single digit in R:
+
+![The MNIST data set](item:mnist)
 
 The textbook tells the same story with a cat (Überschär 2026, p. 54). A rule
 might say that a cat has pointed ears, four legs and a tail, and a cat curled
