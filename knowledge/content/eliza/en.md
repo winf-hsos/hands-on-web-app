@@ -20,7 +20,7 @@ modules: [aai]
 areas: [ai]
 relations:
   see_also: [eliza-weizenbaum-1966, rules-vs-learning]
-status: draft
+status: published
 updated: 2026-12-08
 ---
 

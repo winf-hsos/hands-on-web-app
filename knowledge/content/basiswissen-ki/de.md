@@ -16,7 +16,7 @@ duration: 5
 topics: [ai-agents, language-models, representing-meaning, training-models, learning-from-data, applying-ai, consequences-of-ai]
 modules: [aai, psai]
 areas: [ai]
-status: draft
+status: published
 updated: 2026-12-08
 ---
 

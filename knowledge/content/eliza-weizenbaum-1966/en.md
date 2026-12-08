@@ -17,7 +17,7 @@ relations:
   see_also: [eliza, rules-vs-learning, a-brief-history-of-ai]
 modules: [aai]
 areas: [ai]
-status: draft
+status: published
 updated: 2026-12-08
 ---
 

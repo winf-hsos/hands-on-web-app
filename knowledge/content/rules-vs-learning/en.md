@@ -22,7 +22,7 @@ relations:
   see_also: [a-brief-history-of-ai, a-language-model-by-counting, the-bitter-lesson]
 modules: [aai]
 areas: [ai]
-status: draft
+status: published
 updated: 2026-12-08
 ---
 

@@ -12,6 +12,6 @@ duration: 30
 topics: [learning-from-data, applying-ai]
 modules: [aai]
 areas: [ai]
-status: draft
+status: published
 updated: 2026-12-08
 ---

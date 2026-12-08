@@ -14,7 +14,7 @@ relations:
 modules: [aai]
 areas: [ai]
 questions: [rl-001, rl-002, rl-003, rl-004, rl-005, rl-006, rl-007, rl-008, rl-009, rl-010]
-status: draft
+status: published
 updated: 2026-12-08
 ---
 
