@@ -64,11 +64,11 @@ updated: 2026-12-08
 
 ## In studies, the expert system MYCIN diagnosed blood infections as well as specialists. Why was it never used in clinics all the same? {#rl-005}
 
-- [ ] It had learned from wrong patient data.
+- [ ] It had learned false patterns from faulty patient data.
   > MYCIN learned nothing from data; it worked with about 600 if-then rules.
-- [ ] It needed several days of computing for each diagnosis.
+- [ ] It needed several days of computing time for every single diagnosis.
   > Computing time was not the reason; the problem were cases that did not fit the pattern.
-- [x] Cases outside its rules brought it to its limits, and every change needed experts to rewrite rules.
+- [x] Every change and every new case needed experts who rewrote rules.
   > Correct: rule systems rarely failed at their logic but at maintenance; on top came the open question of liability.
 - [ ] Its rules contradicted each other, so it gave random answers.
   > A rule system always answers the same for the same input; MYCIN was accurate in studies.

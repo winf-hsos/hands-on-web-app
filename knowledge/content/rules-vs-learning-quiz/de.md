@@ -54,11 +54,11 @@ based_on: 2026-12-08
 
 ## Das Expertensystem MYCIN diagnostizierte Blutinfektionen in Studien so gut wie Fachärzte. Warum wurde es trotzdem nie in Kliniken eingesetzt? {#rl-005}
 
-- [ ] Es hatte aus falschen Patientendaten gelernt.
+- [ ] Es hatte aus fehlerhaften Patientendaten falsche Zusammenhänge gelernt.
   > MYCIN lernte nichts aus Daten; es arbeitete mit rund 600 Wenn-Dann-Regeln.
-- [ ] Es brauchte für jede Diagnose mehrere Tage Rechenzeit.
+- [ ] Es brauchte für jede einzelne Diagnose mehrere Tage Rechenzeit.
   > Die Rechenzeit war nicht der Grund; das Problem waren Fälle, die nicht ins Schema passten.
-- [x] Fälle außerhalb seiner Regeln brachten es an seine Grenzen, und jede Änderung brauchte Fachleute, die Regeln umschrieben.
+- [x] Jede Änderung und jeder neue Fall brauchte Fachleute, die Regeln umschrieben.
   > Richtig: Regelsysteme scheiterten selten an der Logik, sondern an der Pflege; dazu kam die ungeklärte Haftung.
 - [ ] Seine Regeln widersprachen sich, sodass es zufällige Antworten gab.
   > Ein Regelsystem antwortet bei gleicher Eingabe immer gleich; MYCIN war in Studien treffsicher.
