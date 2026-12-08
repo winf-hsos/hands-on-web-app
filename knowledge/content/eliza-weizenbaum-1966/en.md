@@ -14,7 +14,7 @@ level: 2
 duration: 30
 topics: [applying-ai]
 relations:
-  see_also: [rules-vs-learning, a-brief-history-of-ai]
+  see_also: [eliza, rules-vs-learning, a-brief-history-of-ai]
 modules: [aai]
 areas: [ai]
 status: draft
@@ -75,4 +75,6 @@ fluent language, but they get there in opposite ways: ELIZA through a
 list of keywords and rules that a person wrote down and anyone can inspect, a
 chat model through billions of numbers learned from text, which nobody
 wrote and nobody can read off. The lesson
-[[rules-vs-learning|Rules vs. learning]] puts the two side by side.
+[[rules-vs-learning|Rules vs. learning]] puts the two side by side, and in
+[[eliza|ELIZA with editable rules]] you can talk with the DOCTOR script
+yourself, see which rule produced each answer and change the rules.

@@ -7138,6 +7138,229 @@ details.callout[open] > summary::before {
   }
 }
 
+/* ELIZA with editable rules (client/eliza.js): the conversation on top, in a
+   window of fixed height that scrolls, so that nothing below it moves while
+   ELIZA answers; under every answer a small line on why. Below it the script
+   as text in a monospace field, with its state and the syntax to look up. */
+.eliza {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+
+.prose .eliza p {
+  margin: 0;
+}
+
+.el-log {
+  height: 22rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--paper-2);
+}
+
+.prose .el-log li {
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.prose .el-log li::before {
+  content: none;
+}
+
+.el-person {
+  text-align: right;
+}
+
+.el-who {
+  display: block;
+  font: 600 0.7rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--quiet);
+}
+
+.el-text {
+  display: inline-block;
+  max-width: 85%;
+  margin-top: 0.15rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.6rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  text-align: left;
+}
+
+.el-eliza .el-text {
+  font-family: var(--mono);
+  border-color: var(--accent);
+}
+
+.el-why {
+  margin-top: 0.3rem;
+  font: 0.75rem/1.5 var(--mono);
+  color: var(--quiet);
+}
+
+.el-why b {
+  color: var(--ink);
+}
+
+.el-ref {
+  display: inline;
+  padding: 0 0.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  background: var(--paper);
+  color: var(--accent-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.el-ref:hover,
+.el-ref:focus-visible {
+  border-color: var(--accent);
+}
+
+.el-say {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.el-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem var(--sans);
+}
+
+.el-input:focus,
+.el-script:focus {
+  outline: 2px solid var(--accent);
+  border-color: var(--accent);
+}
+
+.el-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.prose .el-try .dg-note {
+  margin: 0 0.15rem 0 0;
+}
+
+.el-chip {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: none;
+  color: var(--ink);
+  font: 0.8rem var(--mono);
+  cursor: pointer;
+}
+
+.el-chip:hover,
+.el-chip:focus-visible {
+  border-color: var(--accent);
+}
+
+.el-rules {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.el-rules > summary,
+.el-help > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.el-script {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 20rem;
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.85rem/1.5 var(--mono);
+  resize: vertical;
+  tab-size: 2;
+}
+
+.el-status {
+  min-height: 2.6rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--quiet);
+}
+
+.el-status[data-state='error'] {
+  color: var(--error);
+}
+
+.prose .el-status ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.prose .el-status li {
+  margin: 0;
+}
+
+.el-warning {
+  color: var(--warn);
+}
+
+.el-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.el-end .dg-note {
+  flex: 1 1 16rem;
+}
+
+.el-help {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.el-syntax {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.el-syntax td {
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  border-top: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.el-syntax td:first-child {
+  white-space: nowrap;
+}
+
 /* The drift simulator (client/drift-simulator.js): the sweep as a canvas with
    the sender's slots on top and the receiver's sampling points below, then
    the sent and the received line as rows of colored squares, five figures,

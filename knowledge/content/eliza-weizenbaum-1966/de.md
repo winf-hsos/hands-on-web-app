@@ -67,4 +67,6 @@ eine Liste von Schlüsselwörtern und Regeln, die ein Mensch aufgeschrieben
 hat und die jeder einsehen kann, ein Chatmodell über Milliarden von Zahlen,
 die aus Texten gelernt sind, die niemand geschrieben hat und niemand ablesen
 kann. Die Lektion [[rules-vs-learning|Regeln oder Lernen]] stellt beides
-nebeneinander.
+nebeneinander, und in [[eliza|ELIZA mit änderbaren Regeln]] kannst du dich
+selbst mit dem Skript DOCTOR unterhalten, sehen, welche Regel jede Antwort
+erzeugt hat, und die Regeln ändern.

@@ -191,6 +191,10 @@ one sitting:
 
 ![The paper on ELIZA](item:eliza-weizenbaum-1966)
 
+In [[eliza|ELIZA with editable rules]] you can talk with a shortened
+version of Weizenbaum's script, see under every answer which keyword,
+pattern and template produced it, and write rules of your own.
+
 A modern chat model has no rule of this kind written down at all.
 
 ## Learning the rules from data

@@ -240,6 +240,7 @@ const scriptsFor = (body) =>
     body.includes('data-distinguishability-lab') && 'distinguishability-lab',
     body.includes('data-gate-lab') && 'gate-lab',
     body.includes('data-drift-simulator') && 'drift-simulator',
+    body.includes('data-eliza') && 'eliza',
     body.includes('data-next-word') && 'next-word',
     body.includes('data-word-guess') && 'word-guess',
     body.includes('data-meaning-map') && 'meaning-map',
