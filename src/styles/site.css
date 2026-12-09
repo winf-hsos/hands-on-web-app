@@ -56,11 +56,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #15202b;
-    --paper-2: #1c2a37;
-    --ink: #e6edf3;
-    --quiet: #93a1af;
-    --rule: #2a3a4a;
+    --paper: #141516;
+    --paper-2: #1e1f21;
+    --ink: #ebebec;
+    --quiet: #9ea1a5;
+    --rule: #2f3134;
     --accent-ink: #5cc6f2;
     --done: #3fcf86;
     --tok-keyword: #5cc6f2;
@@ -72,11 +72,11 @@
   }
 }
 :root[data-theme='dark'] {
-  --paper: #15202b;
-  --paper-2: #1c2a37;
-  --ink: #e6edf3;
-  --quiet: #93a1af;
-  --rule: #2a3a4a;
+  --paper: #141516;
+  --paper-2: #1e1f21;
+  --ink: #ebebec;
+  --quiet: #9ea1a5;
+  --rule: #2f3134;
   --accent-ink: #5cc6f2;
   --done: #3fcf86;
   --tok-keyword: #5cc6f2;
@@ -3443,12 +3443,12 @@ details.callout[open] > summary::before {
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .model {
-    --model-colour: #8794a2;
+    --model-colour: #8f9296;
   }
 }
 
 :root[data-theme='dark'] .model {
-  --model-colour: #8794a2;
+  --model-colour: #8f9296;
 }
 
 /* --- slide decks --------------------------------------------------------------- */
@@ -8238,16 +8238,16 @@ details.callout[open] > summary::before {
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --gray-light: #b6bec6;
-    --gray-dark: #3a4b5c;
+    --gray-light: #bdbfc2;
+    --gray-dark: #46494d;
     --green: #3fcf86;
     --yellow: #ffd23f;
     --red: #ff4d6d;
   }
 }
 :root[data-theme='dark'] {
-  --gray-light: #b6bec6;
-  --gray-dark: #3a4b5c;
+  --gray-light: #bdbfc2;
+  --gray-dark: #46494d;
   --green: #3fcf86;
   --yellow: #ffd23f;
   --red: #ff4d6d;
