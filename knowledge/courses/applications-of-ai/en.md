@@ -15,7 +15,7 @@ sections:
   - title: { de: Sprachmodelle, en: Language models }
     items: [open-models, next-token-prediction, a-map-of-meaning, a-language-model-by-counting, the-bitter-lesson, reasoning]
   - title: { de: Wie Maschinen lernen, en: How machines learn }
-    items: [rules-vs-learning, eliza]
+    items: [rules-vs-learning, eliza, thermal-image]
   - title: { de: Anwendungen und Folgen, en: Applications and consequences }
     items: []
 status: published

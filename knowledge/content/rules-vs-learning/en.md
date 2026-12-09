@@ -298,7 +298,8 @@ learning methods won out in the long run is the subject of
 Back to the thermal camera from the beginning: a rule like "warm means a
 person" breaks at the first warm mug, while a learned model takes its rules
 from examples, such as thermal images with a person, a mug, a hand or an empty
-desk.
+desk. With [[thermal-image]] you try the rule on a real thermal camera and
+collect such images yourself.
 
 ![Quiz: Rules vs. learning](item:rules-vs-learning-quiz)
 
