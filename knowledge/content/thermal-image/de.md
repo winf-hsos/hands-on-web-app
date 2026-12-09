@@ -35,6 +35,9 @@ Warum es diese beiden Wege gibt, erklärt die Lektion [[rules-vs-learning]].
 
 - Die Anwendung hinter dem Knopf am Ende dieser Seite. Sie läuft in Chrome
   oder Edge, weil nur diese Browser über USB mit einem Gerät sprechen können.
+  Unter „Schritt für Schritt“ führt sie dich mit diesem Text daneben durch
+  das Experiment und zeigt nur die Fenster, die ein Schritt braucht, während
+  „Alle Fenster“ alles auf einmal zeigt.
 - Einen Master Brick mit dem Thermal Imaging Bricklet von Tinkerforge, das
   80 × 60 Pixel etwa achtmal pro Sekunde sieht. Steck ihn an deinen Rechner
   und klick in der Anwendung auf „Gerät verbinden“. Meldet die Seite, dass

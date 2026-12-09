@@ -44,7 +44,10 @@ these two ways.
 ## What you need
 
 - The app behind the button at the end of this page. It runs in Chrome or
-  Edge, because only these browsers can talk to a device over USB.
+  Edge, because only these browsers can talk to a device over USB. Under
+  "Step by step" it guides you through the experiment with this text beside
+  it and shows only the windows each step needs, while "All windows" shows
+  everything at once.
 - A Master Brick with the Thermal Imaging Bricklet by Tinkerforge, which
   sees 80 × 60 pixels about eight times a second. Plug it into your computer
   and click "Connect device" in the app. If the page says that another
