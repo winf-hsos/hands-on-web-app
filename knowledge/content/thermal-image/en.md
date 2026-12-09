@@ -5,24 +5,26 @@ title: "Thermal camera: who or what is there?"
 summary: >-
   With a thermal camera you first write rules that decide whether someone is
   there and what it is, then let k nearest neighbors learn the same from
-  labeled images, and compare both on test images.
+  labeled images, ask a vision language model on your own computer, and
+  compare all three on test images.
 objectives:
-  intro: "In this experiment you try both ways of making a machine decide, rules and learning, on the same thermal images, and afterwards you can:"
+  intro: "In this experiment you try three ways of making a machine decide, rules, learning from your own examples and asking a pretrained language model, on the same thermal images, and afterwards you can:"
   goals:
     - "read a thermal image as a grid of 80 × 60 temperatures and describe it with a few features, such as the number of warm pixels"
     - "write rules that decide whether a living being is in front of the camera, and show with examples where they fail"
     - "explain why rules that tell a person, a hand, a mug and an empty desk apart get harder with every class"
     - "explain how k nearest neighbors decides from labeled examples, and why training and test images must be kept apart"
     - "compare rules and k nearest neighbors on the same test images with the accuracy and a confusion matrix"
-    - "read a Python function classify(pixels) that decides with rules or with k nearest neighbors, and change it"
+    - "ask a vision language model in LM Studio about thermal images with a prompt, and show how the prompt changes the result"
+    - "read a Python function classify(pixels) that decides with rules, with k nearest neighbors or with a language model, and change it"
 url: https://code.hands-on-computer-science.de/apps/thermal-image/
 level: 1
-duration: 90
+duration: 120
 topics: [learning-from-data, applying-ai]
 modules: [aai]
 areas: [ai]
 relations:
-  see_also: [rules-vs-learning, eliza]
+  see_also: [rules-vs-learning, eliza, lm-studio]
 status: published
 updated: 2026-12-09
 ---
@@ -32,8 +34,9 @@ question: is someone there? A thermal camera seems made for it, because it
 delivers a temperature for every pixel, and people are warmer than walls,
 desks and chairs. In this experiment you build such a detector from rules,
 then try to tell what is in front of the camera, which is much harder with
-rules, and finally let a simple learning method take over, which decides
-from examples instead of rules. Behind each way there is a Python function
+rules, then let a simple learning method take over, which decides from
+examples instead of rules, and finally ask a language model that has never
+seen your camera. Behind each way there is a Python function
 `classify(pixels)` that you can read and change, so you see the idea and its
 code side by side. The lesson [[rules-vs-learning]] explains why there are
 these two ways.
@@ -50,8 +53,10 @@ these two ways.
 - Things to hold in front of the camera: a mug of hot tea or coffee, your
   hand, and something warm that is not alive, such as a laptop or a phone
   charger.
+- For step 4, [[lm-studio]] with a model that reads images, such as Gemma 3
+  4B (about 3 GB).
 
-Work in pairs and plan 90 minutes. Without a camera you can try everything
+Work in pairs and plan 120 minutes. Without a camera you can try everything
 with made-up images at
 [code.hands-on-computer-science.de/apps/thermal-image/?demo](https://code.hands-on-computer-science.de/apps/thermal-image/?demo),
 where a person, a mug, a hand and an empty desk take turns every six seconds.
@@ -59,7 +64,8 @@ where a person, a mug, a hand and an empty desk take turns every six seconds.
 ## The image as numbers
 
 The app shows the live image with a color scale from cold (dark) to warm
-(light), and below it the lowest, the mean and the highest temperature.
+(light), and the window "Temperatures" shows the lowest, the mean and the
+highest temperature.
 Everything the rules in this experiment can look at is computed from the
 4800 temperatures of an image, with a threshold you set below the image: a
 pixel warmer than the threshold counts as warm.
@@ -91,8 +97,9 @@ ones visible.
 The table of rules starts with the motion detector everyone thinks of first:
 if enough pixels are warm, then a person is there, otherwise the desk is
 empty. How many are enough is left open with a "?", and until you enter a
-number the rule never holds. "Rules say" below the image shows what the
-table decides for the current image, and the row that decided lights up.
+number the rule never holds. "Rules say" in the window "Classification"
+shows what the table decides for the current image, and the row that
+decided lights up.
 
 3. Tick "Mark pixels above the threshold" and watch the number of warm
    pixels while you sit in front of the camera, lean back and leave. Write
@@ -169,8 +176,8 @@ far the temperatures lie apart on average. This distance in °C is shown
 under each neighbor.
 
 14. Switch "Capture as" to "Training" and take 20 images of each class,
-    varied in the same way as the test images. Watch "kNN says" and the
-    nearest neighbors on the right while you capture.
+    varied in the same way as the test images. Watch "kNN says" under
+    "Classification" and the nearest neighbors while you capture.
 15. Compare rules and kNN in the evaluation: both decide about the same test
     images.
 16. Change k between 1, 3, 5 and 7 and watch the accuracy.
@@ -199,6 +206,52 @@ under each neighbor.
 > the data, and with kNN you can no longer read off why it decided as it
 > did, only which images it found similar.
 
+## Step 4: asking a language model
+
+A vision language model has learned from a vast number of pictures with
+text, and you ask it in words. It has never seen your camera, your room or
+your mug, and it gets no training images from you. The app sends it the
+thermal image as a picture in the colors of the app, 320 × 240 pixels large,
+together with a prompt, and takes the first label the answer mentions. The
+model runs in LM Studio on your own computer, so no image leaves it.
+
+20. Start LM Studio, download a model that reads images, such as Gemma 3 4B,
+    start the server under "Developer" and turn on "Enable CORS" in its
+    settings. In the window "Language model", click "Load models" and choose
+    the model; if Chrome asks whether the page may access apps on this
+    device, allow it.
+21. Read the prompt, and look at the picture below it, which is what the
+    model gets. Then show the camera a person, a hand, the mug and the empty
+    desk, click "Ask" under "Classification" for each, and read the full
+    answer below the verdict.
+22. Click "Ask about the test images" in the evaluation, and write down the
+    accuracy and the classes the language model confuses.
+23. Change the prompt so that the model makes fewer mistakes, for instance by
+    saying what each label means, and ask about the test images again. Then
+    try another model or another color scale for the picture.
+24. Switch the language model from "Settings" to "Code". Find the line that
+    turns the image into a picture, the request to LM Studio and the line
+    that takes the label from the answer, and put the `classify` of kNN next
+    to it.
+25. Where was the language model better than kNN, and where not? What did it
+    need from you that kNN did not, and the other way round? Where is the
+    knowledge that decides, in the code of each?
+
+> [!SOLUTION]
+> The language model needs no training images, only a prompt, and on clear
+> images it is often right at once, because it has seen people, hands and
+> mugs in very many pictures. A thermal picture in false colors is unusual
+> for it, though, and the result depends on how you ask: a label such as
+> "leer" or "empty" says little until the prompt explains it, and one
+> sentence in the prompt can change more than ten new training images would
+> change for kNN. It is also slower, a fraction of a second up to several
+> seconds per image instead of a blink. In the code, its `classify` holds no
+> rule and no training image, only a request: the knowledge lies in the
+> parameters of the model, about four billion for Gemma 3 4B, which you can
+> neither read nor change, whereas the knowledge of kNN is your list
+> `training`. The catch of step 2 applies here as well, since you improved
+> the prompt while looking at the test images.
+
 ## Keeping the images
 
 The images stay in your browser until you delete them, also after a reload,
@@ -220,3 +273,6 @@ several groups.
    with other people?
 3. kNN compares the images pixel by pixel. What would a method need to
    recognize a person anywhere in the image and at any distance?
+4. The language model answers in words, and a different prompt gives a
+   different answer. What would you check before you let it switch the light
+   in a lecture hall?

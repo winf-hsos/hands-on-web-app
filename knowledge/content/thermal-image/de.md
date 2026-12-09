@@ -3,16 +3,18 @@ title: "Wärmebildkamera: Wer oder was ist da?"
 summary: >-
   Mit einer Wärmebildkamera schreibst du zuerst Regeln, die entscheiden, ob
   jemand da ist und was es ist, lässt dann k nächste Nachbarn dasselbe aus
-  Bildern mit Label lernen und vergleichst beide an Testbildern.
+  Bildern mit Label lernen, fragst ein Bild-Sprachmodell auf deinem eigenen
+  Rechner und vergleichst alle drei an Testbildern.
 objectives:
-  intro: "In diesem Experiment probierst du beide Wege, eine Maschine entscheiden zu lassen, Regeln und Lernen, an denselben Wärmebildern aus, und danach kannst du:"
+  intro: "In diesem Experiment probierst du drei Wege, eine Maschine entscheiden zu lassen, Regeln, Lernen aus eigenen Beispielen und das Fragen eines vortrainierten Sprachmodells, an denselben Wärmebildern aus, und danach kannst du:"
   goals:
     - "ein Wärmebild als Raster aus 80 × 60 Temperaturen lesen und mit wenigen Merkmalen beschreiben, etwa der Zahl der warmen Pixel"
     - "Regeln schreiben, die entscheiden, ob ein Lebewesen vor der Kamera ist, und an Beispielen zeigen, wo sie scheitern"
     - "erklären, warum Regeln, die Person, Hand, Tasse und leeren Tisch unterscheiden, mit jeder Klasse schwieriger werden"
     - "erklären, wie k nächste Nachbarn aus Beispielen mit Label entscheidet und warum Trainings- und Testbilder getrennt bleiben müssen"
     - "Regeln und k nächste Nachbarn an denselben Testbildern mit der Trefferquote und einer Konfusionsmatrix vergleichen"
-    - "eine Python-Funktion classify(pixels) lesen und ändern, die mit Regeln oder mit k nächsten Nachbarn entscheidet"
+    - "ein Bild-Sprachmodell in LM Studio mit einem Prompt nach Wärmebildern fragen und zeigen, wie der Prompt das Ergebnis verändert"
+    - "eine Python-Funktion classify(pixels) lesen und ändern, die mit Regeln, mit k nächsten Nachbarn oder mit einem Sprachmodell entscheidet"
 translation_of: en
 based_on: 2026-12-09
 ---
@@ -23,7 +25,8 @@ denn sie liefert für jedes Pixel eine Temperatur, und Menschen sind wärmer
 als Wände, Tische und Stühle. In diesem Experiment baust du einen solchen
 Melder aus Regeln, versuchst danach zu erkennen, was vor der Kamera ist, was
 mit Regeln deutlich schwieriger wird, und lässt zuletzt ein einfaches
-Lernverfahren übernehmen, das aus Beispielen statt aus Regeln entscheidet.
+Lernverfahren übernehmen, das aus Beispielen statt aus Regeln entscheidet,
+und fragst zuletzt ein Sprachmodell, das deine Kamera nie gesehen hat.
 Hinter jedem Weg steht eine Python-Funktion `classify(pixels)`, die du lesen
 und ändern kannst, sodass du die Idee und ihren Code nebeneinander siehst.
 Warum es diese beiden Wege gibt, erklärt die Lektion [[rules-vs-learning]].
@@ -41,8 +44,10 @@ Warum es diese beiden Wege gibt, erklärt die Lektion [[rules-vs-learning]].
 - Dinge, die du vor die Kamera hältst: eine Tasse heißen Tee oder Kaffee,
   deine Hand und etwas Warmes, das nicht lebt, etwa einen Laptop oder ein
   Handyladegerät.
+- Für Schritt 4 [[lm-studio]] mit einem Modell, das Bilder liest, etwa
+  Gemma 3 4B (etwa 3 GB).
 
-Arbeitet zu zweit und plant 90 Minuten ein. Ohne Kamera kannst du alles mit
+Arbeitet zu zweit und plant 120 Minuten ein. Ohne Kamera kannst du alles mit
 erfundenen Bildern ausprobieren, unter
 [code.hands-on-computer-science.de/apps/thermal-image/?demo](https://code.hands-on-computer-science.de/apps/thermal-image/?demo),
 wo sich Person, Tasse, Hand und leerer Tisch alle sechs Sekunden abwechseln.
@@ -50,8 +55,8 @@ wo sich Person, Tasse, Hand und leerer Tisch alle sechs Sekunden abwechseln.
 ## Das Bild als Zahlen
 
 Die Anwendung zeigt das Livebild mit einer Farbskala von kalt (dunkel) bis
-warm (hell) und darunter die niedrigste, die mittlere und die höchste
-Temperatur. Alles, was die Regeln in diesem Experiment betrachten können,
+warm (hell), und das Fenster „Temperaturen“ zeigt die niedrigste, die
+mittlere und die höchste Temperatur. Alles, was die Regeln in diesem Experiment betrachten können,
 wird aus den 4800 Temperaturen eines Bildes berechnet, mit einer Schwelle,
 die du unter dem Bild einstellst: Ein Pixel, das wärmer ist als die Schwelle,
 gilt als warm.
@@ -84,8 +89,8 @@ Teil des Bildes, deshalb sind seine Balken weit höher als alle anderen;
 Die Regeltabelle beginnt mit dem Bewegungsmelder, an den alle zuerst denken:
 Wenn genug Pixel warm sind, dann ist eine Person da, sonst ist der Tisch
 leer. Wie viele genug sind, steht als „?“ offen, und bis du eine Zahl
-einträgst, stimmt die Regel nie. „Regeln sagen“ unter dem Bild zeigt, was
-die Tabelle für das aktuelle Bild entscheidet, und die Zeile, die
+einträgst, stimmt die Regel nie. „Regeln sagen“ im Fenster „Klassifikation“
+zeigt, was die Tabelle für das aktuelle Bild entscheidet, und die Zeile, die
 entschieden hat, leuchtet auf.
 
 3. Kreuz „Pixel über der Schwelle markieren“ an und beobachte die Zahl der
@@ -174,7 +179,7 @@ unter jedem Nachbarn.
 
 14. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
     auf, so abwechslungsreich wie die Testbilder. Beobachte beim Aufnehmen
-    „kNN sagt“ und die nächsten Nachbarn rechts.
+    „kNN sagt“ unter „Klassifikation“ und die nächsten Nachbarn.
 15. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
     dieselben Testbilder.
 16. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
@@ -204,6 +209,55 @@ unter jedem Nachbarn.
 > Sammeln der Daten, und bei kNN kannst du nicht mehr ablesen, warum es so
 > entschieden hat, nur welche Bilder es ähnlich fand.
 
+## Schritt 4: ein Sprachmodell fragen
+
+Ein Bild-Sprachmodell hat aus einer riesigen Menge von Bildern mit Text
+gelernt, und du fragst es mit Worten. Es hat deine Kamera, deinen Raum und
+deine Tasse nie gesehen, und es bekommt von dir keine Trainingsbilder. Die
+Anwendung schickt ihm das Wärmebild als Grafik in den Farben der Anwendung,
+320 × 240 Pixel groß, zusammen mit einem Prompt, und nimmt das erste Label,
+das die Antwort nennt. Das Modell läuft in LM Studio auf deinem eigenen
+Rechner, kein Bild verlässt ihn.
+
+20. Starte LM Studio, lade ein Modell herunter, das Bilder liest, etwa
+    Gemma 3 4B, starte unter „Developer“ den Server und schalte in seinen
+    Einstellungen „Enable CORS“ ein. Klick im Fenster „Sprachmodell“ auf
+    „Modelle laden“ und wähl das Modell; fragt Chrome, ob die Seite auf Apps
+    auf diesem Gerät zugreifen darf, erlaube es.
+21. Lies den Prompt und sieh dir die Grafik darunter an, die das Modell
+    bekommt. Zeig der Kamera dann eine Person, eine Hand, die Tasse und den
+    leeren Tisch, klick jeweils unter „Klassifikation“ auf „Fragen“ und lies
+    die ganze Antwort unter dem Urteil.
+22. Klick in der Auswertung auf „Testbilder fragen“ und schreib die
+    Trefferquote auf und die Klassen, die das Sprachmodell verwechselt.
+23. Ändere den Prompt so, dass das Modell weniger Fehler macht, etwa indem
+    er sagt, was jedes Label bedeutet, und frag die Testbilder noch einmal.
+    Probier danach ein anderes Modell oder eine andere Farbskala für die
+    Grafik.
+24. Stell das Sprachmodell von „Einstellungen“ auf „Code“ um. Such die
+    Zeile, die das Bild in eine Grafik verwandelt, die Anfrage an LM Studio
+    und die Zeile, die das Label aus der Antwort nimmt, und leg das
+    `classify` von kNN daneben.
+25. Wo war das Sprachmodell besser als kNN, und wo nicht? Was brauchte es
+    von dir, was kNN nicht brauchte, und umgekehrt? Wo steckt im Code
+    jeweils das Wissen, das entscheidet?
+
+> [!SOLUTION]
+> Das Sprachmodell braucht keine Trainingsbilder, nur einen Prompt, und bei
+> klaren Bildern liegt es oft sofort richtig, weil es Menschen, Hände und
+> Tassen auf sehr vielen Bildern gesehen hat. Eine Grafik in Falschfarben ist
+> für es aber ungewohnt, und das Ergebnis hängt davon ab, wie du fragst: Ein
+> Label wie „leer“ sagt wenig, bis der Prompt es erklärt, und ein Satz im
+> Prompt kann mehr verändern, als zehn neue Trainingsbilder bei kNN
+> verändern würden. Es ist auch langsamer, ein Bruchteil einer Sekunde bis
+> mehrere Sekunden je Bild statt eines Augenblicks. Im Code enthält sein
+> `classify` keine Regel und kein Trainingsbild, nur eine Anfrage: Das
+> Wissen steckt in den Parametern des Modells, etwa vier Milliarden bei
+> Gemma 3 4B, die du weder lesen noch ändern kannst, während das Wissen von
+> kNN deine Liste `training` ist. Der Haken aus Schritt 2 gilt auch hier,
+> denn du hast den Prompt verbessert, während du auf die Testbilder geschaut
+> hast.
+
 ## Die Bilder behalten
 
 Die Bilder bleiben in deinem Browser, bis du sie löschst, auch nach einem
@@ -225,3 +279,6 @@ Rechner weiterzumachen oder die Bilder mehrerer Gruppen zusammenzulegen.
    mit anderen Personen funktionieren?
 3. kNN vergleicht die Bilder Pixel für Pixel. Was bräuchte ein Verfahren, um
    eine Person überall im Bild und in jedem Abstand zu erkennen?
+4. Das Sprachmodell antwortet mit Worten, und ein anderer Prompt gibt eine
+   andere Antwort. Was würdest du prüfen, bevor du es das Licht im Hörsaal
+   schalten lässt?
