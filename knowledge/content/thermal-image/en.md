@@ -21,7 +21,7 @@ modules: [aai]
 areas: [ai]
 relations:
   see_also: [rules-vs-learning, eliza]
-status: draft
+status: published
 updated: 2026-12-09
 ---
 
