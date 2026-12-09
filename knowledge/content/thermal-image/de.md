@@ -68,22 +68,27 @@ gilt als warm.
 ## Schritt 1: ein Bewegungsmelder aus Regeln
 
 Die Regeltabelle beginnt mit dem Bewegungsmelder, an den alle zuerst denken:
-Wenn mehr als 300 Pixel warm sind, dann ist eine Person da, sonst ist der
-Tisch leer. „Regeln sagen“ unter dem Bild zeigt, was die Tabelle für das
-aktuelle Bild entscheidet, und die Zeile, die entschieden hat, leuchtet auf.
+Wenn genug Pixel warm sind, dann ist eine Person da, sonst ist der Tisch
+leer. Wie viele genug sind, steht als „?“ offen, und bis du eine Zahl
+einträgst, stimmt die Regel nie. „Regeln sagen“ unter dem Bild zeigt, was
+die Tabelle für das aktuelle Bild entscheidet, und die Zeile, die
+entschieden hat, leuchtet auf.
 
-2. Beobachte die Entscheidung, während du vor der Kamera sitzt, dich
-   zurücklehnst, weggehst, die Tasse ins Bild hältst, nur deine Hand zeigst
-   und die Kamera auf den Laptop richtest. Kreuz „Pixel über der Schwelle
-   markieren“ an, um zu sehen, welche Pixel als warm zählen.
-3. Ändere die Schwelle unter dem Bild und die Zahl 300 in der Regel, bis der
-   Melder für dich und für den leeren Tisch richtig antwortet. Schreib die
-   Fälle auf, in denen er noch falsch antwortet.
-4. Behebe so viele dieser Fälle wie möglich mit „+ und“, das einer Zeile eine
+2. Kreuz „Pixel über der Schwelle markieren“ an und beobachte die Zahl der
+   warmen Pixel, während du vor der Kamera sitzt, dich zurücklehnst und
+   weggehst. Schreib auf, wie viele Pixel mit dir im Bild warm sind und wie
+   viele ohne dich.
+3. Trag in der Regel statt des „?“ eine Pixelzahl ein und ändere sie und die
+   Schwelle unter dem Bild, bis der Melder für dich und für den leeren Tisch
+   richtig antwortet.
+4. Halt jetzt die Tasse ins Bild, zeig nur deine Hand und richte die Kamera
+   auf den Laptop. Schreib die Fälle auf, in denen der Melder falsch
+   antwortet.
+5. Behebe so viele dieser Fälle wie möglich mit „+ und“, das einer Zeile eine
    Bedingung hinzufügt, oder mit „+ Zeile“, das eine Zeile hinzufügt. Die
    Zeilen werden von oben geprüft, und die erste, deren Bedingungen alle
    stimmen, entscheidet.
-5. Was hat deinen Melder getäuscht, und warum? Was hat eine Hand für die
+6. Was hat deinen Melder getäuscht, und warum? Was hat eine Hand für die
    Kamera mit einer Person gemeinsam, und was eine Tasse Tee mit einer Hand?
 
 > [!SOLUTION]
@@ -104,22 +109,22 @@ Tabelle sagen, was vor der Kamera ist: eine Person, eine Hand, eine Tasse
 oder ein leerer Tisch. Um zu sehen, wie gut deine Regeln sind, nimmst du
 zuerst Testbilder auf, die beiseite bleiben und nur zum Prüfen dienen.
 
-6. Stell „Aufnehmen als“ auf „Test“, wähl das Label „Person“ und drück für
+7. Stell „Aufnehmen als“ auf „Test“, wähl das Label „Person“ und drück für
    jedes Bild, das du behalten willst, die Leertaste. Nimm von jeder der vier
    Klassen fünf Bilder auf und wechsle dabei ab: verschiedene Abstände,
    verschiedene Stellen im Bild, verschiedene Personen, die Tasse voll und
    halb leer.
-7. Erweitere die Tabelle so, dass sie alle vier Labels geben kann. Die
+8. Erweitere die Tabelle so, dass sie alle vier Labels geben kann. Die
    Auswertung unter den Regeln zeigt, wie viele Testbilder deine Regeln
    richtig erkannt haben, und eine Konfusionsmatrix, deren Zeilen die
    tatsächlichen Labels sind und deren Spalten die Labels, die die Regeln
    gegeben haben.
-8. Verbessere die Regeln, bis du nicht mehr weiterkommst, und schreib die
+9. Verbessere die Regeln, bis du nicht mehr weiterkommst, und schreib die
    beste Trefferquote auf und die Paare von Klassen, die deine Regeln noch
    verwechseln.
-9. Welche Paare waren am schwierigsten, und wie viele Bedingungen hast du
-   gebraucht? Was würde mit deinen Regeln in einem anderen Raum, bei einem
-   anderen Abstand oder mit einer anderen Person passieren?
+10. Welche Paare waren am schwierigsten, und wie viele Bedingungen hast du
+    gebraucht? Was würde mit deinen Regeln in einem anderen Raum, bei einem
+    anderen Abstand oder mit einer anderen Person passieren?
 
 > [!SOLUTION]
 > Person und Hand sind meist das schwierigste Paar, weil beides Haut mit
@@ -143,16 +148,16 @@ Pixel, jedes der Mittelwert eines Blocks von 4 × 4, und berechnet, wie weit
 die Temperaturen im Mittel auseinanderliegen. Dieser Abstand in °C steht
 unter jedem Nachbarn.
 
-10. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
+11. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
     auf, so abwechslungsreich wie die Testbilder. Beobachte beim Aufnehmen
     „kNN sagt“ und die nächsten Nachbarn rechts.
-11. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
+12. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
     dieselben Testbilder.
-12. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
-13. Such ein Testbild, das kNN falsch erkennt, klick es in der Galerie an,
+13. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
+14. Such ein Testbild, das kNN falsch erkennt, klick es in der Galerie an,
     damit es links erscheint, und sieh dir seine nächsten Nachbarn an. Warum
     lagen sie näher als die Bilder der richtigen Klasse?
-14. Wo war kNN besser als deine Regeln, und wo nicht? Was musstest du für
+15. Wo war kNN besser als deine Regeln, und wo nicht? Was musstest du für
     kNN leisten, was bei den Regeln nicht nötig war, und umgekehrt?
 
 > [!SOLUTION]

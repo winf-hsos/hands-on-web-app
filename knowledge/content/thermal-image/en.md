@@ -76,21 +76,23 @@ pixel warmer than the threshold counts as warm.
 ## Step 1: a motion detector made of rules
 
 The table of rules starts with the motion detector everyone thinks of first:
-if more than 300 pixels are warm, then a person is there, otherwise the desk
-is empty. "Rules say" below the image shows what the table decides for the
-current image, and the row that decided lights up.
+if enough pixels are warm, then a person is there, otherwise the desk is
+empty. How many are enough is left open with a "?", and until you enter a
+number the rule never holds. "Rules say" below the image shows what the
+table decides for the current image, and the row that decided lights up.
 
-2. Watch the decision while you sit in front of the camera, lean back, leave,
-   hold the mug into the image, show only your hand and point the camera at
-   the laptop. Tick "Mark pixels above the threshold" to see which pixels
-   count as warm.
-3. Change the threshold below the image and the number 300 in the rule until
-   the detector answers right for you and for the empty desk. Write down the
-   cases in which it still answers wrong.
-4. Fix as many of these cases as you can with "+ and", which adds a condition
+2. Tick "Mark pixels above the threshold" and watch the number of warm
+   pixels while you sit in front of the camera, lean back and leave. Write
+   down how many pixels are warm with you in the image and how many without.
+3. Enter a number of pixels in the rule instead of the "?", and change it and
+   the threshold below the image until the detector answers right for you
+   and for the empty desk.
+4. Now hold the mug into the image, show only your hand and point the camera
+   at the laptop. Write down the cases in which the detector answers wrong.
+5. Fix as many of these cases as you can with "+ and", which adds a condition
    to a row, or with "+ row", which adds a row. The rows are tried from the
    top, and the first one whose conditions all hold decides.
-5. Which things fooled your detector, and why? What does a hand have in
+6. Which things fooled your detector, and why? What does a hand have in
    common with a person for the camera, and what does a mug of tea have in
    common with a hand?
 
@@ -111,19 +113,19 @@ what is in front of the camera: a person, a hand, a mug or an empty desk. To
 see how good your rules are, you first take test images, which stay aside
 and are only used for checking.
 
-6. Switch "Capture as" to "Test", pick the label "person" and press the space
+7. Switch "Capture as" to "Test", pick the label "person" and press the space
    bar for every image you want to keep. Take five images of each of the four
    classes, and vary them: different distances, different places in the
    image, different people, the mug full and half empty.
-7. Extend the table so that it can give all four labels. The evaluation
+8. Extend the table so that it can give all four labels. The evaluation
    below the rules shows how many test images your rules got right, and a
    confusion matrix whose rows are the actual labels and whose columns are
    the labels the rules gave.
-8. Improve the rules until you no longer make progress, and write down the
+9. Improve the rules until you no longer make progress, and write down the
    best accuracy and the pairs of classes that your rules still confuse.
-9. Which pairs were the hardest, and how many conditions did you need? What
-   would happen to your rules in another room, at another distance or with
-   another person?
+10. Which pairs were the hardest, and how many conditions did you need? What
+    would happen to your rules in another room, at another distance or with
+    another person?
 
 > [!SOLUTION]
 > Person and hand are usually the hardest pair, because both are skin at the
@@ -145,16 +147,16 @@ both to 20 × 15 pixels, each the mean of a block of 4 × 4, and computes how
 far the temperatures lie apart on average. This distance in °C is shown
 under each neighbor.
 
-10. Switch "Capture as" to "Training" and take 20 images of each class,
+11. Switch "Capture as" to "Training" and take 20 images of each class,
     varied in the same way as the test images. Watch "kNN says" and the
     nearest neighbors on the right while you capture.
-11. Compare rules and kNN in the evaluation: both decide about the same test
+12. Compare rules and kNN in the evaluation: both decide about the same test
     images.
-12. Change k between 1, 3, 5 and 7 and watch the accuracy.
-13. Find a test image that kNN gets wrong, click it in the gallery to show it
+13. Change k between 1, 3, 5 and 7 and watch the accuracy.
+14. Find a test image that kNN gets wrong, click it in the gallery to show it
     on the left, and look at its nearest neighbors. Why were they closer than
     the images of the right class?
-14. Where was kNN better than your rules, and where not? What did you have to
+15. Where was kNN better than your rules, and where not? What did you have to
     do for kNN that you did not have to do for the rules, and the other way
     round?
 
