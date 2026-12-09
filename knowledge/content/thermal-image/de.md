@@ -1,66 +1,191 @@
 ---
 title: "Wärmebildkamera: Wer oder was ist da?"
 summary: >-
-  Du siehst das Livebild einer Wärmebildkamera, probierst die Regel „genug
-  warme Pixel heißt Person“ mit einer eigenen Schwelle aus und sammelst
-  Wärmebilder mit Label, aus denen stattdessen ein Modell lernen kann.
+  Mit einer Wärmebildkamera schreibst du zuerst Regeln, die entscheiden, ob
+  jemand da ist und was es ist, lässt dann k nächste Nachbarn dasselbe aus
+  Bildern mit Label lernen und vergleichst beide an Testbildern.
 objectives:
-  intro: "Mit dieser Anwendung prüfst du eine geschriebene Regel an einer Wärmebildkamera und sammelst Daten für eine gelernte, und danach kannst du:"
+  intro: "In diesem Experiment probierst du beide Wege, eine Maschine entscheiden zu lassen, Regeln und Lernen, an denselben Wärmebildern aus, und danach kannst du:"
   goals:
-    - "ein Wärmebild als Raster aus 80 × 60 Temperaturen lesen und darin die wärmsten und kältesten Stellen finden"
-    - "die Schwelle der Regel einstellen und mit einer Tasse, einer Hand oder einem Laptop zeigen, wo sie falsch entscheidet"
-    - "Wärmebilder mit Label für mehrere Klassen sammeln, sodass jede Klasse genug Beispiele hat"
-    - "die Bilder als CSV herunterladen und beschreiben, wie eine Zeile der Tabelle ein Bild beschreibt"
+    - "ein Wärmebild als Raster aus 80 × 60 Temperaturen lesen und mit wenigen Merkmalen beschreiben, etwa der Zahl der warmen Pixel"
+    - "Regeln schreiben, die entscheiden, ob ein Lebewesen vor der Kamera ist, und an Beispielen zeigen, wo sie scheitern"
+    - "erklären, warum Regeln, die Person, Hand, Tasse und leeren Tisch unterscheiden, mit jeder Klasse schwieriger werden"
+    - "erklären, wie k nächste Nachbarn aus Beispielen mit Label entscheidet und warum Trainings- und Testbilder getrennt bleiben müssen"
+    - "Regeln und k nächste Nachbarn an denselben Testbildern mit der Trefferquote und einer Konfusionsmatrix vergleichen"
 translation_of: en
 based_on: 2026-12-09
 ---
 
-Eine Wärmebildkamera liefert für jedes Pixel eine Temperatur und sonst
-nichts. Die Kamera in dieser Anwendung ist das Thermal Imaging Bricklet von
-Tinkerforge, das 80 × 60 Pixel etwa achtmal pro Sekunde sieht. Die Anwendung
-zeigt sein Bild live im Browser, sodass du sofort prüfen kannst, ob eine
-geschriebene Regel erkennt, was vor der Kamera ist, und sie sammelt die
-Beispiele, aus denen stattdessen ein Modell lernen kann. Warum es beide Wege
-gibt, erklärt die Lektion [[rules-vs-learning]].
+Ein Bewegungsmelder, der das Licht einschaltet, muss nur eine Frage
+beantworten: Ist jemand da? Eine Wärmebildkamera scheint dafür wie gemacht,
+denn sie liefert für jedes Pixel eine Temperatur, und Menschen sind wärmer
+als Wände, Tische und Stühle. In diesem Experiment baust du einen solchen
+Melder aus Regeln, versuchst danach zu erkennen, was vor der Kamera ist, was
+mit Regeln deutlich schwieriger wird, und lässt zuletzt ein einfaches
+Lernverfahren übernehmen, das aus Beispielen statt aus Regeln entscheidet.
+Warum es diese beiden Wege gibt, erklärt die Lektion [[rules-vs-learning]].
 
 ## Was du brauchst
 
-Die Anwendung läuft in Chrome oder Edge, weil nur diese Browser über USB mit
-einem Gerät sprechen können. Steck den Master Brick mit der Kamera an deinen
-Rechner, öffne die Anwendung mit dem Knopf unten und klick auf „Gerät
-verbinden“. Meldet die Seite, dass ein anderes Programm das Gerät belegt, ist
-es fast immer der Brick Daemon; stopp ihn so, wie die Seite es beschreibt,
-und die Anwendung verbindet sich von selbst, sobald das Gerät frei ist. Ohne
-Kamera kannst du alles mit erfundenen Bildern ausprobieren, unter
+- Die Anwendung hinter dem Knopf am Ende dieser Seite. Sie läuft in Chrome
+  oder Edge, weil nur diese Browser über USB mit einem Gerät sprechen können.
+- Einen Master Brick mit dem Thermal Imaging Bricklet von Tinkerforge, das
+  80 × 60 Pixel etwa achtmal pro Sekunde sieht. Steck ihn an deinen Rechner
+  und klick in der Anwendung auf „Gerät verbinden“. Meldet die Seite, dass
+  ein anderes Programm das Gerät belegt, ist es fast immer der Brick Daemon;
+  stopp ihn so, wie die Seite es beschreibt, und die Anwendung verbindet sich
+  von selbst, sobald das Gerät frei ist.
+- Dinge, die du vor die Kamera hältst: eine Tasse heißen Tee oder Kaffee,
+  deine Hand und etwas Warmes, das nicht lebt, etwa einen Laptop oder ein
+  Handyladegerät.
+
+Arbeitet zu zweit und plant 90 Minuten ein. Ohne Kamera kannst du alles mit
+erfundenen Bildern ausprobieren, unter
 [code.hands-on-computer-science.de/apps/thermal-image/?demo](https://code.hands-on-computer-science.de/apps/thermal-image/?demo),
 wo sich Person, Tasse, Hand und leerer Tisch alle sechs Sekunden abwechseln.
 
-## Die Regel
+## Das Bild als Zahlen
 
-Die erste Idee kommt sofort: Sind genug Pixel wärmer als 30 °C, sitzt jemand
-vor der Kamera. Die Anwendung zählt diese Pixel in jedem Bild und markiert
-sie grün, wenn du „Pixel über der Schwelle markieren“ ankreuzt. Ändere die
-Schwelle und beobachte die Zahl, während du vor der Kamera sitzt, eine Tasse
-Tee ins Bild hältst, nur deine Hand zeigst oder die Kamera auf einen Laptop
-richtest. Eine Regel, die eine Zahl wie „mehr als 300 Pixel“ braucht, muss
-für alle diese Fälle zugleich stimmen, und du merkst schnell, ob es eine
-solche Zahl gibt.
+Die Anwendung zeigt das Livebild mit einer Farbskala von kalt (dunkel) bis
+warm (hell) und darunter die niedrigste, die mittlere und die höchste
+Temperatur. Alles, was die Regeln in diesem Experiment betrachten können,
+wird aus den 4800 Temperaturen eines Bildes berechnet, mit einer Schwelle,
+die du unter dem Bild einstellst: Ein Pixel, das wärmer ist als die Schwelle,
+gilt als warm.
 
-## Daten zum Lernen
+| Merkmal | Was es misst |
+|---|---|
+| Pixel warm | wie viele der 4800 Pixel wärmer sind als die Schwelle |
+| Maximum | die Temperatur des wärmsten Pixels in °C |
+| Mittel | die mittlere Temperatur aller Pixel in °C |
+| Breite warm | die Breite in Pixeln des Rechtecks um alle warmen Pixel |
+| Höhe warm | die Höhe in Pixeln desselben Rechtecks |
 
-Ein gelerntes Modell nimmt seine Regeln aus Beispielen. Wähl ein Label wie
-Person, Tasse, Hand oder leer, oder tipp ein eigenes, und drück für jedes
-Bild, das du behalten willst, die Leertaste. Die Anwendung zählt die Bilder
-je Label, sodass du siehst, ob jede Klasse genug davon hat; 20 bis 30 je
-Klasse sind ein guter Anfang. Nimm verschiedene Bilder auf, mit
-unterschiedlichem Abstand, an anderen Stellen und mit anderen Personen, denn
-ein Modell lernt nur, was die Beispiele zeigen. Die Bilder bleiben in deinem
-Browser, bis du sie löschst, auch nach einem Neuladen, und ein Klick auf ein
-Bild zeigt es groß.
+1. Verbinde die Kamera, setz dich davor und fahr mit der Maus über das Bild,
+   um einzelne Temperaturen abzulesen. Such die wärmste Stelle deines
+   Gesichts und vergleich sie mit der Temperatur deiner Hand und der Tasse.
 
-„CSV herunterladen“ speichert alle Bilder als Tabelle mit einer Zeile je
-Bild. Die erste Spalte enthält das Label, die zweite den Zeitpunkt der
-Aufnahme, und die Spalten `p0` bis `p4799` enthalten die 4800 Temperaturen
-in °C, Zeile für Zeile von oben links, 80 Pixel je Zeile. „CSV laden“ holt
-eine solche Datei zurück in die Anwendung, etwa um an einem anderen Rechner
-weiterzumachen oder die Bilder mehrerer Gruppen zusammenzulegen.
+## Schritt 1: ein Bewegungsmelder aus Regeln
+
+Die Regeltabelle beginnt mit dem Bewegungsmelder, an den alle zuerst denken:
+Wenn mehr als 300 Pixel warm sind, dann ist eine Person da, sonst ist der
+Tisch leer. „Regeln sagen“ unter dem Bild zeigt, was die Tabelle für das
+aktuelle Bild entscheidet, und die Zeile, die entschieden hat, leuchtet auf.
+
+2. Beobachte die Entscheidung, während du vor der Kamera sitzt, dich
+   zurücklehnst, weggehst, die Tasse ins Bild hältst, nur deine Hand zeigst
+   und die Kamera auf den Laptop richtest. Kreuz „Pixel über der Schwelle
+   markieren“ an, um zu sehen, welche Pixel als warm zählen.
+3. Ändere die Schwelle unter dem Bild und die Zahl 300 in der Regel, bis der
+   Melder für dich und für den leeren Tisch richtig antwortet. Schreib die
+   Fälle auf, in denen er noch falsch antwortet.
+4. Behebe so viele dieser Fälle wie möglich mit „+ und“, das einer Zeile eine
+   Bedingung hinzufügt, oder mit „+ Zeile“, das eine Zeile hinzufügt. Die
+   Zeilen werden von oben geprüft, und die erste, deren Bedingungen alle
+   stimmen, entscheidet.
+5. Was hat deinen Melder getäuscht, und warum? Was hat eine Hand für die
+   Kamera mit einer Person gemeinsam, und was eine Tasse Tee mit einer Hand?
+
+> [!SOLUTION]
+> Eine Tasse heißer Tee ist wärmer als jede Haut, deshalb hält eine Regel,
+> die nur warme Pixel zählt, sie für eine Person, sobald genug von ihr im
+> Bild ist, und eine Bedingung wie „Maximum unter 45 °C“ hilft dagegen. Ein
+> Laptop oder ein Ladegerät wirkt genauso, nur weniger heiß. Eine Hand lebt,
+> für einen Bewegungsmelder ist sie also eine richtige Antwort, aber sie
+> bedeckt wenige Pixel, wenn sie weit weg ist, und viele, wenn sie dicht vor
+> der Linse ist: Die Zahl der warmen Pixel misst den Abstand ebenso wie die
+> Größe. Jede Bedingung, die du hinzufügst, repariert einen Fall und ist eine
+> Vermutung über alle Fälle, die du noch nicht ausprobiert hast.
+
+## Schritt 2: Was ist es?
+
+Ein Melder muss nur „jemand“ von „niemand“ unterscheiden. Jetzt soll die
+Tabelle sagen, was vor der Kamera ist: eine Person, eine Hand, eine Tasse
+oder ein leerer Tisch. Um zu sehen, wie gut deine Regeln sind, nimmst du
+zuerst Testbilder auf, die beiseite bleiben und nur zum Prüfen dienen.
+
+6. Stell „Aufnehmen als“ auf „Test“, wähl das Label „Person“ und drück für
+   jedes Bild, das du behalten willst, die Leertaste. Nimm von jeder der vier
+   Klassen fünf Bilder auf und wechsle dabei ab: verschiedene Abstände,
+   verschiedene Stellen im Bild, verschiedene Personen, die Tasse voll und
+   halb leer.
+7. Erweitere die Tabelle so, dass sie alle vier Labels geben kann. Die
+   Auswertung unter den Regeln zeigt, wie viele Testbilder deine Regeln
+   richtig erkannt haben, und eine Konfusionsmatrix, deren Zeilen die
+   tatsächlichen Labels sind und deren Spalten die Labels, die die Regeln
+   gegeben haben.
+8. Verbessere die Regeln, bis du nicht mehr weiterkommst, und schreib die
+   beste Trefferquote auf und die Paare von Klassen, die deine Regeln noch
+   verwechseln.
+9. Welche Paare waren am schwierigsten, und wie viele Bedingungen hast du
+   gebraucht? Was würde mit deinen Regeln in einem anderen Raum, bei einem
+   anderen Abstand oder mit einer anderen Person passieren?
+
+> [!SOLUTION]
+> Person und Hand sind meist das schwierigste Paar, weil beides Haut mit
+> derselben Temperatur ist und sich vor allem in der Größe unterscheidet,
+> die sich mit dem Abstand ändert. Jede neue Klasse braucht Bedingungen, die
+> die Zeilen darüber nicht kaputt machen dürfen, deshalb wächst die Tabelle
+> schneller als die Zahl der Klassen, und ihre Zahlen passen zu dem Raum,
+> dem Abstand und den Personen, die du ausprobiert hast. Auch die
+> Trefferquote hat einen Haken: Du hast die Regeln verbessert, während du
+> auf die Testbilder geschaut hast, deshalb ist sie besser, als sie bei
+> Bildern wäre, die die Regeln noch nie gesehen haben.
+
+## Schritt 3: aus Beispielen lernen
+
+**k nächste Nachbarn** (kNN) ist eines der einfachsten Lernverfahren. Es
+schreibt überhaupt keine Regel, sondern behält jedes Trainingsbild mit
+seinem Label. Für ein neues Bild sucht es die k Trainingsbilder, die ihm am
+ähnlichsten sind, und nimmt das Label, das unter ihnen am häufigsten ist. Um
+zwei Bilder zu vergleichen, verkleinert die Anwendung beide auf 20 × 15
+Pixel, jedes der Mittelwert eines Blocks von 4 × 4, und berechnet, wie weit
+die Temperaturen im Mittel auseinanderliegen. Dieser Abstand in °C steht
+unter jedem Nachbarn.
+
+10. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
+    auf, so abwechslungsreich wie die Testbilder. Beobachte beim Aufnehmen
+    „kNN sagt“ und die nächsten Nachbarn rechts.
+11. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
+    dieselben Testbilder.
+12. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
+13. Such ein Testbild, das kNN falsch erkennt, klick es in der Galerie an,
+    damit es links erscheint, und sieh dir seine nächsten Nachbarn an. Warum
+    lagen sie näher als die Bilder der richtigen Klasse?
+14. Wo war kNN besser als deine Regeln, und wo nicht? Was musstest du für
+    kNN leisten, was bei den Regeln nicht nötig war, und umgekehrt?
+
+> [!SOLUTION]
+> kNN braucht keine Vorstellung davon, was eine Hand von einer Person
+> unterscheidet, nur genug Beispiele von beiden, und nach wenigen Minuten
+> Aufnehmen kommt es oft weiter als die Regeln. Es kennt aber nur, was die
+> Trainingsbilder zeigen: Es vergleicht Pixel für Pixel, deshalb sieht eine
+> Person, die weiter seitlich sitzt als in allen Trainingsbildern, für kNN
+> anders aus, und eine Klasse mit wenigen oder einseitigen Beispielen
+> verliert. Mit k = 1 entscheidet ein einziges unglückliches Bild, während
+> ein großes k einer Klasse mit vielen Bildern erlaubt, eine kleine zu
+> überstimmen. Die Regeln brauchten dein Nachdenken, kNN deine Sorgfalt beim
+> Sammeln der Daten, und bei kNN kannst du nicht mehr ablesen, warum es so
+> entschieden hat, nur welche Bilder es ähnlich fand.
+
+## Die Bilder behalten
+
+Die Bilder bleiben in deinem Browser, bis du sie löschst, auch nach einem
+Neuladen, und ein Klick auf ein Bild zeigt es groß. „CSV herunterladen“
+speichert alle Bilder als Tabelle mit einer Zeile je Bild: das Label in der
+ersten Spalte, `train` oder `test` in der zweiten, den Zeitpunkt der
+Aufnahme in der dritten und die 4800 Temperaturen in °C in den Spalten `p0`
+bis `p4799`, Zeile für Zeile von oben links, 80 Pixel je Zeile. „CSV laden“
+holt eine solche Datei zurück in die Anwendung, etwa um an einem anderen
+Rechner weiterzumachen oder die Bilder mehrerer Gruppen zusammenzulegen.
+
+## Diskussion
+
+1. Ein Bewegungsmelder für das Licht im Hörsaal und eine Kamera, die
+   Menschen von Haustieren unterscheidet: Welches der beiden würdest du mit
+   Regeln bauen, welches mit Lernen, und warum?
+2. Deine Regeln und dein kNN wurden an Bildern aus deinem Raum geprüft. Was
+   müsstest du sammeln, damit sie auch in einem anderen Raum, im Sommer oder
+   mit anderen Personen funktionieren?
+3. kNN vergleicht die Bilder Pixel für Pixel. Was bräuchte ein Verfahren, um
+   eine Person überall im Bild und in jedem Abstand zu erkennen?

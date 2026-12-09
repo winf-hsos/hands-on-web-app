@@ -1,21 +1,22 @@
 ---
-type: demo
+type: experiment
 code: 9780
 title: "Thermal camera: who or what is there?"
 summary: >-
-  You watch the live image of a thermal camera, try the rule "enough warm
-  pixels means a person" with a threshold of your own, and collect labeled
-  thermal images from which a model can learn instead.
+  With a thermal camera you first write rules that decide whether someone is
+  there and what it is, then let k nearest neighbors learn the same from
+  labeled images, and compare both on test images.
 objectives:
-  intro: "With this app you test a written rule on a thermal camera and collect data for a learned one, and afterwards you can:"
+  intro: "In this experiment you try both ways of making a machine decide, rules and learning, on the same thermal images, and afterwards you can:"
   goals:
-    - "read a thermal image as a grid of 80 × 60 temperatures and find the warmest and coldest spots in it"
-    - "set the threshold of the rule and show with a mug, a hand or a laptop where it decides wrongly"
-    - "collect labeled thermal images of several classes so that each class has enough examples"
-    - "download the images as a CSV and describe how a row of the table describes one image"
+    - "read a thermal image as a grid of 80 × 60 temperatures and describe it with a few features, such as the number of warm pixels"
+    - "write rules that decide whether a living being is in front of the camera, and show with examples where they fail"
+    - "explain why rules that tell a person, a hand, a mug and an empty desk apart get harder with every class"
+    - "explain how k nearest neighbors decides from labeled examples, and why training and test images must be kept apart"
+    - "compare rules and k nearest neighbors on the same test images with the accuracy and a confusion matrix"
 url: https://code.hands-on-computer-science.de/apps/thermal-image/
 level: 1
-duration: 30
+duration: 90
 topics: [learning-from-data, applying-ai]
 modules: [aai]
 areas: [ai]
@@ -25,50 +26,168 @@ status: published
 updated: 2026-12-09
 ---
 
-A thermal camera delivers a temperature for every pixel and nothing else.
-The camera in this app is the Thermal Imaging Bricklet by Tinkerforge, which
-sees 80 × 60 pixels about eight times a second. The app shows its image live
-in the browser, so you can check right away whether a written rule recognizes
-what is in front of the camera, and it collects the examples from which a
-model can learn instead. The lesson [[rules-vs-learning]] explains why both
-ways exist.
+A motion detector that switches on the light only has to answer one
+question: is someone there? A thermal camera seems made for it, because it
+delivers a temperature for every pixel, and people are warmer than walls,
+desks and chairs. In this experiment you build such a detector from rules,
+then try to tell what is in front of the camera, which is much harder with
+rules, and finally let a simple learning method take over, which decides
+from examples instead of rules. The lesson [[rules-vs-learning]] explains
+why there are these two ways.
 
 ## What you need
 
-The app runs in Chrome or Edge, since only they can talk to a device over
-USB. Plug the Master Brick with the camera into your computer, open the app
-with the button below and click "Connect device". If the page reports that
-another program holds the device, it is almost always Brick Daemon; stop it
-as the page describes, and the app connects by itself once the device is
-free. Without a camera you can try everything with made-up images at
+- The app behind the button at the end of this page. It runs in Chrome or
+  Edge, because only these browsers can talk to a device over USB.
+- A Master Brick with the Thermal Imaging Bricklet by Tinkerforge, which
+  sees 80 × 60 pixels about eight times a second. Plug it into your computer
+  and click "Connect device" in the app. If the page says that another
+  program holds the device, it is almost always the Brick Daemon; stop it as
+  the page describes, and the app connects by itself once the device is free.
+- Things to hold in front of the camera: a mug of hot tea or coffee, your
+  hand, and something warm that is not alive, such as a laptop or a phone
+  charger.
+
+Work in pairs and plan 90 minutes. Without a camera you can try everything
+with made-up images at
 [code.hands-on-computer-science.de/apps/thermal-image/?demo](https://code.hands-on-computer-science.de/apps/thermal-image/?demo),
 where a person, a mug, a hand and an empty desk take turns every six seconds.
 
-## The rule
+## The image as numbers
 
-The first idea comes at once: if enough pixels are warmer than 30 °C,
-someone is sitting in front of the camera. The app counts these pixels for
-every image and marks them in green when you tick "Mark pixels above the
-threshold". Change the threshold and watch the count while you sit in front
-of the camera, hold a mug of tea into the picture, show only your hand or
-turn the camera towards a laptop. A rule that needs a number such as "more
-than 300 pixels" has to hold for all of these cases at once, and you will
-find out quickly whether such a number exists.
+The app shows the live image with a color scale from cold (dark) to warm
+(light), and below it the lowest, the mean and the highest temperature.
+Everything the rules in this experiment can look at is computed from the
+4800 temperatures of an image, with a threshold you set below the image: a
+pixel warmer than the threshold counts as warm.
 
-## Data for learning
+| Feature | What it measures |
+|---|---|
+| warm pixels | how many of the 4800 pixels are warmer than the threshold |
+| maximum | the temperature of the warmest pixel in °C |
+| mean | the mean temperature of all pixels in °C |
+| warm width | the width in pixels of the rectangle around all warm pixels |
+| warm height | the height in pixels of the same rectangle |
 
-A learned model takes its rules from examples. Choose a label such as person,
-mug, hand or empty, or type a label of your own, and press the space bar for
-every image you want to keep. The app counts the images per label, so you
-can see whether every class has enough of them; 20 to 30 per class are a
-good start. Vary what you capture: different distances, positions and
-people, since a model learns only what the examples show. The images stay in
-your browser until you delete them, even after a reload, and a click on one
-shows it large.
+1. Connect the camera, sit in front of it and move the mouse over the image
+   to read single temperatures. Find the warmest spot of your face, and
+   compare it with the temperature of your hand and of the mug.
 
-"Download CSV" saves all images as a table with one row per image. The first
-column holds the label, the second the time of the capture, and the columns
-`p0` to `p4799` hold the 4800 temperatures in °C, row by row from the top
+## Step 1: a motion detector made of rules
+
+The table of rules starts with the motion detector everyone thinks of first:
+if more than 300 pixels are warm, then a person is there, otherwise the desk
+is empty. "Rules say" below the image shows what the table decides for the
+current image, and the row that decided lights up.
+
+2. Watch the decision while you sit in front of the camera, lean back, leave,
+   hold the mug into the image, show only your hand and point the camera at
+   the laptop. Tick "Mark pixels above the threshold" to see which pixels
+   count as warm.
+3. Change the threshold below the image and the number 300 in the rule until
+   the detector answers right for you and for the empty desk. Write down the
+   cases in which it still answers wrong.
+4. Fix as many of these cases as you can with "+ and", which adds a condition
+   to a row, or with "+ row", which adds a row. The rows are tried from the
+   top, and the first one whose conditions all hold decides.
+5. Which things fooled your detector, and why? What does a hand have in
+   common with a person for the camera, and what does a mug of tea have in
+   common with a hand?
+
+> [!SOLUTION]
+> A mug of hot tea is warmer than any skin, so a rule that only counts warm
+> pixels takes it for a person as soon as enough of it is in the image, and
+> a condition such as "maximum below 45 °C" helps against it. A laptop or a
+> charger works the same way, only less hot. A hand is alive, so for a
+> motion detector it is a right answer, but it covers few pixels when it is
+> far away and many when it is close to the lens: the number of warm pixels
+> measures distance as much as size. Every condition you add repairs one
+> case and is a guess about all the cases you have not tried yet.
+
+## Step 2: what is it?
+
+A detector only has to tell "someone" from "no one". Now the table is to say
+what is in front of the camera: a person, a hand, a mug or an empty desk. To
+see how good your rules are, you first take test images, which stay aside
+and are only used for checking.
+
+6. Switch "Capture as" to "Test", pick the label "person" and press the space
+   bar for every image you want to keep. Take five images of each of the four
+   classes, and vary them: different distances, different places in the
+   image, different people, the mug full and half empty.
+7. Extend the table so that it can give all four labels. The evaluation
+   below the rules shows how many test images your rules got right, and a
+   confusion matrix whose rows are the actual labels and whose columns are
+   the labels the rules gave.
+8. Improve the rules until you no longer make progress, and write down the
+   best accuracy and the pairs of classes that your rules still confuse.
+9. Which pairs were the hardest, and how many conditions did you need? What
+   would happen to your rules in another room, at another distance or with
+   another person?
+
+> [!SOLUTION]
+> Person and hand are usually the hardest pair, because both are skin at the
+> same temperature and differ mostly in size, which changes with the
+> distance. Every new class needs conditions that must not break the rows
+> above, so the table grows faster than the number of classes, and its
+> numbers fit the room, the distance and the people you tried. There is a
+> catch in the accuracy as well: you improved the rules while looking at the
+> test images, so the score is better than it would be on images the rules
+> have never met.
+
+## Step 3: learning from examples
+
+**k nearest neighbors** (kNN) is one of the simplest learning methods. It
+writes no rule at all, but keeps every training image with its label. For a
+new image it looks for the k training images that are most similar and
+takes the label most of them share. To compare two images, the app shrinks
+both to 20 × 15 pixels, each the mean of a block of 4 × 4, and computes how
+far the temperatures lie apart on average. This distance in °C is shown
+under each neighbor.
+
+10. Switch "Capture as" to "Training" and take 20 images of each class,
+    varied in the same way as the test images. Watch "kNN says" and the
+    nearest neighbors on the right while you capture.
+11. Compare rules and kNN in the evaluation: both decide about the same test
+    images.
+12. Change k between 1, 3, 5 and 7 and watch the accuracy.
+13. Find a test image that kNN gets wrong, click it in the gallery to show it
+    on the left, and look at its nearest neighbors. Why were they closer than
+    the images of the right class?
+14. Where was kNN better than your rules, and where not? What did you have to
+    do for kNN that you did not have to do for the rules, and the other way
+    round?
+
+> [!SOLUTION]
+> kNN needs no idea of what distinguishes a hand from a person, only enough
+> examples of both, and after a few minutes of capturing it often gets
+> further than the rules. It only knows what the training images show,
+> though: it compares pixel by pixel, so a person sitting further to the
+> side than in all training images looks different to it, and a class with
+> few or one-sided examples loses. With k = 1 a single unlucky image
+> decides, while a large k lets a class with many images outvote a small
+> one. The rules needed your thinking, kNN needed your care in collecting
+> the data, and with kNN you can no longer read off why it decided as it
+> did, only which images it found similar.
+
+## Keeping the images
+
+The images stay in your browser until you delete them, also after a reload,
+and a click on one shows it large. "Download CSV" saves all images as a
+table with one row per image: the label in the first column, `train` or
+`test` in the second, the time of capture in the third, and the 4800
+temperatures in °C in the columns `p0` to `p4799`, row by row from the top
 left, 80 pixels per row. "Load CSV" brings such a file back into the app,
-for example to continue on another computer or to combine the images of
+for instance to continue on another computer or to combine the images of
 several groups.
+
+## Discussion
+
+1. A motion detector for the light in a lecture hall and a camera that tells
+   people from pets: which of the two would you build with rules, which with
+   learning, and why?
+2. Your rules and your kNN were tested on images from your room. What would
+   you have to collect so that they also work in another room, in summer or
+   with other people?
+3. kNN compares the images pixel by pixel. What would a method need to
+   recognize a person anywhere in the image and at any distance?
