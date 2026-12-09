@@ -12,6 +12,7 @@ objectives:
     - "erklären, warum Regeln, die Person, Hand, Tasse und leeren Tisch unterscheiden, mit jeder Klasse schwieriger werden"
     - "erklären, wie k nächste Nachbarn aus Beispielen mit Label entscheidet und warum Trainings- und Testbilder getrennt bleiben müssen"
     - "Regeln und k nächste Nachbarn an denselben Testbildern mit der Trefferquote und einer Konfusionsmatrix vergleichen"
+    - "eine Python-Funktion classify(pixels) lesen und ändern, die mit Regeln oder mit k nächsten Nachbarn entscheidet"
 translation_of: en
 based_on: 2026-12-09
 ---
@@ -23,6 +24,8 @@ als Wände, Tische und Stühle. In diesem Experiment baust du einen solchen
 Melder aus Regeln, versuchst danach zu erkennen, was vor der Kamera ist, was
 mit Regeln deutlich schwieriger wird, und lässt zuletzt ein einfaches
 Lernverfahren übernehmen, das aus Beispielen statt aus Regeln entscheidet.
+Hinter jedem Weg steht eine Python-Funktion `classify(pixels)`, die du lesen
+und ändern kannst, sodass du die Idee und ihren Code nebeneinander siehst.
 Warum es diese beiden Wege gibt, erklärt die Lektion [[rules-vs-learning]].
 
 ## Was du brauchst
@@ -61,9 +64,20 @@ gilt als warm.
 | Breite warm | die Breite in Pixeln des Rechtecks um alle warmen Pixel |
 | Höhe warm | die Höhe in Pixeln desselben Rechtecks |
 
+Unter den Zahlen zeigt ein Histogramm, wie viele Pixel welche Temperatur
+haben, ein Balken je halbes Grad. Balken unter der Schwelle sind grau,
+Balken darüber grün, die grünen Balken sind also genau die warmen Pixel, und
+die gestrichelte Linie ist die Schwelle. Der Hintergrund füllt den größten
+Teil des Bildes, deshalb sind seine Balken weit höher als alle anderen;
+„Höhe logarithmisch“ macht die kleinen sichtbar.
+
 1. Verbinde die Kamera, setz dich davor und fahr mit der Maus über das Bild,
    um einzelne Temperaturen abzulesen. Such die wärmste Stelle deines
    Gesichts und vergleich sie mit der Temperatur deiner Hand und der Tasse.
+2. Beobachte das Histogramm, während du dich vorbeugst, zurücklehnst und
+   weggehst. Such die Balken, die zu dir gehören, und stell die Schwelle
+   unter dem Bild so ein, dass die gestrichelte Linie sie vom Hintergrund
+   trennt.
 
 ## Schritt 1: ein Bewegungsmelder aus Regeln
 
@@ -74,21 +88,24 @@ einträgst, stimmt die Regel nie. „Regeln sagen“ unter dem Bild zeigt, was
 die Tabelle für das aktuelle Bild entscheidet, und die Zeile, die
 entschieden hat, leuchtet auf.
 
-2. Kreuz „Pixel über der Schwelle markieren“ an und beobachte die Zahl der
+3. Kreuz „Pixel über der Schwelle markieren“ an und beobachte die Zahl der
    warmen Pixel, während du vor der Kamera sitzt, dich zurücklehnst und
    weggehst. Schreib auf, wie viele Pixel mit dir im Bild warm sind und wie
    viele ohne dich.
-3. Trag in der Regel statt des „?“ eine Pixelzahl ein und ändere sie und die
+4. Trag in der Regel statt des „?“ eine Pixelzahl ein und ändere sie und die
    Schwelle unter dem Bild, bis der Melder für dich und für den leeren Tisch
    richtig antwortet.
-4. Halt jetzt die Tasse ins Bild, zeig nur deine Hand und richte die Kamera
+5. Halt jetzt die Tasse ins Bild, zeig nur deine Hand und richte die Kamera
    auf den Laptop. Schreib die Fälle auf, in denen der Melder falsch
    antwortet.
-5. Behebe so viele dieser Fälle wie möglich mit „+ und“, das einer Zeile eine
+6. Behebe so viele dieser Fälle wie möglich mit „+ und“, das einer Zeile eine
    Bedingung hinzufügt, oder mit „+ Zeile“, das eine Zeile hinzufügt. Die
    Zeilen werden von oben geprüft, und die erste, deren Bedingungen alle
    stimmen, entscheidet.
-6. Was hat deinen Melder getäuscht, und warum? Was hat eine Hand für die
+7. Stell die Regeln von „Tabelle“ auf „Code“ um. Die Anwendung zeigt deine
+   Tabelle als Python-Funktion `classify(pixels)`, mit einem `if` für jede
+   Zeile. Such darin deine Regel und die Zahl, die du gewählt hast.
+8. Was hat deinen Melder getäuscht, und warum? Was hat eine Hand für die
    Kamera mit einer Person gemeinsam, und was eine Tasse Tee mit einer Hand?
 
 > [!SOLUTION]
@@ -109,20 +126,25 @@ Tabelle sagen, was vor der Kamera ist: eine Person, eine Hand, eine Tasse
 oder ein leerer Tisch. Um zu sehen, wie gut deine Regeln sind, nimmst du
 zuerst Testbilder auf, die beiseite bleiben und nur zum Prüfen dienen.
 
-7. Stell „Aufnehmen als“ auf „Test“, wähl das Label „Person“ und drück für
+9. Stell „Aufnehmen als“ auf „Test“, wähl das Label „Person“ und drück für
    jedes Bild, das du behalten willst, die Leertaste. Nimm von jeder der vier
    Klassen fünf Bilder auf und wechsle dabei ab: verschiedene Abstände,
    verschiedene Stellen im Bild, verschiedene Personen, die Tasse voll und
    halb leer.
-8. Erweitere die Tabelle so, dass sie alle vier Labels geben kann. Die
-   Auswertung unter den Regeln zeigt, wie viele Testbilder deine Regeln
-   richtig erkannt haben, und eine Konfusionsmatrix, deren Zeilen die
-   tatsächlichen Labels sind und deren Spalten die Labels, die die Regeln
-   gegeben haben.
-9. Verbessere die Regeln, bis du nicht mehr weiterkommst, und schreib die
-   beste Trefferquote auf und die Paare von Klassen, die deine Regeln noch
-   verwechseln.
-10. Welche Paare waren am schwierigsten, und wie viele Bedingungen hast du
+10. Erweitere die Tabelle so, dass sie alle vier Labels geben kann. Die
+    Auswertung unter den Regeln zeigt, wie viele Testbilder deine Regeln
+    richtig erkannt haben, und eine Konfusionsmatrix, deren Zeilen die
+    tatsächlichen Labels sind und deren Spalten die Labels, die die Regeln
+    gegeben haben.
+11. Verbessere die Regeln, bis du nicht mehr weiterkommst, und schreib die
+    beste Trefferquote auf und die Paare von Klassen, die deine Regeln noch
+    verwechseln.
+12. Stell auf „Code“ um und schreib eine Regel, die die Tabelle nicht
+    ausdrücken kann, etwa mit `or` oder mit einem Vergleich von `width` und
+    `height`. Sobald du den Code änderst, entscheidet deine Funktion, die
+    Tabelle ruht und die Auswertung verwendet deinen Code; „Zurück zur
+    Tabelle“ verwirft ihn wieder.
+13. Welche Paare waren am schwierigsten, und wie viele Bedingungen hast du
     gebraucht? Was würde mit deinen Regeln in einem anderen Raum, bei einem
     anderen Abstand oder mit einer anderen Person passieren?
 
@@ -132,8 +154,10 @@ zuerst Testbilder auf, die beiseite bleiben und nur zum Prüfen dienen.
 > die sich mit dem Abstand ändert. Jede neue Klasse braucht Bedingungen, die
 > die Zeilen darüber nicht kaputt machen dürfen, deshalb wächst die Tabelle
 > schneller als die Zahl der Klassen, und ihre Zahlen passen zu dem Raum,
-> dem Abstand und den Personen, die du ausprobiert hast. Auch die
-> Trefferquote hat einen Haken: Du hast die Regeln verbessert, während du
+> dem Abstand und den Personen, die du ausprobiert hast. Im Code kann eine
+> Regel mehr sagen als in der Tabelle, etwa „oder“ oder „breiter als hoch“,
+> aber jemand muss sie sich immer noch ausdenken. Auch die Trefferquote hat
+> einen Haken: Du hast die Regeln verbessert, während du
 > auf die Testbilder geschaut hast, deshalb ist sie besser, als sie bei
 > Bildern wäre, die die Regeln noch nie gesehen haben.
 
@@ -148,16 +172,21 @@ Pixel, jedes der Mittelwert eines Blocks von 4 × 4, und berechnet, wie weit
 die Temperaturen im Mittel auseinanderliegen. Dieser Abstand in °C steht
 unter jedem Nachbarn.
 
-11. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
+14. Stell „Aufnehmen als“ auf „Training“ und nimm von jeder Klasse 20 Bilder
     auf, so abwechslungsreich wie die Testbilder. Beobachte beim Aufnehmen
     „kNN sagt“ und die nächsten Nachbarn rechts.
-12. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
+15. Vergleiche Regeln und kNN in der Auswertung: Beide entscheiden über
     dieselben Testbilder.
-13. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
-14. Such ein Testbild, das kNN falsch erkennt, klick es in der Galerie an,
+16. Stell k auf 1, 3, 5 und 7 und beobachte die Trefferquote.
+17. Such ein Testbild, das kNN falsch erkennt, klick es in der Galerie an,
     damit es links erscheint, und sieh dir seine nächsten Nachbarn an. Warum
     lagen sie näher als die Bilder der richtigen Klasse?
-15. Wo war kNN besser als deine Regeln, und wo nicht? Was musstest du für
+18. Stell kNN von „Nachbarn“ auf „Code“ um. Such die Zeile, in der die k
+    nächsten Trainingsbilder ausgewählt werden, und die Zeile, in der sie
+    abstimmen. Ändere `distance` so, dass sie statt der mittleren die größte
+    Abweichung eines einzelnen Pixels zurückgibt, und vergleiche die
+    Trefferquote.
+19. Wo war kNN besser als deine Regeln, und wo nicht? Was musstest du für
     kNN leisten, was bei den Regeln nicht nötig war, und umgekehrt?
 
 > [!SOLUTION]
@@ -169,7 +198,9 @@ unter jedem Nachbarn.
 > anders aus, und eine Klasse mit wenigen oder einseitigen Beispielen
 > verliert. Mit k = 1 entscheidet ein einziges unglückliches Bild, während
 > ein großes k einer Klasse mit vielen Bildern erlaubt, eine kleine zu
-> überstimmen. Die Regeln brauchten dein Nachdenken, kNN deine Sorgfalt beim
+> überstimmen. Im Code ist kNN ein paar Zeilen ohne eine einzige Zahl über
+> Hände oder Tassen: Alles, was es weiß, steht in der Liste `training`. Die
+> Regeln brauchten dein Nachdenken, kNN deine Sorgfalt beim
 > Sammeln der Daten, und bei kNN kannst du nicht mehr ablesen, warum es so
 > entschieden hat, nur welche Bilder es ähnlich fand.
 
