@@ -111,8 +111,8 @@ outside_areas:
     de: Hands-on Code
     en: Hands-on Code
     url: https://code.hands-on-computer-science.de/
-    summary_de: Python im Browser schreiben und Tinkerforge-Geräte per USB steuern, ohne etwas zu installieren; in Chrome oder Edge.
-    summary_en: Write Python in the browser and control Tinkerforge devices over USB without installing anything, in Chrome or Edge.
+    summary_de: Programmieren im Browser, ohne etwas zu installieren, mit Python und Apps für die Experimente, die Tinkerforge-Geräte per USB steuern; in Chrome oder Edge.
+    summary_en: Programming in the browser without installing anything, with Python and apps for the experiments that control Tinkerforge devices over USB, in Chrome or Edge.
 
 # Institutions that offer courses: name, address and a logo from media/.
 institutions:

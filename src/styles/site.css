@@ -4066,6 +4066,73 @@ details.callout[open] > summary::before {
   transform: translateX(4px);
 }
 
+/* The code platform serves all three areas, so it is one row under them,
+   as wide as the three cards together (Nicolas, 2026-12-09). */
+.area-span {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) 2fr;
+  align-items: center;
+  gap: 0.6rem 2rem;
+  margin-top: 1.25rem;
+  padding: 1.5rem 4rem 1.5rem 1.5rem;
+  border: 1px solid var(--rule);
+  border-top: 6px solid var(--accent);
+  border-radius: 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.2s, transform 0.2s var(--ease);
+}
+
+.area-span:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.area-span-head {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.area-span-for {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--quiet);
+  font-size: 0.88rem;
+}
+
+.area-span-for .area-dot:last-of-type {
+  margin-right: 0.3rem;
+}
+
+.area-span .area-go {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.area-span:hover .area-go {
+  transform: translate(4px, -50%);
+}
+
+@media (max-width: 44rem) {
+  .area-span {
+    grid-template-columns: 1fr;
+    padding: 1.75rem 1.5rem 3.25rem;
+  }
+
+  .area-span .area-go {
+    top: auto;
+    bottom: 1.1rem;
+    transform: none;
+  }
+
+  .area-span:hover .area-go {
+    transform: translateX(4px);
+  }
+}
+
 /* Below the cards the content of all areas. Each row carries the colour of
    its area as a bar, half and half for an item in two; the type icons stay
    quiet, so that the colour means only the area. */

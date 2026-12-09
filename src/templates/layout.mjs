@@ -68,7 +68,7 @@ export function layout({ site, lang, path, title, description, current, content,
         ${entrances
           .filter((e) => e.key !== site.area)
           .map(
-            (e) => html`<a class="area-option" href="${e.href ?? `${site.base}/${e.key}/${lang}/`}" data-area="${e.key}">
+            (e) => html`<a class="area-option" href="${e.href ? `${e.href}&area=${site.area}` : `${site.base}/${e.key}/${lang}/`}" data-area="${e.key}">
               <span class="area-option-name"><span class="area-dot" aria-hidden="true"></span>${e.name}</span>
               <span class="area-option-text">${e.summary}</span>
             </a>`,
@@ -106,8 +106,10 @@ export function layout({ site, lang, path, title, description, current, content,
 
 /**
  * The entrance at /de/ and /en/: one card per area, each in its own accent
- * colour, with the summary of its start page; below them the content of all
- * areas, searchable and filtered as on the pages of an area (`finder`).
+ * colour, with the summary of its start page. A part of the platform outside
+ * the site, the code platform, is a row under all three, since it serves all
+ * of them (Nicolas, 2026-12-09). Below that the content of all areas,
+ * searchable and filtered as on the pages of an area (`finder`).
  */
 export function chooser({ lang, areas, asset, base = '', finder }) {
   const other = lang === 'de' ? 'en' : 'de';
@@ -135,14 +137,24 @@ export function chooser({ lang, areas, asset, base = '', finder }) {
     </p>
     <h1 class="chooser-title">${mark}<span>${t(lang, 'choose_area')}</span></h1>
     <ul class="chooser-areas">
-      ${areas.map(
-        (a) => html`<li><a class="area-card" href="${a.href ?? `${base}/${a.key}/${lang}/`}" data-area="${a.key}">
+      ${areas.filter((a) => !a.href).map(
+        (a) => html`<li><a class="area-card" href="${`${base}/${a.key}/${lang}/`}" data-area="${a.key}">
           <span class="area-name">${a.name}</span>
           <span class="area-summary">${a.summary}</span>
           <span class="area-go" aria-hidden="true">→</span>
         </a></li>`,
       )}
     </ul>
+    ${areas.filter((a) => a.href).map(
+      (a) => html`<a class="area-span" href="${a.href}" data-area="${a.key}">
+        <span class="area-span-head">
+          <span class="area-name">${a.name}</span>
+          <span class="area-span-for">${areas.filter((x) => !x.href).map((x) => html`<span class="area-dot" data-area="${x.key}" aria-hidden="true"></span>`)}${t(lang, 'code_for_all')}</span>
+        </span>
+        <span class="area-summary">${a.summary}</span>
+        <span class="area-go" aria-hidden="true">→</span>
+      </a>`,
+    )}
     ${finder && html`<section class="chooser-items">
       <h2>${t(lang, 'all_items')}</h2>
       ${finder}
