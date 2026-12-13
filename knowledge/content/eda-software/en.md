@@ -146,6 +146,9 @@ Anthropic or OpenAI with a key of your own that you pay for there directly,
 or Posit AI Pass, Posit's own offer. The list appears in the same window as
 above. Suggestions while you type come only with GitHub Copilot and Posit AI
 Pass; with the other providers you have the chat.
+Without a GitHub account and at no cost, it also works with the language
+models of the GWDG and a key of your own, as described on the page
+[[positron-gwdg-key]].
 
 > [!IMPORTANT]
 > The assistant sends your provider not only your question but also the

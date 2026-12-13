@@ -156,6 +156,9 @@ Anthropic oder OpenAI mit einem eigenen Schlüssel, den du dort direkt
 bezahlst, oder Posit AI Pass, das Angebot von Posit selbst. Die Liste
 erscheint im selben Fenster wie oben. Vorschläge beim Tippen gibt es nur mit
 GitHub Copilot und Posit AI Pass; mit den anderen Anbietern hast du den Chat.
+Ohne GitHub-Konto und ohne Kosten geht es auch mit den Sprachmodellen der
+GWDG und einem eigenen Schlüssel, wie auf der Seite [[positron-gwdg-key]]
+beschrieben.
 
 > [!IMPORTANT]
 > Der Assistent schickt deinem Anbieter nicht nur deine Frage, sondern auch

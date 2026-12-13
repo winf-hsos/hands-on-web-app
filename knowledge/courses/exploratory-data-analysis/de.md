@@ -12,7 +12,7 @@ summary: >-
   und Auffälligkeiten finden und zeigen, mit R und guten Grafiken.
 sections:
   - title: { de: Ausrüstung, en: Equipment }
-    items: [eda-software]
+    items: [eda-software, positron-gwdg-key]
   - project: monty-hall
   - path: getting-started-with-r
   - title: { de: "Explorative Datenanalyse (EDA)", en: "Exploratory data analysis (EDA)" }
