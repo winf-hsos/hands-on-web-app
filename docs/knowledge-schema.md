@@ -1136,7 +1136,10 @@ by URL or title, and contains only what the browser observed:
 
 `seen` is set on the first visit, `done` when the learner marks the item as
 done, or for a quiz automatically once every question was answered correctly.
-Progress bars count `done`. Dates are days, not timestamps, because the time of
+For a self-test, `test` maps each checked task number to 1 or 0 and
+`testDay` records its last check day. Import keeps the more recent check
+per task. On the same day or if both dates are absent it keeps the receiving
+browser's value. Progress bars count `done`. Dates are days, not timestamps, because the time of
 day would say more about a person than the record needs.
 
 For transfer to another browser it is compressed and encoded, see

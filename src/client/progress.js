@@ -33,9 +33,14 @@ export function update(id, change) {
 
 export const isDone = (progress, id) => !!progress.items[id]?.done;
 
+export function completionPercent(progress, ids) {
+  return ids.length ? 100 * ids.filter((id) => isDone(progress, id)).length / ids.length : 0;
+}
+
 export function merge(into, from) {
   const min = (a, b) => (a && b ? (a < b ? a : b) : a ?? b);
   for (const [id, incoming] of Object.entries(from.items)) {
+    if (Object.hasOwn(Object.prototype, id)) continue;
     const own = (into.items[id] ??= {});
     own.seen = min(own.seen, incoming.seen);
     own.done = min(own.done, incoming.done);
@@ -43,13 +48,22 @@ export function merge(into, from) {
       own.quiz ??= {};
       for (const [q, ok] of Object.entries(incoming.quiz)) own.quiz[q] = own.quiz[q] || ok;
     }
+    // Unlike a quiz, the latest check of each R task counts. Legacy files
+    // have no check dates, so leave a local answer intact on a tie.
+    for (const [task, result] of Object.entries(incoming.test ?? {})) {
+      if (!/^\d+$/.test(task) || ![0, 1].includes(result)) continue;
+      const day = incoming.testDay?.[task] ?? '';
+      if (own.test?.[task] !== undefined && day <= (own.testDay?.[task] ?? '')) continue;
+      (own.test ??= {})[task] = result;
+      if (day) (own.testDay ??= {})[task] = day;
+    }
   }
   into.courses = [...new Set([...into.courses, ...from.courses])];
   return into;
 }
 
 let index;
-/** Titles, codes and URLs of everything, for search and transfer; fetched once.
+/** Full texts and collections for the current area, fetched once.
     The host lets browsers keep it for ten minutes, so right after a release a
     browser would still name a new course unknown and lead back to the content
     instead of to it; asking the server first costs a 304 when nothing changed. */
@@ -89,10 +103,14 @@ export async function encode(progress, data) {
   const codeOf = new Map(data.items.map((i) => [i.id, i.code]));
   const courseCode = new Map(data.courses.map((c) => [c.id, c.code]));
   const compact = {
-    v: 1,
+    v: 2,
     i: Object.entries(progress.items)
       .filter(([id]) => codeOf.has(id))
-      .map(([id, p]) => [codeOf.get(id), toDay(p.seen), toDay(p.done), p.quiz ?? null]),
+      .map(([id, p]) => {
+        const row = [codeOf.get(id), toDay(p.seen), toDay(p.done), p.quiz ?? null];
+        if (p.test) row.push(p.test, p.testDay);
+        return row;
+      }),
     c: progress.courses.map((c) => courseCode.get(c)).filter(Boolean),
   };
   return base64url(await pipe(new TextEncoder().encode(JSON.stringify(compact)), new CompressionStream('deflate-raw')));
@@ -101,14 +119,14 @@ export async function encode(progress, data) {
 export async function decode(text, data) {
   const bytes = await pipe(unbase64url(text), new DecompressionStream('deflate-raw'));
   const compact = JSON.parse(new TextDecoder().decode(bytes));
-  if (compact.v !== 1) throw new Error('unknown version');
+  if (![1, 2].includes(compact.v)) throw new Error('unknown version');
   const idOf = new Map(data.items.map((i) => [i.code, i.id]));
   const courseOf = new Map(data.courses.map((c) => [c.code, c.id]));
   const progress = empty();
-  for (const [code, seen, done, quiz] of compact.i) {
+  for (const [code, seen, done, quiz, test, testDay] of compact.i) {
     const id = idOf.get(code);
     if (!id) continue; // an item removed since: ignore rather than fail
-    progress.items[id] = { seen: fromDay(seen), done: fromDay(done), ...(quiz ? { quiz } : {}) };
+    progress.items[id] = { seen: fromDay(seen), done: fromDay(done), ...(quiz && { quiz }), ...(test && { test }), ...(testDay && { testDay }) };
   }
   progress.courses = compact.c.map((c) => courseOf.get(c)).filter(Boolean);
   return progress;

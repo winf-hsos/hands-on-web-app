@@ -91,12 +91,13 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
   };
 
   /** Markdown written in `textLang`, with links pointing to pages in `lang`. */
-  const markdown = (md, lang, textLang = lang, quiz = false, sourceMap = false, sourceOffset = 0) =>
+  const markdown = (md, lang, textLang = lang, quiz = false, sourceMap = false, sourceOffset = 0, mediaBase = '') =>
     renderMarkdown(md, {
       lang: textLang,
       quiz,
       sourceMap,
       sourceOffset,
+      mediaBase,
       resolve: (id) => {
         const target = byId.get(id);
         if (target) return { url: docUrl(target, lang), title: localize(target, lang).titleSource };
@@ -139,7 +140,7 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
   function embedBody(doc, lang) {
     const text = localize(doc, lang);
     const key = `embedded/${doc.id}/${text.lang}/${lang}`;
-    if (!rendered.has(key)) rendered.set(key, markdown(text.file.body, lang, text.lang, hasType(doc.lead, 'quiz')));
+    if (!rendered.has(key)) rendered.set(key, markdown(text.file.body, lang, text.lang, hasType(doc.lead, 'quiz'), false, 0, docUrl(doc, lang)));
     return rendered.get(key);
   }
 
@@ -253,5 +254,7 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
     steps: stepsOf,
     pathSteps: (doc) => pathSteps(doc.lead),
     courseSteps: (doc) => courseSteps(doc.lead, path, project),
+    // A project and a path can both teach the same item. Give credit only once.
+    requiredItems: (doc) => [...new Set(courseSteps(doc.lead, path, project).filter((s) => !s.optional).map((s) => s.id))],
   };
 }

@@ -14,7 +14,7 @@ relations:
   checks: [problem-decomposition]
 questions: [pd-001, pd-002, pd-003, pd-004, pd-005, pd-006, pd-007, pd-008, pd-009, pd-010, pd-011, pd-012]
 status: published
-updated: 2026-11-09
+updated: 2026-12-13
 ---
 
 ## Woran erkennt man, dass eine Teilaufgabe gut geschnitten ist? {#pd-001}
@@ -129,7 +129,7 @@ updated: 2026-11-09
 
 ## Die Abbildung zeigt das Zahlenraten zwischen 1 und 100: Blau ist der Bereich, in dem die gesuchte Zahl noch stecken kann, die rote Linie ist die gesuchte 73. Welche Aussagen treffen zu? (Mehrere richtige Antworten möglich.) {#pd-011}
 
-![](media/halving-search.svg)
+![Die rote Linie bleibt bei 73. Von oben nach unten zeigen die blauen Balken die Bereiche 1–100, 51–100, 51–75, 64–75, 70–75, 73–75, 73–74 und 73.](media/halving-search.svg)
 
 - [x] Jede Frage halbiert ungefähr den blauen Bereich.
   > Richtig, das ist der Kern der Strategie: Jede geschickte Ja/Nein-Frage schließt etwa die Hälfte der verbleibenden Möglichkeiten aus.

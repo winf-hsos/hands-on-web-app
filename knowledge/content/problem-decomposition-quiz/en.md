@@ -5,7 +5,7 @@ summary: >-
   search, and how to work with an AI assistant in pieces that can be checked.
   Every answer comes with its reason.
 translation_of: de
-based_on: 2026-11-09
+based_on: 2026-12-13
 ---
 
 ## How can you tell that a subtask has been cut well? {#pd-001}
@@ -120,7 +120,7 @@ based_on: 2026-11-09
 
 ## The figure shows the guessing game between 1 and 100: blue is the range where the number can still be, the red line is the target 73. Which statements are true? (Several answers may be correct.) {#pd-011}
 
-![](media/halving-search.svg)
+![The red line stays at 73. From top to bottom the blue bars cover 1–100, 51–100, 51–75, 64–75, 70–75, 73–75, 73–74 and 73.](media/halving-search.svg)
 
 - [x] Each question roughly halves the blue range.
   > Correct, that is the core of the strategy: each clever yes/no question rules out about half of the remaining possibilities.

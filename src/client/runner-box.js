@@ -122,6 +122,7 @@ function recordTest(task, correct) {
   update(task.item, (p) => {
     p.test ??= {};
     p.test[task.number] = correct ? 1 : 0;
+    (p.testDay ??= {})[task.number] = today();
     if (Object.values(p.test).filter((v) => v === 1).length === task.total) p.done ??= today();
   });
 }

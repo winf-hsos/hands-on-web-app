@@ -153,6 +153,7 @@ export function finder(site, lang, { areas = false } = {}) {
         </div>
       </div>
       <script type="application/json" id="groups">${raw(JSON.stringify(groups).replace(/</g, '\u003c'))}</script>
+      <p class="code-result" role="status" id="code-result" data-unknown="${t(lang, 'unknown_code')}" data-unavailable="${t(lang, 'codes_unavailable')}" hidden></p>
       <ul class="rows switchable" id="rows">
         ${sorted.map((item) =>
           itemRow(site, item, lang, {
@@ -586,7 +587,22 @@ function slidesBlock(site, doc, lang) {
 
 const pathIcon = raw(iconSvg('route'));
 
+function emptyCollection(site, lang, key) {
+  const title = t(lang, 'nav_' + key);
+  return {
+    path: site.link(lang, key),
+    title,
+    content: html`<h1>${title}</h1>
+      <p>${t(lang, 'no_' + key)}</p>
+      <p class="actions">
+        <a class="button" href="${site.link(lang, 'items')}">${t(lang, 'all_items')}</a>
+        ${site.courses.length > 0 && html`<a href="${site.link(lang, 'courses')}">${t(lang, 'nav_courses')}</a>`}
+      </p>`,
+  };
+}
+
 export function paths(site, lang) {
+  if (!site.paths.length) return emptyCollection(site, lang, 'paths');
   return {
     path: site.link(lang, 'paths'),
     title: t(lang, 'nav_paths'),
@@ -709,7 +725,7 @@ export function courses(site, lang) {
       <ul class="rows switchable">
         ${site.courses.map((c) => {
           const text = site.localize(c, lang);
-          const steps = site.courseSteps(c);
+          const required = site.requiredItems(c);
           return html`<li class="row row-path">
             <a class="row-link" href="${site.url(c, lang)}">
               ${courseIcon}
@@ -720,7 +736,7 @@ export function courses(site, lang) {
               ${text.data.subtitle && html`<span class="row-subtitle" lang="${text.lang}">${text.data.subtitle}</span>`}
               <span class="row-summary" lang="${text.lang}">${text.summary}</span>
             </a>
-            ${steps.length > 0 && progressBar(steps.filter((s) => !s.optional).map((s) => s.id), lang)}
+            ${required.length > 0 && progressBar(required, lang)}
           </li>`;
         })}
       </ul>
@@ -730,7 +746,7 @@ export function courses(site, lang) {
 
 export function course(site, doc, lang) {
   const text = site.localize(doc, lang);
-  const required = site.courseSteps(doc).filter((s) => !s.optional).map((s) => s.id);
+  const required = site.requiredItems(doc);
   // Steps are numbered through each section, also across the parts of a path.
   let number = 0;
   const trail = (list) =>
@@ -808,6 +824,7 @@ export function course(site, doc, lang) {
 const projectIcon = raw(iconSvg('hammer'));
 
 export function projects(site, lang) {
+  if (!site.projects.length) return emptyCollection(site, lang, 'projects');
   return {
     path: site.link(lang, 'projects'),
     title: t(lang, 'nav_projects'),
@@ -987,6 +1004,8 @@ export function learning(site, lang) {
       ${more(
         t(lang, 'take_along'),
         html`<p>${t(lang, 'take_along_text')}</p>
+        <p id="share-scope" class="muted" hidden>${t(lang, 'share_scope')} · <span></span></p>
+        <p id="share-fallback" role="status" hidden>${t(lang, 'share_fallback')}</p>
         <div class="share">
           <div class="qr" id="qr"></div>
           <div class="share-actions">

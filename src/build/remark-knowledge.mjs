@@ -148,8 +148,12 @@ function galleries(tree, lang) {
   });
 }
 
-export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap = false, sourceOffset = 0 }) {
+export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap = false, sourceOffset = 0, mediaBase = '' }) {
   return (tree) => {
+    // An embedded quiz or demo owns its media even on another item's page.
+    if (mediaBase) visit(tree, ['image', 'link', 'definition'], (node) => {
+      if (/^(?:\.\/)?media\//.test(node.url)) node.url = mediaBase + node.url.replace(/^\.\//, '');
+    });
     wikiLinks(tree, resolve);
     callouts(tree, lang);
     galleries(tree, lang); // before runnable, which turns every other code block into code

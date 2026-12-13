@@ -1,6 +1,7 @@
 // My learning: the courses opened so far, what is done, and taking the
 // progress along to another browser (link, QR code, file).
 import qrcode from 'qrcode-generator';
+import { loadCodes } from './codes.js';
 import { load, save, merge, encode, decode, isDone, loadIndex } from './progress.js';
 import { codeParts } from './code-terms.js';
 
@@ -74,14 +75,36 @@ function renderDone(progress) {
 // --- taking it along -----------------------------------------------------------
 
 const takeAlong = document.querySelector('.take-along');
+let shareRequest = 0;
 async function renderShare(progress) {
-  if (!takeAlong.open) return; // the QR code is a detail: only built when asked for
-  const link = `${location.origin}${location.pathname}#p=${await encode(progress, data)}`;
-  $('share-link').value = link;
-  const qr = qrcode(0, 'L');
-  qr.addData(link);
-  qr.make();
-  $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  const request = ++shareRequest;
+  if (!takeAlong.open) return;
+  $('share-link').value = '';
+  $('copy').disabled = true;
+  $('qr').replaceChildren();
+  $('share-fallback').hidden = true;
+  $('share-scope').hidden = true;
+  try {
+    const codes = await loadCodes();
+    if (request !== shareRequest) return;
+    const modules = codes.courses.filter((course) => progress.courses.includes(course.id));
+    const items = codes.items.filter((item) => progress.items[item.id]);
+    const areas = new Set([...modules, ...items].flatMap((doc) => doc.areas));
+    $('share-scope').querySelector('span').textContent = [modules.length, ...Array.from(areas, (area) => area.toUpperCase())].join(' · ');
+    $('share-scope').hidden = false;
+    const payload = await encode(progress, codes);
+    if (request !== shareRequest) return;
+    const link = `${location.origin}${location.pathname}#p=${payload}`;
+    $('share-link').value = link;
+    $('copy').disabled = false;
+    const qr = qrcode(0, 'L');
+    qr.addData(link);
+    qr.make();
+    $('qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch {
+    // Large histories can exceed QR capacity. File export remains available.
+    if (request === shareRequest) $('share-fallback').hidden = false;
+  }
 }
 takeAlong.addEventListener('toggle', () => renderShare(load()));
 
@@ -95,7 +118,7 @@ const showResult = (ok) => {
 // sees the part after #; it is never sent to the web server.
 const incoming = new URLSearchParams(location.hash.slice(1)).get('p');
 if (incoming) {
-  decode(incoming, data)
+  loadCodes().then((codes) => decode(incoming, codes))
     .then((progress) => {
       $('import').hidden = false;
       const clear = () => {

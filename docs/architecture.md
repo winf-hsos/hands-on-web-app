@@ -85,12 +85,19 @@ All motion is switched off for people who ask their system for reduced motion.
 ## Search, progress, courses, map
 
 - **Search** uses `de/index.json` or `en/index.json` (titles, summaries, plain
-  text, codes), loaded only when needed. A four-digit code jumps straight to its
-  item. The search dialog opens from every page with `/` or Ctrl+K.
+  text, codes), loaded only when needed. Four digits select one exact match from the language's
+  site-wide `codes.json` in the catalogue and in the search dialog. The
+  draft site uses its own directory. Unknown codes never open a fuzzy hit. The search dialog opens from every page with `/` or Ctrl+K.
 - **Progress** is stored in local storage by item id. For transfer it is
   compressed with the browser's own `CompressionStream`, with items written by
   their four-digit codes, and put into a link `…/learning/#p=…`. The part after
   `#` never reaches any server. The QR code shows the same link.
+  Links use the directory across all areas. Version 2 appends optional test
+  results and check days to each item tuple. Version 1 links still import.
+  Files carry the original local record. Both transfers exclude edits and
+  table entries. If a link exceeds QR capacity, file transfer still works.
+  The header ring counts only items in the current area. Each module gives
+  credit once per required item even when it occurs in several sections.
 - **Courses** are called modules on the site and listed under "Module" at
   `/<area>/<lang>/modules/`; old `/courses/` addresses forward there. A module
   page shows its sections: learning paths with their own parts, projects with

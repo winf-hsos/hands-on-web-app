@@ -2,10 +2,12 @@
 // type, topic or level. When the result changes, rows that stay glide to
 // their new place and new ones fade in, so it is visible what the filter did.
 import MiniSearch from 'minisearch';
+import { loadCodes, isCode, findCode } from './codes.js';
 import { load, isDone, loadIndex } from './progress.js';
 
 const form = document.getElementById('finder');
 const list = document.getElementById('rows');
+const codeResult = document.getElementById('code-result');
 const rows = [...list.querySelectorAll('.row')];
 const field = (name) => form.elements.namedItem(name);
 const value = (name) => {
@@ -55,12 +57,34 @@ if ([...MORE, 'sort'].some((k) => fromUrl.has(k))) {
   form.querySelector('.finder-more').open = true;
 }
 
+// A classroom code may point outside this catalogue, to another area or
+// to a whole module. Show one direct link regardless of active filters.
+async function showCode(query) {
+  codeResult.replaceChildren();
+  codeResult.hidden = !isCode(query);
+  if (codeResult.hidden) return;
+  try {
+    const match = findCode(await loadCodes(), query);
+    if (value('q').trim() !== query) return;
+    if (match) {
+      const link = document.createElement('a');
+      link.href = match.url;
+      link.textContent = query + ' · ' + match.title;
+      codeResult.replaceChildren(link);
+    } else codeResult.textContent = codeResult.dataset.unknown;
+  } catch {
+    if (value('q').trim() === query) codeResult.textContent = codeResult.dataset.unavailable;
+  }
+}
+
 function apply({ animate = true } = {}) {
   const query = value('q').trim();
-  const ranked = query && mini ? mini.search(query) : null;
+  const exact = isCode(query);
+  showCode(query);
+  const ranked = query && !exact && mini ? mini.search(query) : null;
   const score = new Map(ranked?.map((r) => [r.id, r.score]));
   const progress = load();
-  const visible = rows.filter((row) => {
+  const visible = exact ? [] : rows.filter((row) => {
     const d = row.dataset;
     if (ranked && !score.has(d.id)) return false;
     if (value('type') && !d.types.split(' ').includes(value('type'))) return false;
@@ -122,7 +146,9 @@ function apply({ animate = true } = {}) {
 
   const n = visible.length;
   document.getElementById('count').textContent = `${n} ${n === 1 ? form.dataset.one : form.dataset.many}`;
-  document.getElementById('empty').hidden = n > 0;
+  document.getElementById('count').hidden = exact;
+  document.querySelector('.list-tools').hidden = exact;
+  document.getElementById('empty').hidden = exact || n > 0;
   clear.hidden = !FILTERS.some((name) => value(name));
   const more = MORE.filter((name) => value(name)).length;
   badge.hidden = more === 0;
@@ -181,7 +207,13 @@ form.addEventListener('click', (e) => {
 
 form.addEventListener('input', () => apply());
 field('group').addEventListener('input', () => apply());
-form.addEventListener('submit', (e) => e.preventDefault());
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const query = value('q').trim();
+  if (!isCode(query)) return;
+  if (!codeResult.querySelector('a')) await showCode(query);
+  if (value('q').trim() === query) codeResult.querySelector('a')?.click();
+});
 document.getElementById('reset').addEventListener('click', clearFilters);
 clear.addEventListener('click', clearFilters);
 form.addEventListener('keydown', (e) => {

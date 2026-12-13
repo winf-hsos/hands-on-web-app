@@ -127,7 +127,7 @@ function clientIndex(site, lang) {
       access: c.lead.access_code,
       url: site.url(c, lang),
       title: site.localize(c, lang).title,
-      items: site.courseSteps(c).filter((s) => !s.optional).map((s) => s.id),
+      items: site.requiredItems(c),
       // for the module filter of the content list: what it shows, embedded quizzes and slides included
       all: site.withEmbeds(site.courseSteps(c).map((s) => s.id)),
     })),
@@ -288,7 +288,7 @@ function renderSite(knowledge, base, { write, asset }) {
   for (const area of areas) {
     const site = createSite(knowledge, area, base);
     const writePage = (lang, page) => {
-      write(page.path, String(layout({ site, lang, asset, pyodide: PYODIDE_BASE, webr: { base: WEBR_BASE, repo: WEBR_REPO_BASE }, embedder: { base: EMBEDDER_BASE, models: MODELS_BASE }, total: site.items.length, entrances: entrances[lang], ...page })));
+      write(page.path, String(layout({ site, lang, asset, pyodide: PYODIDE_BASE, webr: { base: WEBR_BASE, repo: WEBR_REPO_BASE }, embedder: { base: EMBEDDER_BASE, models: MODELS_BASE }, entrances: entrances[lang], ...page })));
       count += 1;
     };
     // courses are called modules since 2026-11-01, and a course or an item may
@@ -358,7 +358,16 @@ function renderSite(knowledge, base, { write, asset }) {
   write(`${base}/quizzes.json`, `${JSON.stringify({ format: QUIZ_INDEX_FORMAT, quizzes }, null, 2)}\n`);
   for (const lang of LANGS) {
     write(`${base}/${lang}/`, String(chooser({ lang, areas: entrances[lang], asset, base, finder: pages.finder(all, lang, { areas: true }) })));
-    write(`${base}/${lang}/index.json`, JSON.stringify(clientIndex(all, lang)));
+    const index = clientIndex(all, lang);
+    write(`${base}/${lang}/index.json`, JSON.stringify(index));
+    // Four-digit lookups and progress links work across all areas without downloading full texts.
+    const codes = Object.fromEntries(['items', 'courses', 'paths', 'projects'].map((kind) =>
+      [kind, all[kind].map((doc) => ({
+        id: doc.id, code: doc.lead.code, title: all.localize(doc, lang).title,
+        url: all.url(doc, lang), areas: areasOf(doc),
+      }))],
+    ));
+    write(`${base}/${lang}/codes.json`, JSON.stringify(codes));
     count += 1;
   }
   return { count, entrances };

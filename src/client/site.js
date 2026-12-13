@@ -2,7 +2,8 @@
 // the search dialog, the list or card view (view.js), copy buttons on code
 // (copy.js), shortcuts and full screen for demonstrators (demo-frame.js) and
 // slide decks (deck-frame.js) and the background (backdrop.js).
-import { load, update, isDone, today, loadIndex } from './progress.js';
+import { loadCodes, isCode, findCode } from './codes.js';
+import { load, update, isDone, today, loadIndex, completionPercent } from './progress.js';
 import './backdrop.js';
 import './copy.js';
 import './deck-frame.js';
@@ -143,9 +144,8 @@ function render(progress) {
   }
   const ring = document.querySelector('.ring');
   if (ring) {
-    const total = Number(document.body.dataset.total);
-    const done = Object.values(progress.items).filter((p) => p.done).length;
-    ring.style.setProperty('--p', total ? Math.min(100, (done / total) * 100) : 0);
+    const ids = ring.dataset.items.split(' ').filter(Boolean);
+    ring.style.setProperty('--p', completionPercent(progress, ids));
   }
 }
 render(load());
@@ -157,6 +157,8 @@ addEventListener('storage', (e) => e.key === 'hocs-progress' && render(load()));
 const dialog = document.querySelector('dialog.search');
 const input = dialog.querySelector('input');
 const list = dialog.querySelector('.search-results');
+const hint = dialog.querySelector('.search-hint');
+const defaultHint = hint.textContent;
 let search;
 let selected = 0;
 
@@ -170,7 +172,7 @@ async function engine() {
     searchOptions: { prefix: true, fuzzy: 0.2, boost: { title: 3, code: 5, summary: 2 } },
   });
   mini.addAll(data.items);
-  search = { mini, data };
+  search = mini;
   return search;
 }
 
@@ -201,16 +203,37 @@ function show(results) {
   );
 }
 
+let pendingCode;
 input.addEventListener('input', async () => {
   const query = input.value.trim();
-  if (!query) return show([]);
-  const { mini, data } = await engine();
-  const byCode = [...data.items, ...data.paths, ...data.projects, ...data.courses].find((d) => String(d.code) === query);
-  const hits = mini.search(query);
-  show(byCode ? [byCode, ...hits.filter((h) => h.id !== byCode.id)] : hits);
+  // Clear stale links immediately, including while an exact lookup is pending.
+  show([]);
+  hint.textContent = defaultHint;
+  if (!query) return;
+  if (isCode(query)) {
+    try {
+      pendingCode = loadCodes();
+      const match = findCode(await pendingCode, query);
+      if (query !== input.value.trim()) return;
+      if (match) show([{ ...match, meta: query }]);
+      else hint.textContent = hint.dataset.unknown;
+    } catch {
+      if (query === input.value.trim()) hint.textContent = hint.dataset.unavailable;
+    }
+    return;
+  }
+  const mini = await engine();
+  if (query === input.value.trim()) show(mini.search(query));
 });
 
-input.addEventListener('keydown', (e) => {
+input.addEventListener('keydown', async (e) => {
+  // A fast Enter can arrive before the first directory request finishes.
+  if (e.key === 'Enter' && isCode(input.value.trim())) {
+    e.preventDefault();
+    const query = input.value.trim();
+    await pendingCode?.catch(() => {});
+    if (!dialog.open || input.value.trim() !== query) return;
+  }
   const links = [...list.querySelectorAll('a')];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();

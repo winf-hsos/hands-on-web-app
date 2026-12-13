@@ -349,13 +349,13 @@ select {
   font-weight: 600;
 }
 
-/* The progress ring next to "My learning": share of all items done. */
+/* The progress ring next to "My learning": share of this area completed. */
 .ring {
   --p: 0;
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 50%;
-  background: conic-gradient(var(--done) calc(var(--p) * 1%), var(--rule) 0);
+  background: conic-gradient(var(--done) calc(var(--p) * 1%), color-mix(in srgb, var(--quiet) 65%, var(--paper)) 0);
   mask: radial-gradient(circle, transparent 0.32rem, #000 0.33rem);
   transition: --p 0.6s var(--ease);
 }
@@ -863,6 +863,16 @@ select {
   border-left: 3px solid var(--accent);
   background: var(--paper-2);
   border-radius: 0 0.5rem 0.5rem 0;
+}
+
+.code-result {
+  overflow-wrap: anywhere;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.code-result a {
+  font-weight: 650;
 }
 
 .notice {
@@ -1957,6 +1967,8 @@ details.callout[open] > summary::before {
 
 .field {
   display: grid;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   font-size: 0.875rem;
   color: var(--quiet);
@@ -1968,6 +1980,8 @@ details.callout[open] > summary::before {
 
 .field select,
 .share-actions input {
+  min-width: 0;
+  max-width: 100%;
   min-height: 2.5rem;
   padding: 0 0.75rem;
   border: 1px solid var(--rule);
@@ -2297,6 +2311,7 @@ details.callout[open] > summary::before {
   padding: 1rem 0;
 }
 
+.list-tools[hidden],
 .row[hidden] {
   display: none;
 }
@@ -3692,6 +3707,38 @@ details.callout[open] > summary::before {
 
 .row-material {
   color: var(--quiet);
+}
+
+/* Let long translated material lists wrap, keeping quantities together. */
+[data-view='cards'] .switchable .row-meta {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.row-material,
+[data-view='cards'] .switchable .row-meta > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .row-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row-meta,
+  .list-tools,
+  .group-by {
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+
+  .row-title,
+  .row-meta > span:first-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 /* A video sits in the same frame as a deck; until it is played, the frame

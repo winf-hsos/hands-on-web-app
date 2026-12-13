@@ -73,13 +73,15 @@ export function quizQuestions(body) {
 }
 
 /** A line of Markdown as plain text for a spreadsheet: no marks, no backticks. */
-const text = (line, titleOf) => plain(line, titleOf).replace(/`([^`]+)`/g, '$1');
+// Keep the description of a diagram in exports that have no media folder.
+const portableText = (line, titleOf) => plain(line.replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1'), titleOf);
+const text = (line, titleOf) => portableText(line, titleOf).replace(/`([^`]+)`/g, '$1');
 
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** A line of Markdown as HTML for a card, with its code marked as code. */
 const card = (line, titleOf) =>
-  escapeHtml(plain(line, titleOf))
+  escapeHtml(portableText(line, titleOf))
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 
 /** One field of a CSV or of Anki's text format, quoted where it has to be. */
