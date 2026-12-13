@@ -13,7 +13,7 @@ relations:
   see_also: [eda-software, opencode-gwdg-key, positron]
 modules: [ea]
 areas: [ds]
-status: draft
+status: published
 updated: 2026-12-13
 ---
 
