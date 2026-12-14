@@ -161,23 +161,7 @@ decimal number 2. When the result is negative, the same rule applies: 5 − 7 is
 0101 + 1001, which gives 1110, with a 1 in front, and 1110 is
 −8 + 4 + 2 = −2.
 
-There is a quicker way to a negative number than counting down: flip every
-bit and add one.
-
-| | −8 | 4 | 2 | 1 | Sum | Value |
-|---|---|---|---|---|---|---|
-| 3 | 0 | 0 | 1 | 1 | 2 + 1 | 3 |
-| flipped | 1 | 1 | 0 | 0 | −8 + 4 | −4 |
-| plus one | 1 | 1 | 0 | 1 | −8 + 4 + 1 | −3 |
-
-Flipped, the 3 is −4, one too low, and plus one gives −3. That the flipped
-pattern always lies exactly one too low shows in the sum: 0011 + 1100 gives
-1111, because every column holds exactly one 1 and nothing is carried. 1111 is
-−1, so 3 + (−4) = −1, and −4 is one below −3. With 5 it is the same: 0101
-flipped is 1010, that is −8 + 2 = −6, and 5 + (−6) = −1. This works for every
-number except −8: flipped 0111, plus one 1000 again, because +8 does not fit
-into four bits. NOT does the flipping, the adder the adding. The method is
-called **two's complement**.
+This way of writing negative numbers is called **two's complement**.
 
 ## Multiplying, dividing and shifting
 

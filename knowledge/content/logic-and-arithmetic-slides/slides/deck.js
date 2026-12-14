@@ -267,13 +267,15 @@ function colAdd(id, a, b, o = {}) {
   const td = (i, inner, cls = "") => `<td data-col="${i}"${cls ? ` class="${cls}"` : ""}>${inner}</td>`;
   const at = (txt, step) => `<span data-step="${step}">${txt}</span>`;
   const idx = [...Array(cols.length).keys()].reverse(); // left to right
-  const dec = (k, step) => (o.dec ? `<td class="dec">${step ? at(`= ${o.dec[k]}`, step) : `= ${o.dec[k]}`}</td>` : "");
+  // "=" in a column of its own and the number right-aligned behind it, so that 5, −3 and 2 line up
+  const shown = (txt, step) => (step ? at(txt, step) : txt);
+  const dec = (k, step) => (o.dec ? `<td class="eq">${shown("=", step)}</td><td class="dec">${shown(o.dec[k], step)}</td>` : "");
   const decStep = o.decStep || last;
   const rowA = `<tr><td></td>${idx.map((i) => td(i, cols[i].a, yel(cols[i].a))).join("")}${dec(0)}</tr>`;
   // a step only counts if an element carries it: empty markers for the steps that only light a column up
   const marks = o.ask ? cols.slice(0, n).map((_, i) => `<span data-step="${hlStep(i)}"></span>`).join("") : "";
   const rowB = `<tr><td>+${marks}</td>${idx.map((i) => td(i, cols[i].b, yel(cols[i].b))).join("")}${dec(1)}</tr>`;
-  const rowC = `<tr class="carry"><td></td>${idx.map((i) => td(i, i > 0 && cols[i].cin ? at(cols[i].cin, revStep(i - 1)) : "")).join("")}${o.dec ? "<td></td>" : ""}</tr>`;
+  const rowC = `<tr class="carry"><td></td>${idx.map((i) => td(i, i > 0 && cols[i].cin ? at(cols[i].cin, revStep(i - 1)) : "")).join("")}${o.dec ? "<td></td><td></td>" : ""}</tr>`;
   const rowR = `<tr class="res"><td></td>${idx.map((i) => (cols[i].pad ? td(i, "") : td(i, at(cols[i].r, revStep(i)), yel(cols[i].r)))).join("")}${dec(2, decStep)}</tr>`;
   const t = $(id);
   t.innerHTML = rowA + rowB + rowC + rowR;
@@ -617,13 +619,15 @@ function byteAdderParts(all) {
   base.push(...eq(455, a, c.gray), ...eq(512, b, c.gray));
   at(7, ...eq(618, a + b, c.white));
   const blocks = cols.map((col) => d.box(X(col.i), top, boxW, 92, T("full\nadder", "Voll-\naddierer"), { border: c.light, color: c.light, size: 20, mono: true, width: 3, fill: c.bg }));
-  const hl = `<rect x="${X(0) - 12}" y="2" width="${boxW + 24}" height="636" rx="12" fill="${c.blue}" fill-opacity="0.16"/>`;
+  // as much room above the digits of a and b (top about y = 5) as below the sum (bottom y = 618)
+  const hl = `<rect x="${X(0) - 12}" y="-15" width="${boxW + 24}" height="653" rx="12" fill="${c.blue}" fill-opacity="0.16"/>`;
   return { base, blocks, steps, hl, pitch };
 }
 function drawByteAdderAnim() {
   if (!$("fig-byte")) return;
   const P = byteAdderParts(false);
-  $("fig-byte").innerHTML = d.svg(1680, 640, d.g("hl", P.hl), ...P.base, ...P.steps.map((p, i) => d.g(`bit${i}`, ...p)), ...P.blocks);
+  // the view reaches 16 units above the drawing, so that the highlight fits around the top digits
+  $("fig-byte").innerHTML = d.svg(1680, 672, d.g("hl", P.hl), ...P.base, ...P.steps.map((p, i) => d.g(`bit${i}`, ...p)), ...P.blocks).replace('viewBox="0 0 1680 672"', 'viewBox="0 -16 1680 672"');
   if (!d.anim) return;
   const an = d.anim("fig-byte", { back: "play" });
   for (let i = 0; i < 8; i++) {

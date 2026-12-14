@@ -174,23 +174,7 @@ die Dezimalzahl 2. Kommt etwas Negatives heraus, gilt dieselbe Regel: 5 − 7
 ist 0101 + 1001, das ergibt 1110, vorn steht eine 1, und 1110 ist
 −8 + 4 + 2 = −2.
 
-Schneller als durch Rückwärtszählen kommst du so zu einer negativen Zahl: jedes
-Bit kippen und eins addieren.
-
-| | −8 | 4 | 2 | 1 | Rechnung | Wert |
-|---|---|---|---|---|---|---|
-| 3 | 0 | 0 | 1 | 1 | 2 + 1 | 3 |
-| gekippt | 1 | 1 | 0 | 0 | −8 + 4 | −4 |
-| plus eins | 1 | 1 | 0 | 1 | −8 + 4 + 1 | −3 |
-
-Gekippt ist die 3 also −4, eins zu wenig, und plus eins ergibt −3. Dass das
-gekippte Muster immer genau eins zu niedrig liegt, zeigt die Summe: 0011 +
-1100 ergibt 1111, denn in jeder Spalte steht genau eine 1, und es entsteht kein
-Übertrag. 1111 ist −1, also ist 3 + (−4) = −1, und −4 liegt eins unter −3. Mit
-5 genauso: 0101 gekippt ist 1010, also −8 + 2 = −6, und 5 + (−6) = −1. Das
-klappt mit jeder Zahl außer −8: gekippt 0111, plus eins wieder 1000, denn +8
-passt nicht in vier Bit. Kippen kann NOT, addieren der Addierer. Das Verfahren
-heißt **Zweierkomplement**.
+Diese Darstellung negativer Zahlen heißt **Zweierkomplement**.
 
 ## Multiplizieren, teilen und verschieben
 
