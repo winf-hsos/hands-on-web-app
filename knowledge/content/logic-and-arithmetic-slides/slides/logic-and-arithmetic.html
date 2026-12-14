@@ -482,8 +482,15 @@
 
   <section class="slide">
     <h2>try it: the pixel filter</h2>
-    <div class="embed z150"><iframe src="demo/pixel-filter.html?embed=1&picture=parrot&mode=rgb&filter=brighter" title="the pixel filter"></iframe></div>
-    <aside class="notes">Live-Moment: Demonstrator auf der Folie. Erst „step“: ein Pixel, seine Zahl, die binäre Addition mit Überträgen, das Ergebnis, der Zähler springt auf 1. Dann „run“: das ganze Bild, der Zähler läuft auf 16.384 Additionen und rechnet die Gatterschaltungen hoch. Bei hellen Pixeln zeigt das Rechenfeld, wie der Vergleich vor dem Speichern die 255 hält. Die Zahl unten ist der Punkt: Zigtausend Additionen, jede aus ein paar Dutzend Gattern, in einem Wimpernschlag.</aside>
+    <div class="content">
+      <div class="header">the pixel filter: <a href="https://hands-on-computer-science.de/cs/en/items/pixel-filter/" target="_blank" rel="noopener">hands-on-computer-science.de/cs/en/items/pixel-filter</a></div>
+      <div class="lines">
+        <div>step through one pixel: where do the carries appear?</div>
+        <div>run the rest: how many additions, how many gate switches?</div>
+        <div>brighten a white pixel: why does it stay at 255?</div>
+      </div>
+    </div>
+    <aside class="notes">Live-Moment: den Demonstrator über den Link öffnen, Filter „heller +40“, gern in Farbe. Erst „Schritt“: ein Pixel, seine Zahl, die binäre Addition mit Überträgen, das Ergebnis, der Zähler springt auf 1. Dann „Lauf“: das ganze Bild, der Zähler läuft auf 16.384 Additionen und rechnet die Gatterschaltungen hoch. Die drei Fragen an den Saal geben; die letzte führt zum Vergleich vor dem Speichern, der die 255 hält, weil ein Addierer allein das neunte Bit fallen ließe. Der Punkt ist die Zahl unten: Zigtausend Additionen, jede aus ein paar Dutzend Gattern, in einem Wimpernschlag.</aside>
   </section>
 
   <!-- ===== part 5: catching errors, hiding messages ===== -->
