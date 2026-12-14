@@ -210,6 +210,20 @@ verschiebt oder nicht.
 
 ![Links oben die Binärzahl 0000 1101, darunter dieselben Bits eine Stelle nach links versetzt, 0001 1010, rechts eine neue 0; die Leitung des Bits ganz links endet mit der Beschriftung fällt heraus. Rechts dieselbe Zahl eine Stelle nach rechts versetzt, 0000 0110, links eine neue 0, und das Bit ganz rechts fällt als Rest heraus.](media/shift-wiring.de.svg "Verschieben als Verdrahtung: 13 × 2 = 26 und 13 ÷ 2 = 6, Rest 1.")
 
+## Rechnen bei der Arbeit: ein Foto bearbeiten
+
+Wozu das alles? Ein Graustufenfoto ist ein Raster aus Bytes, eines je Pixel,
+0 für Schwarz und 255 für Weiß, und ein Farbfoto hat drei davon je Pixel. Ein
+Filter ist dieselbe kleine Rechnung auf jedem dieser Bytes: Heller heißt, zu
+jedem Byte 40 zu addieren, und das erledigt genau der Byte-Addierer von oben,
+mit seinen Überträgen. Invertieren ist ein NOT auf jedem Bit, Schwarz-Weiß ein
+Vergleich mit einer Schwelle, und zwei Bilder überblendet der Addierer, indem
+er addiert und das Ergebnis durch Verschieben halbiert. Ein Bild aus
+128 × 128 Pixeln braucht so 16.384 Additionen, die ein heutiger Chip in
+deutlich unter einer Millisekunde schafft.
+
+![Der Pixelfilter](item:pixel-filter)
+
 ## Ein Gatter für alles
 
 Man braucht nicht alle Gatter, um einen Computer zu bauen. Aus NAND allein

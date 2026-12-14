@@ -233,6 +233,7 @@ const scriptsFor = (body) =>
     body.includes('data-monty-hall') && 'monty-hall',
     body.includes('data-byte-switchboard') && 'byte-switchboard',
     body.includes('data-photo-digitiser') && 'photo-digitiser',
+    body.includes('data-pixel-filter') && 'pixel-filter',
     body.includes('data-audio-digitiser') && 'audio-digitiser',
     body.includes('data-question-game') && 'question-game',
     body.includes('data-prefix-trap') && 'prefix-trap',

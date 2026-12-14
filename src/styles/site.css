@@ -6390,8 +6390,212 @@ details.callout[open] > summary::before {
   cursor: wait;
 }
 
+/* The pixel filter (client/pixel-filter.js): picture, bytes per pixel and
+   filter above, the rule that is done to every byte, the picture before and
+   after, the buttons for one pixel or all, and below them the arithmetic of
+   the last pixel, bit by bit with its carries. It shares the motif buttons,
+   the pair of pictures and the labels with the photo digitiser. */
+.pixel-filter {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+
+.pf-settings {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.pixel-filter.is-gray .pd-motif img {
+  filter: grayscale(1);
+}
+
+.pf-threshold {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pf-threshold[hidden] {
+  display: none;
+}
+
+.pf-threshold .dg-range {
+  flex: 1;
+  max-width: 16rem;
+}
+
+.pf-threshold-value {
+  min-width: 3ch;
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.prose .pf-rule {
+  margin: 1rem 0 0;
+  font: 650 1.15rem/1.4 var(--mono);
+  text-align: center;
+  color: var(--ink);
+}
+
+.prose .pf-hint,
+.prose .pf-edge {
+  margin: 0.25rem 0 0;
+  min-height: 1.4em;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--quiet);
+}
+
+/* the new picture is empty until computed, so the canvas shows its paper */
+.pf-canvas {
+  cursor: default;
+}
+
+.prose .pf-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+.pf-placeholder[hidden] {
+  display: none;
+}
+
+.pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+/* the arithmetic of one pixel: high enough for the longest table, so that
+   the counter below does not jump while stepping */
+.pf-work {
+  min-height: 15rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.5rem;
+  background: var(--paper-2);
+}
+
+.prose .pf-work p {
+  margin: 0;
+}
+
+.prose .pf-head,
+.prose .pf-idle {
+  font-size: 0.85rem;
+  color: var(--quiet);
+}
+
+.pf-table {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.prose .pf-table table {
+  width: auto;
+  margin: 0 auto;
+  border-collapse: collapse;
+  font: 0.95rem/1.6 var(--mono);
+}
+
+.prose .pf-table th,
+.prose .pf-table td {
+  padding: 0 1rem 0 0;
+  border: none;
+  background: none;
+  white-space: pre;
+  vertical-align: baseline;
+  text-align: left;
+}
+
+.prose .pf-table th {
+  font: 0.8rem var(--sans);
+  color: var(--quiet);
+}
+
+/* the three channels in their own colors */
+.prose .pf-table th.pf-ch-r {
+  color: #e5484d;
+}
+
+.prose .pf-table th.pf-ch-g {
+  color: var(--done);
+}
+
+.prose .pf-table th.pf-ch-b {
+  color: var(--accent);
+}
+
+.prose .pf-table .pf-row {
+  font: 0.8rem var(--sans);
+  color: var(--quiet);
+}
+
+.pf-bits {
+  letter-spacing: 0.25em;
+}
+
+.pf-dec {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--quiet);
+}
+
+.prose .pf-table tr.pf-result td {
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.pf-carry {
+  color: var(--warn);
+  font-weight: 650;
+}
+
+.prose .pf-note {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--quiet);
+}
+
+.prose .pf-done {
+  color: var(--ink);
+}
+
+.pf-counter {
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  text-align: center;
+  color: var(--quiet);
+}
+
+.prose .pf-counter p {
+  margin: 0;
+  min-height: 1.5em;
+}
+
+.prose .pf-counter .pf-ops {
+  font-size: 1.1rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
 @media (max-width: 40rem) {
   .photo-digitiser,
+  .pixel-filter,
   .audio-digitiser {
     padding: 0.75rem;
   }

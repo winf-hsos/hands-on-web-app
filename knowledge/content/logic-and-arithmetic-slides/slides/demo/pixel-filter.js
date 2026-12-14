@@ -206,7 +206,7 @@ function explain(p) {
     add("brightness", "result", [cell(b9(p.lum), p.lum)]);
     add("threshold", "", [cell(b9(state.threshold), state.threshold)]);
     add("= new", "result", [cell(b9(p.chans[0].val), p.chans[0].val)]);
-    notes.push(`<div class="note">brightness ≈ 0.3·red + 0.6·green + 0.1·blue = ${p.lum}. ${p.lum} ≥ ${state.threshold}? ${p.lum >= state.threshold ? "yes → 255 (white)" : "no → 0 (black)"}. one comparison, the same decision your receiver makes in challenge 1.</div>`);
+    notes.push(`<div class="note">brightness ≈ 0.3·red + 0.6·green + 0.1·blue = ${p.lum}. ${p.lum} ≥ ${state.threshold}? ${p.lum >= state.threshold ? "yes → 255 (white)" : "no → 0 (black)"}. one comparison, one decision.</div>`);
   } else if (f.op === "add" || f.op === "blend") {
     const opLab = f.op === "add" ? "+ 40" : "+ other";
     add("old", "", p.chans.map((c) => cell(b9(c.old), c.old)));
@@ -256,7 +256,7 @@ function explain(p) {
     add("threshold", "", p.chans.map(() => cell(b9(state.threshold), state.threshold)));
     add("= new", "result", p.chans.map((c) => cell(b9(c.val), c.val)));
     const c = p.chans[0];
-    notes.push(`<div class="note">${c.old} ≥ ${state.threshold}? ${c.old >= state.threshold ? "yes → 255 (white)" : "no → 0 (black)"}. the same decision your receiver makes in challenge 1.</div>`);
+    notes.push(`<div class="note">${c.old} ≥ ${state.threshold}? ${c.old >= state.threshold ? "yes → 255 (white)" : "no → 0 (black)"}. one comparison, one decision.</div>`);
   }
 
   let table = "<table>";

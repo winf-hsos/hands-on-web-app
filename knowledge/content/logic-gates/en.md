@@ -196,6 +196,20 @@ when the processor is to choose whether to shift or not.
 
 ![On the left the binary number 0000 1101, below it the same bits moved one place to the left, 0001 1010, with a new 0 on the right; the wire of the leftmost bit ends with the label falls out. On the right the same number moved one place to the right, 0000 0110, with a new 0 on the left, and the rightmost bit falls out as the remainder.](media/shift-wiring.en.svg "Shifting as wiring: 13 × 2 = 26 and 13 ÷ 2 = 6, remainder 1.")
 
+## Arithmetic at work: editing a photo
+
+What is all this for? A grayscale photo is a grid of bytes, one per pixel, 0
+for black and 255 for white, and a color photo has three of them per pixel. A
+filter is the same small calculation on every one of these bytes: brighter
+means adding 40 to every byte, and that is exactly what the byte adder from
+above does, with its carries. Inverting is a NOT on every bit, black and white
+a comparison with a threshold, and the adder blends two pictures by adding
+them and halving the result through a shift. A picture of 128 × 128 pixels
+thus takes 16,384 additions, which a modern chip does in well under a
+millisecond.
+
+![The pixel filter](item:pixel-filter)
+
 ## One gate for everything
 
 You do not need all the gates to build a computer. NAND alone can make all
