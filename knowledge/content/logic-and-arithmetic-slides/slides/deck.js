@@ -453,6 +453,67 @@ function drawHalfAdderCases() {
   an.step(an.show("habox"));
 }
 
+// --- four bits on a wheel: −8 to +7 --------------------------------------------------
+/* All sixteen patterns on a circle, like the digits of an odometer (Nicolas,
+ * 2026-12-14: 1111 for −1 looked arbitrary, show every number from −8 to +7).
+ * Counting up goes clockwise, counting down from 0000 the other way. The line
+ * between 1111|0000 and 0111|1000 splits negative from positive, and the same
+ * line is the mirror for "flip every bit", which is why flip and add one works. */
+const WX = 410, WY = 345, WR = 235;
+const wheelAt = (u, r) => { const a = u * Math.PI / 8; return [WX + r * Math.sin(a), WY - r * Math.cos(a)]; };
+function wheelArc(from, to, r, color, width = 3) {
+  const [x1, y1] = wheelAt(from, r), [x2, y2] = wheelAt(to, r), cw = to > from;
+  const a = to * Math.PI / 8, tx = (cw ? 1 : -1) * Math.cos(a), ty = (cw ? 1 : -1) * Math.sin(a);   // direction at the end
+  const head = [[x2 + tx * 4, y2 + ty * 4], [x2 - tx * 14 - ty * 8, y2 - ty * 14 + tx * 8], [x2 - tx * 14 + ty * 8, y2 - ty * 14 - tx * 8]];
+  return `<path d="M${x1},${y1} A${r},${r} 0 0 ${cw ? 1 : 0} ${x2},${y2}" fill="none" stroke="${color}" stroke-width="${width}"/>` +
+    `<polygon points="${head.map((p) => p.join(",")).join(" ")}" fill="${color}"/>`;
+}
+function wheelSvg(o = {}) {
+  const c = d.colors(), parts = [], focus = o.focus || [];
+  const mono = c.mono.replace(/"/g, "'");
+  parts.push(`<circle cx="${WX}" cy="${WY}" r="${WR}" fill="none" stroke="${c.dark}" stroke-width="2.5"/>`);
+  if (o.axis) {
+    const [x1, y1] = wheelAt(-0.5, 290), [x2, y2] = wheelAt(7.5, 290);
+    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.blue}" stroke-width="3" stroke-dasharray="12 9"/>`);
+  }
+  for (const [from, to, r, color] of o.arcs || []) parts.push(wheelArc(from, to, r, color || c.gray));
+  if (o.chord) {
+    const [x1, y1] = wheelAt(o.chord[0], WR), [x2, y2] = wheelAt(o.chord[1], WR);
+    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.blue}" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/>`);
+  }
+  for (let u = 0; u < 16; u++) {
+    const v = u < 8 ? u : u - 16, on = focus.includes(u), b = bits(u, 4);
+    const [px, py] = wheelAt(u, 300), [dx, dy] = wheelAt(u, WR), [vx, vy] = wheelAt(u, 168);
+    if (on) parts.push(`<rect x="${px - 50}" y="${py - 26}" width="100" height="52" rx="10" fill="${c.blue}" fill-opacity="0.22"/>`);
+    parts.push(`<circle cx="${dx}" cy="${dy}" r="7" fill="${on ? c.blue : c.gray}"/>`);
+    const first = o.signBit && b[0] === "1" ? c.yellow : on ? c.white : c.light;
+    parts.push(`<text x="${px}" y="${py + 11}" text-anchor="middle" font-family="${mono}" font-size="32" fill="${on ? c.white : c.light}"><tspan fill="${first}">${b[0]}</tspan>${b.slice(1)}</text>`);
+    if (v >= 0 || o.negatives) parts.push(d.label(vx, 0, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), { size: 32, color: on ? c.blue : c.white, anchor: "middle", centerY: vy }));
+  }
+  return d.svg(820, 690, ...parts);
+}
+// −8 to +7: up clockwise, down from 0000 the other way, the sign bit, the seam at +7|−8
+window.drawWheelSigned = function (slide, step = 3) {
+  const c = d.colors();
+  const svg = wheelSvg({
+    negatives: step >= 1, signBit: step >= 2, axis: step >= 2, focus: step >= 3 ? [7, 8] : [],
+    arcs: [[0.3, 2.7, 110], ...(step >= 1 ? [[-0.3, -2.7, 110]] : []), ...(step >= 3 ? [[7.15, 7.85, WR, c.blue]] : [])],
+  });
+  if ($("fig-wheel-signed")) $("fig-wheel-signed").innerHTML = svg;
+  return svg;
+};
+// flip and add one on the wheel: the mirror at the sign line, then one step on
+window.drawWheelFlip = function (slide, step = 3) {
+  const c = d.colors();
+  const svg = wheelSvg({
+    negatives: true, axis: step >= 1, chord: step === 1 || step === 2 ? [3, 12] : null,
+    focus: step >= 3 ? [0, 8] : step >= 2 ? [3, 13] : step >= 1 ? [3, 12] : [3],
+    arcs: step === 2 ? [[12.15, 12.85, WR, c.blue]] : [],
+  });
+  if ($("fig-wheel-flip")) $("fig-wheel-flip").innerHTML = svg;
+  return svg;
+};
+
 // --- the other operations, each from the adder --------------------------------------
 // rows: [label, bits, decimal, class, step]
 function rowsHtml(rows) {
@@ -545,9 +606,14 @@ function fullAdderParts() {
       L(1395, 321, T("sum bit", "Summenbit"), { color: c.blue }), L(1395, 459, T("carry out", "Übertrag"), { color: c.green })],
     frame: d.box(FX, FY, FW, FH, "", { border: c.light, width: 3, fill: "none" }),
     question: d.label(FX + FW / 2, 0, "?", { size: 80, color: c.gray, anchor: "middle", mono: true, centerY: FY + FH / 2 }),
-    ha1: [W([[FX, 130], [380, 130]]), W([[FX, 230], [380, 230]]), ...ha(380, 80, 200, 130, 230)],
-    ha2: [W([[600, 130], [670, 130], [670, 310], [740, 310]]), W([[FX, 450], [740, 450]]), W([[960, 310], [FX + FW, 310]]), ...ha(740, 260, 240, 310, 450)],
-    or: [W([[600, 230], [1050, 230], [1050, oy + 10 * k], [ox, oy + 10 * k]]), W([[960, 450], [1020, 450], [1020, oy + 30 * k], [ox, oy + 30 * k]]), W([[ox + gw, oy + gh / 2], [FX + FW, oy + gh / 2]]), G("or", ox, oy, false, k)],
+    // wires and boxes apart, so that every wire can lie behind every box
+    // (Nicolas, 2026-12-14: the outputs of the first half adder lay on top)
+    ha1w: [W([[FX, 130], [380, 130]]), W([[FX, 230], [380, 230]])],
+    ha1: ha(380, 80, 200, 130, 230),
+    ha2w: [W([[600, 130], [670, 130], [670, 310], [740, 310]]), W([[FX, 450], [740, 450]]), W([[960, 310], [FX + FW, 310]])],
+    ha2: ha(740, 260, 240, 310, 450),
+    orw: [W([[600, 230], [1050, 230], [1050, oy + 10 * k], [ox, oy + 10 * k]]), W([[960, 450], [1020, 450], [1020, oy + 30 * k], [ox, oy + 30 * k]]), W([[ox + gw, oy + gh / 2], [FX + FW, oy + gh / 2]])],
+    or: [G("or", ox, oy, false, k)],
     name: d.label(FX + FW / 2, 0, "full adder", { size: 48, color: c.white, anchor: "middle", centerY: FY + FH / 2 }),
     captions: ["a, b and the carry from the right in, two bits out: what has to happen inside?",
       "first a half adder adds a and b",
@@ -562,18 +628,20 @@ function drawFullAdder() {
   if (!$("fig-full")) return;
   const P = fullAdderParts();
   $("fig-full").innerHTML = d.svg(1680, 700, ...P.outer,
-    d.g("ha1", ...P.ha1), d.g("ha2", ...P.ha2), d.g("or", ...P.or), P.frame, d.g("question", P.question), d.g("name", P.name),
+    d.g("ha1w", ...P.ha1w), d.g("ha2w", ...P.ha2w), d.g("orw", ...P.orw), d.g("ha1", ...P.ha1), d.g("ha2", ...P.ha2), d.g("or", ...P.or), P.frame, d.g("question", P.question), d.g("name", P.name),
     ...P.captions.map((t, i) => d.g(`cap${i}`, t)));
   if (!d.anim) return;
   const an = d.anim("fig-full", { back: "play" });
-  an.set("ha1", { opacity: 0 }); an.set("ha2", { opacity: 0 }); an.set("or", { opacity: 0 }); an.set("name", { opacity: 0 });
+  const parts = ["ha1w", "ha1", "ha2w", "ha2", "orw", "or"];
+  for (const p of parts) an.set(p, { opacity: 0 });
+  an.set("name", { opacity: 0 });
   for (let i = 1; i < P.captions.length; i++) an.set(`cap${i}`, { opacity: 0 });
-  an.step(an.par(an.hide("question"), an.show("ha1"), an.swap("cap0", "cap1")));
-  an.step(an.par(an.show("ha2"), an.swap("cap1", "cap2")));
-  an.step(an.par(an.show("or"), an.swap("cap2", "cap3")));
+  an.step(an.par(an.hide("question"), an.show("ha1w"), an.show("ha1"), an.swap("cap0", "cap1")));
+  an.step(an.par(an.show("ha2w"), an.show("ha2"), an.swap("cap1", "cap2")));
+  an.step(an.par(an.show("orw"), an.show("or"), an.swap("cap2", "cap3")));
   an.step(an.swap("cap3", "cap4"));
   an.step(an.swap("cap4", "cap5"));
-  an.step(an.par(an.hide("ha1"), an.hide("ha2"), an.hide("or"), an.show("name"), an.swap("cap5", "cap6")));
+  an.step(an.par(...parts.map((p) => an.hide(p)), an.show("name"), an.swap("cap5", "cap6")));
 }
 
 // --- byte adder: eight full adders, 178 + 40, one column per step ----------------------
@@ -745,7 +813,7 @@ function fillXor() {
 // Draw on the slides; without slides (a figure script) only provide the functions.
 if ($("cards-basic")) {
   fillCards(); drawLatchPlain(); drawFlipFlopBox(); fillColumnAdds(); drawBitAdd();
-  drawHalfAdder(null, 1); drawHalfAdderCases(); drawFullAdder(); drawByteAdderAnim(); fillArithmetic(); drawParity(); fillXor();
+  drawHalfAdder(null, 1); drawHalfAdderCases(); drawFullAdder(); drawByteAdderAnim(); fillArithmetic(); drawWheelSigned(null, 0); drawWheelFlip(null, 0); drawParity(); fillXor();
   // the brighter pixel, until the photo has given the real value (same number of steps)
   drawShift(null, 2);
   colAdd("sum-one", PIXEL, PLUS, { width: 8, dec: [PIXEL, PLUS, PIXEL + PLUS] });
@@ -754,6 +822,6 @@ if ($("cards-basic")) {
 // the full adder with its inside, as before it becomes a box, for figures.js
 function drawFullAdderFigure() {
   const P = fullAdderParts();
-  return d.svg(1680, 610, ...P.outer, ...P.ha1, ...P.ha2, ...P.or, P.frame);
+  return d.svg(1680, 610, ...P.outer, ...P.ha1w, ...P.ha2w, ...P.orw, ...P.ha1, ...P.ha2, ...P.or, P.frame);
 }
 window.deck12 = { T, full: drawFullAdderFigure, shift: (step = 2) => window.drawShift(null, step), latch: drawLatch, half: drawHalfAdder, byte: drawByteAdder, parity: drawParity, pixelValues, bits, spaced, carriesRow, G, FN, PIXEL, PLUS };

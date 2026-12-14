@@ -19,7 +19,7 @@ duration: 90
 topics: [processing-information]
 modules: [dup]
 relations:
-  see_also: [logic-gates]
+  see_also: [logic-gates, petzold-code]
 status: published
-updated: 2026-12-07
+updated: 2026-12-14
 ---
