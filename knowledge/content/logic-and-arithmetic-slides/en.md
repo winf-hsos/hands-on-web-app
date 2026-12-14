@@ -11,5 +11,5 @@ summary: >-
   registers and memory. Finally a photo gets brighter, pixel by pixel, and
   XOR yields a check bit and an encryption.
 translation_of: de
-based_on: 2026-12-07
+based_on: 2026-12-14
 ---

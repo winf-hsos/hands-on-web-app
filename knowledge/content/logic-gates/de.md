@@ -20,7 +20,7 @@ duration: 30
 topics: [processing-information]
 modules: [dup]
 status: published
-updated: 2026-12-07
+updated: 2026-12-14
 ---
 
 ![Folien: Logik und Arithmetik](item:logic-and-arithmetic-slides)
@@ -124,7 +124,10 @@ Dezimalzahl 3.
 Reiht man acht Volladdierer nebeneinander und führt den Übertrag jedes Blocks
 in den Block links daneben, addiert die Schaltung zwei Bytes so, wie du
 schriftlich addierst: von rechts nach links, mit Übertrag. Ganz rechts liegt
-als Übertrag eine feste 0 an.
+als Übertrag eine feste 0 an. Den Weg vom Halbaddierer über den Volladdierer
+zu dieser Addiermaschine für acht Bit geht Charles Petzold in
+[[petzold-code]], Kapitel 14 „Adding with Logic Gates“, S. 169–182, bei ihm
+mit Schaltern und Lämpchen.
 
 ![Acht Kästen Volladdierer in einer Reihe; über jedem stehen die beiden Bits einer Spalte der Binärzahlen 1011 0010 und 0010 1000, unter jedem sein Summenbit, und zwischen den Kästen läuft der Übertrag nach links. Darunter dieselbe Rechnung schriftlich in denselben Spalten: 178 plus 40 gleich 218.](media/byte-adder.de.svg "Der Byte-Addierer rechnet die Dezimalzahlen 178 + 40 = 218. Der einzige Übertrag entsteht in der sechsten Spalte von rechts.")
 
@@ -134,9 +137,24 @@ Für das Subtrahieren braucht der Computer keine neue Schaltung, nur eine
 Vereinbarung, wie negative Zahlen aussehen. Zählt man mit vier Bit rückwärts,
 kommt nach 0000 die 1111, so wie ein alter Kilometerzähler rückwärts von 0000
 auf 9999 springt. Also steht 1111 für −1, 1110 für −2, 1101 für −3 und so
-weiter. Lässt man negative Zahlen zu, bedeutet eine 1 ganz vorn „negativ“, und
-vier Bit reichen dann von −8 bis 7 statt von 0 bis 15; welche Lesart gilt,
-entscheidet das Programm, nicht die Bits.
+weiter.
+
+Am deutlichsten wird das, wenn du alle 16 Muster aus vier Bit auf ein Rad
+schreibst, wie die Ziffern eines Kilometerzählers, mit 0000 oben. Aufwärts
+zählen heißt im Uhrzeigersinn gehen: 0001 ist +1 und so weiter bis 0111, also
++7. Abwärts zählen heißt von 0000 aus in die andere Richtung gehen: 1111 ist
+−1, 1110 ist −2 und so weiter bis 1000, also −8. Dass 1111 für −1 steht, ist
+damit nicht willkürlich, denn 1111 ist das Muster einen Schritt vor 0000.
+
+![Ein Kreis mit den 16 Mustern aus vier Bit, oben 0000, im Uhrzeigersinn 0001 bis 0111 mit den Werten +1 bis +7, gegen den Uhrzeigersinn 1111 bis 1000 mit den Werten −1 bis −8. Bei den Mustern der linken Hälfte ist die erste Ziffer, eine 1, hervorgehoben. Eine gestrichelte Linie teilt den Kreis zwischen 1111 und 0000 oben und zwischen 0111 und 1000 unten. Unten ist der Schritt von 0111 zu 1000 mit einem Pfeil markiert.](media/number-wheel.de.svg "Vier Bit auf einem Rad: von −8 bis +7. Links beginnt jedes Muster mit einer 1, rechts mit einer 0.")
+
+Eine Linie teilt das Rad in zwei Hälften: Links beginnt jedes Muster mit einer
+1, rechts mit einer 0. Am ersten Bit siehst du also, ob eine Zahl negativ ist,
+und das folgt aus dem Rad, es ist keine zusätzliche Regel. Unten stoßen +7 und
+−8 aneinander: Einen Schritt nach 0111 kommt 1000, also −8, denn für +8 ist
+kein Platz. 16 Muster ergeben 16 Zahlen, von −8 bis +7 statt von 0 bis 15.
+Ohne Vorzeichen gelesen sind dieselben Muster 0 bis 15, 1111 ist dann 15;
+welche Lesart gilt, entscheidet das Programm, nicht die Bits.
 
 Damit wird aus 5 − 3 die Addition 5 + (−3):
 
@@ -157,6 +175,22 @@ gekippt 1100 und plus eins 1101, also −3. Das klappt, weil eine Zahl und ihre
 gekippten Bits zusammen immer 1111 ergeben, also −1. Die gekippte 3 ist damit
 −1 − 3 = −4, und eins mehr ergibt −3. Kippen kann NOT, addieren der Addierer.
 Das Verfahren heißt **Zweierkomplement**.
+
+Auf dem Rad sieht man, warum das mit jeder Zahl klappt. Jedes Bit zu kippen
+spiegelt das Rad an genau der Linie, die eben negativ und positiv getrennt
+hat: Eine Zahl und ihr gekipptes Muster ergeben zusammen 1111, also liegen sie
+gleich weit von dieser Linie entfernt, eine links, eine rechts. Aus 0011 wird
+so 1100, also −4, und plus eins ist ein Schritt weiter im Uhrzeigersinn, zu
+1101, also −3.
+
+![Dasselbe Rad wie oben. Die gestrichelte Linie zwischen 1111 und 0000 ist die Spiegelachse; eine gepunktete Linie verbindet 0011 (+3) mit seinem Spiegelbild 1100 (−4), und ein Pfeil führt von 1100 einen Schritt weiter zu 1101 (−3). 0011 und 1101 sind hervorgehoben.](media/flip-wheel.de.svg "Kippen spiegelt 0011 auf 1100, also −4; plus eins führt einen Schritt weiter zu 1101, also −3.")
+
+Spiegeln und einen Schritt weiter ergibt also die Zahl, die genauso weit vor
+0000 liegt wie die alte dahinter, und das ist ihr Negatives. Das funktioniert
+auch rückwärts: −3 gekippt ist 0010, plus eins 0011, also 3. Die 0 bleibt 0,
+denn gekippt ist sie 1111, und plus eins ergibt 1 0000, die fünfte Stelle
+fällt weg. Die einzige Ausnahme ist −8: gekippt 0111, plus eins wieder 1000,
+denn +8 liegt nicht auf dem Rad. Mit acht Bit liegt dieselbe Grenze bei −128.
 
 ## Multiplizieren, teilen und verschieben
 
