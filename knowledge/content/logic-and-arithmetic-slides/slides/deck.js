@@ -197,7 +197,8 @@ window.drawRam = function (slide, step) {
     parts.push(d.label(1080, Y0 + 64, "0000 0000 0000 0000 = row 0", { size: 32, color: c.blue, mono: true }));
   }
   if (step >= 2) {
-    for (let b = 0; b < 8; b++) { const x = X0 + CW * (b + 0.5); parts.push(d.wire([[x, Y0], [x, 30]], rows[0][1][b] === "1")); }
+    // wires first, so that the row's border lies on top of their ends
+    for (let b = 0; b < 8; b++) { const x = X0 + CW * (b + 0.5); parts.unshift(d.wire([[x, Y0], [x, 30]], rows[0][1][b] === "1")); }
     parts.push(d.label(X0 + 8 * CW + 30, 52, "eight data lines read or write it", { size: 32, color: c.white }));
   }
   $("fig-ram").innerHTML = d.svg(1680, 600, ...parts);
