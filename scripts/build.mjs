@@ -12,7 +12,7 @@ import { createSite, areasOf } from '../src/build/site.mjs';
 import { quizJson, quizIndexEntry, QUIZ_INDEX_FORMAT } from '../src/build/quiz-json.mjs';
 import { t } from '../src/build/i18n.mjs';
 import { isUnpublished } from '../src/build/deck.mjs';
-import { typesOf, hasType } from '../src/build/types.mjs';
+import { typesOf, hasType, isReference } from '../src/build/types.mjs';
 import { figureFile, FIGURE_FILE } from '../src/build/figures.mjs';
 import { rCompletions } from '../src/build/r-completions.mjs';
 import { iconSvg } from '../src/build/icons.mjs';
@@ -116,15 +116,18 @@ function clientIndex(site, lang) {
         meta: `${typesOf(i.lead).map((type) => v.types[type][lang]).join(' · ')}, ${i.lead.duration} ${t(lang, 'minutes')}`,
         icon: iconSvg(v.types[typesOf(i.lead)[0]].icon),
         body: plain(text.file.body),
+        ...(isReference(i.lead) && { reference: true }),
       };
     }),
-    paths: site.paths.map((p) => ({ id: p.id, code: p.lead.code, url: site.url(p, lang), title: site.localize(p, lang).title })),
+    paths: site.paths.map((p) => ({
+      id: p.id, code: p.lead.code, url: site.url(p, lang), title: site.localize(p, lang).title,
+      required: !site.area ? site.pathSteps(p).filter((s) => !s.optional).map((s) => s.id) : undefined,
+    })),
     projects: site.projects.map((p) => ({ id: p.id, code: p.lead.code, url: site.url(p, lang), title: site.localize(p, lang).title })),
     courses: site.courses.map((c) => ({
       id: c.id,
       formerly: c.lead.formerly,
       code: c.lead.code,
-      access: c.lead.access_code,
       url: site.url(c, lang),
       title: site.localize(c, lang).title,
       items: site.requiredItems(c),
@@ -357,8 +360,8 @@ function renderSite(knowledge, base, { write, asset }) {
   quizzes.sort((a, b) => a.slug.localeCompare(b.slug));
   write(`${base}/quizzes.json`, `${JSON.stringify({ format: QUIZ_INDEX_FORMAT, quizzes }, null, 2)}\n`);
   for (const lang of LANGS) {
-    write(`${base}/${lang}/`, String(chooser({ lang, areas: entrances[lang], asset, base, finder: pages.finder(all, lang, { areas: true }) })));
     const index = clientIndex(all, lang);
+    write(`${base}/${lang}/`, String(chooser({ lang, areas: entrances[lang], asset, base, courses: index.courses, finder: pages.finder(all, lang, { areas: true }) })));
     write(`${base}/${lang}/index.json`, JSON.stringify(index));
     // Four-digit lookups and progress links work across all areas without downloading full texts.
     const codes = Object.fromEntries(['items', 'courses', 'paths', 'projects'].map((kind) =>

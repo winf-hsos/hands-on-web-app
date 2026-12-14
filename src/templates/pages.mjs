@@ -5,7 +5,7 @@ import { html, raw, json } from '../build/html.mjs';
 import { t, count, formatDate, backLabels, testLabels } from '../build/i18n.mjs';
 import { liveQuizUrl } from '../build/quiz-json.mjs';
 import { itemRow, progressBar, more, facts, icons, typeIcon, typeLabel, viewSwitch, draftTag, editable } from './parts.mjs';
-import { typesOf, hasType } from '../build/types.mjs';
+import { typesOf, hasType, isReference } from '../build/types.mjs';
 import { iconSvg, iconShapes } from '../build/icons.mjs';
 import { deckFile, deckPdf } from '../build/deck.mjs';
 import { datasetInfo, datasetBytes, loadingCode, rdsFile } from '../build/dataset.mjs';
@@ -116,10 +116,10 @@ export function finder(site, lang, { areas = false } = {}) {
   };
   return html`
       <form class="finder" id="finder" data-one="${t(lang, 'results_one')}" data-many="${t(lang, 'results_many')}">
-        <div class="finder-search">
+        ${!areas && html`<div class="finder-search">
           ${icons.search}
           <input type="search" name="q" placeholder="${t(lang, 'search_placeholder')}" autocomplete="off" aria-label="${t(lang, 'search')}">
-        </div>
+        </div>`}
         <fieldset class="chips">
           <legend class="visually-hidden">${t(lang, 'nav_items')}</legend>
           ${types.map(([key, label]) => html`<label class="chip"><input type="radio" name="type" value="${key}"><span>${raw(iconSvg(label.icon))}${label[lang]}</span></label>`)}
@@ -327,7 +327,7 @@ export function item(site, doc, lang) {
     // the item's own drawings, next to its page (docs/figures.md)
     figures: body.includes('data-figure') && `figures.js?v=${figureFile(doc)?.hash}`,
     content: html`
-      <article class="page item" data-item-page="${doc.id}"${rData && html` data-r-datasets="${rData}"`}${test && html` data-test="${test}" data-test-labels="${JSON.stringify(testLabels[lang])}"`}>
+      <article class="page item" data-item-page="${doc.id}"${isReference(lead) && html` data-reference`}${rData && html` data-r-datasets="${rData}"`}${test && html` data-test="${test}" data-test-labels="${JSON.stringify(testLabels[lang])}"`}>
         ${toc}
         <header class="page-head">
           <p class="kicker"${editable(site, 'kicker')}>${typeIcon(site, doc)}<span>${typeLabel(site, doc, lang)}</span>${lead.duration && html`<span>${lead.duration} ${t(lang, 'minutes')}</span>`}${backIcon(site, lang, back)}</p>

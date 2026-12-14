@@ -4,10 +4,13 @@
 import MiniSearch from 'minisearch';
 import { loadCodes, isCode, findCode } from './codes.js';
 import { load, isDone, loadIndex } from './progress.js';
+import { resumeTarget } from './resume.js';
 
 const form = document.getElementById('finder');
 const list = document.getElementById('rows');
 const codeResult = document.getElementById('code-result');
+const explore = document.getElementById('explore');
+const resume = document.getElementById('resume');
 const rows = [...list.querySelectorAll('.row')];
 const field = (name) => form.elements.namedItem(name);
 const value = (name) => {
@@ -26,7 +29,29 @@ summary.append(badge);
 let mini;
 let courses = [];
 const fromUrl = new URLSearchParams(location.search);
+// On the entrance a search lists its hits by relevance, without groups,
+// until the learner picks a grouping of their own.
+let groupChosen = !explore || fromUrl.has('group');
 loadIndex().then((data) => {
+  if (resume) {
+    const refresh = () => {
+      const target = resumeTarget(load(), data);
+      resume.hidden = !target;
+      if (!target) return;
+      resume.href = target.url;
+      resume.querySelector('.resume-title').textContent = [target.path, target.title, target.meta].filter(Boolean).join(' · ');
+      const meter = resume.querySelector('.meter');
+      meter.hidden = !target.total;
+      if (target.total) {
+        meter.style.setProperty('--progress', `${100 * target.completed / target.total}%`);
+        meter.querySelector('.meter-label').textContent = `${target.completed} ${meter.dataset.of} ${target.total} ${meter.dataset.done}`;
+      }
+    };
+    refresh();
+    addEventListener('pageshow', refresh);
+    addEventListener('storage', refresh);
+    document.addEventListener('progress-change', refresh);
+  }
   mini = new MiniSearch({
     fields: ['title', 'summary', 'body', 'code'],
     extractField: (doc, f) => (f === 'code' ? String(doc.code) : doc[f]),
@@ -80,6 +105,10 @@ async function showCode(query) {
 function apply({ animate = true } = {}) {
   const query = value('q').trim();
   const exact = isCode(query);
+  if (explore) {
+    explore.hidden = !!query;
+    form.classList.toggle('exact-lookup', exact);
+  }
   showCode(query);
   const ranked = query && !exact && mini ? mini.search(query) : null;
   const score = new Map(ranked?.map((r) => [r.id, r.score]));
@@ -106,6 +135,7 @@ function apply({ animate = true } = {}) {
     return title(a).localeCompare(title(b), lang);
   });
 
+  if (!groupChosen) field('group').value = ranked ? 'none' : 'type';
   // Group the sorted rows; each group gets a heading with its size.
   const by = value('group') || 'type';
   const sequence = [];
@@ -157,7 +187,7 @@ function apply({ animate = true } = {}) {
   const params = new URLSearchParams();
   for (const name of [...FILTERS, 'sort', 'group']) {
     const v = value(name);
-    if (v && !(name === 'sort' && v === 'title') && !(name === 'group' && v === 'type')) params.set(name, v);
+    if (v && !(name === 'sort' && v === 'title') && !(name === 'group' && (v === 'type' || !groupChosen))) params.set(name, v);
   }
   if (document.documentElement.dataset.view === 'cards') params.set('view', 'cards');
   history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
@@ -206,7 +236,18 @@ form.addEventListener('click', (e) => {
 });
 
 form.addEventListener('input', () => apply());
-field('group').addEventListener('input', () => apply());
+// On the entrance the single search field sits above the subject cards.
+// It belongs to the form, but its DOM events do not bubble through it.
+if (explore) {
+  field('q').addEventListener('input', () => apply());
+  field('q').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') clearFilters();
+  });
+}
+field('group').addEventListener('input', () => {
+  groupChosen = true;
+  apply();
+});
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const query = value('q').trim();

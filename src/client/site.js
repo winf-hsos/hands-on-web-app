@@ -3,7 +3,7 @@
 // (copy.js), shortcuts and full screen for demonstrators (demo-frame.js) and
 // slide decks (deck-frame.js) and the background (backdrop.js).
 import { loadCodes, isCode, findCode } from './codes.js';
-import { load, update, isDone, today, loadIndex, completionPercent } from './progress.js';
+import { load, save, update, isDone, today, loadIndex, completionPercent } from './progress.js';
 import './backdrop.js';
 import './copy.js';
 import './deck-frame.js';
@@ -32,7 +32,10 @@ document.querySelector('.theme')?.addEventListener('click', () => {
 const page = document.querySelector('[data-item-page]');
 if (page) {
   const id = page.dataset.itemPage;
-  update(id, (p) => (p.seen ??= today()));
+  const progress = load();
+  (progress.items[id] ??= {}).seen ??= today();
+  if (!('reference' in page.dataset)) progress.lastItem = id;
+  save(progress);
   const button = document.querySelector('button[data-mark-done]');
   button?.addEventListener('click', () => {
     let done;
@@ -250,12 +253,16 @@ input.addEventListener('keydown', async (e) => {
 dialog.addEventListener('click', (e) => {
   if (e.target === dialog) dialog.close(); // a click on the backdrop
 });
-document.querySelector('.search-open').addEventListener('click', open);
+document.querySelector('.search-open')?.addEventListener('click', open);
 document.addEventListener('keydown', (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
   if ((e.key === '/' && !typing) || (e.key === 'k' && (e.ctrlKey || e.metaKey))) {
     e.preventDefault();
-    open();
+    const homeSearch = document.querySelector('.chooser-search input');
+    if (homeSearch) {
+      homeSearch.focus();
+      homeSearch.select();
+    } else open();
   }
 });
 

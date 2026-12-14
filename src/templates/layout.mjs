@@ -111,7 +111,7 @@ export function layout({ site, lang, path, title, description, current, content,
  * of them (Nicolas, 2026-12-09). Below that the content of all areas,
  * searchable and filtered as on the pages of an area (`finder`).
  */
-export function chooser({ lang, areas, asset, base = '', finder }) {
+export function chooser({ lang, areas, asset, base = '', finder, courses = [] }) {
   const other = lang === 'de' ? 'en' : 'de';
   return html`<!doctype html>
 <html lang="${lang}">
@@ -119,7 +119,7 @@ export function chooser({ lang, areas, asset, base = '', finder }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${draftsSwitch(base !== '')}
-  <title>Hands-on · ${t(lang, 'choose_area')}</title>
+  <title>Hands-on · ${t(lang, 'learn_today')}</title>
   <link rel="icon" href="${asset('favicon.svg')}" type="image/svg+xml">
   <link rel="stylesheet" href="${asset('site.css')}">
   <script>try{const d=document.documentElement.dataset,m=localStorage.getItem('hocs-theme'),u=new URLSearchParams(location.search).get('view'),v=['list','cards'].includes(u)?u:localStorage.getItem('hocs-view');if(m)d.theme=m;if(v)d.view=v}catch{}</script>
@@ -129,13 +129,32 @@ export function chooser({ lang, areas, asset, base = '', finder }) {
   ${base !== '' && html`<p class="drafts-banner">${t(lang, 'drafts_view')} <a href="/${lang}/">${t(lang, 'drafts_leave')}</a></p>`}
   <main id="main" class="chooser">
     <p class="chooser-tools">
-      <button class="tool search-open" type="button" aria-label="${t(lang, 'search')}" aria-haspopup="dialog">
-        ${icons.search}<span class="tool-label">${t(lang, 'search')}</span><kbd>/</kbd>
-      </button>
       <a class="tool lang" href="${base}/${other}/" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a>
       <button class="tool theme" type="button" title="${t(lang, 'theme')}" aria-label="${t(lang, 'theme')}">${icons.theme}</button>
     </p>
-    <h1 class="chooser-title">${mark}<span>${t(lang, 'choose_area')}</span></h1>
+    <h1 class="chooser-title">${mark}<span>${t(lang, 'learn_today')}</span></h1>
+    ${finder && html`<div class="finder-search chooser-search" role="search">
+      ${icons.search}
+      <input type="search" name="q" form="finder" placeholder="${t(lang, 'search_home')}" autocomplete="off"
+        aria-label="${t(lang, 'search_home')}" aria-describedby="shortcut-hint">
+    </div>
+    <p id="shortcut-hint">${t(lang, 'shortcut_hint')}</p>`}
+    ${courses.length > 0 && html`<details class="chooser-modules">
+      <summary>${t(lang, 'find_module')}</summary>
+      <ul>${[...courses].sort((a, b) => a.title.localeCompare(b.title, lang)).map((c) =>
+        html`<li><a href="${c.url}">${c.title}</a></li>`)}</ul>
+    </details>`}
+    <div id="explore">
+    <a class="chooser-resume" id="resume" hidden>
+      <strong>${t(lang, 'continue_learning')}</strong>
+      <span class="resume-title"></span>
+      <span class="meter" data-of="${t(lang, 'of')}" data-done="${t(lang, 'done')}" hidden>
+        <span class="meter-track"><span class="meter-fill"></span></span>
+        <span class="meter-label"></span>
+      </span>
+      <span class="resume-arrow" aria-hidden="true">→</span>
+    </a>
+    <h2 class="chooser-subjects">${t(lang, 'choose_area')}</h2>
     <ul class="chooser-areas">
       ${areas.filter((a) => !a.href).map(
         (a) => html`<li><a class="area-card" href="${`${base}/${a.key}/${lang}/`}" data-area="${a.key}">
@@ -155,6 +174,7 @@ export function chooser({ lang, areas, asset, base = '', finder }) {
         <span class="area-go" aria-hidden="true">→</span>
       </a>`,
     )}
+    </div>
     ${finder && html`<section class="chooser-items">
       <h2>${t(lang, 'all_items')}</h2>
       ${finder}

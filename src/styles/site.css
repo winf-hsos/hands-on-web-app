@@ -4048,7 +4048,7 @@ details.callout[open] > summary::before {
   justify-content: flex-end;
   align-items: center;
   gap: 0.25rem;
-  margin: -2.5rem 0 2rem;
+  margin: -2.5rem 0 1rem;
 }
 
 .chooser-title {
@@ -4060,11 +4060,89 @@ details.callout[open] > summary::before {
 
 .chooser-title .mark {
   color: var(--cs);
+  flex: none;
+}
+
+.chooser-search {
+  margin-top: 1.25rem;
+  max-width: none;
+}
+
+#shortcut-hint {
+  color: var(--quiet);
+  font-size: 0.94rem;
+  margin: 0.5rem 0 0;
+}
+
+.chooser-modules summary {
+  width: fit-content;
+  padding: 0.55rem 0;
+  color: var(--accent-ink);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.chooser-modules ul {
+  margin: 0;
+  padding: 0 0 0.5rem 1.1rem;
+  list-style: none;
+}
+
+.chooser-modules a {
+  display: inline-block;
+  padding: 0.45rem 0;
+}
+
+.chooser-resume:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  margin-top: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--paper-2);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.resume-title {
+  color: var(--ink);
+}
+
+.chooser-resume .meter {
+  margin-top: 0.3rem;
+  white-space: nowrap;
+}
+
+.chooser-resume .meter-fill {
+  display: block;
+}
+
+.resume-arrow {
+  grid-area: 1 / 2 / 4;
+  font-size: 1.5rem;
+}
+
+.chooser-resume:hover strong {
+  text-decoration: underline;
+}
+
+.chooser-subjects {
+  margin-top: 1.5rem;
+}
+
+#explore[hidden] + .chooser-items {
+  margin-top: 1rem;
+}
+
+.chooser .exact-lookup, .chooser-resume .meter[hidden] {
+  display: none;
 }
 
 .chooser-areas {
   list-style: none;
-  margin: 2rem 0 0;
+  margin: 0.85rem 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));

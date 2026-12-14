@@ -101,8 +101,15 @@ All motion is switched off for people who ask their system for reduced motion.
 - **Courses** are called modules on the site and listed under "Module" at
   `/<area>/<lang>/modules/`; old `/courses/` addresses forward there. A module
   page shows its sections: learning paths with their own parts, projects with
-  their phases, and loose sections of items. The access
-  code on "My learning", or a link with it, adds a course there.
+  their phases, and loose sections of items. Modules are open. Opening
+  one adds it to "My learning". The four-digit page shortcuts are public
+  navigation aids, independent of progress transfer and access control.
+- **Entrance**: a single catalogue search above the subjects, with a
+  static, localized list of modules. The optional `lastItem` in the local
+  progress record identifies the most recently opened item. Continue
+  reopens unfinished work or offers the first missing required step of an
+  unambiguous started path. Older saves can use the existing seen dates.
+  Links resolve against the current language and publication index.
 - **Folding** (`src/client/fold.js`): the sections of a module and the parts
   of a path fold, on the path page and inside a module alike. On a first
   visit they start closed, so that the page shows its outline, except the part
@@ -298,7 +305,7 @@ someone filters or switches, without adding history entries.
 | `…?view=cards` (also on `/de/projects/`) | cards instead of rows, for this visit; the stored preference otherwise |
 | `/cs/de/map/?topic=processing-information` | the map with one topic highlighted |
 | `/cs/de/items/<quiz>/?question=3` (or `=result`) | a quiz at its third question, or at its result |
-| `/cs/de/learning/?code=LICHT-26` | adds the course with this access code and opens it; the code is read without case, spaces or hyphens |
+| `/en/?q=1422` | looks up any content, path, project or module by its four-digit shortcut |
 
 **Back to where you came from.** Every page but the start page has a "back
 to …" link. The build fills in a default (an item leads back to the content
