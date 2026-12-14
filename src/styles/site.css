@@ -3400,6 +3400,30 @@ details.callout[open] > summary::before {
   font-size: 0.875rem;
 }
 
+/* --- videos of our own (video:media/….mp4) ---------------------------------- */
+
+/* The browser's own player in the frame of a deck. The clip keeps its own dark
+   colours in the light theme too, so the frame around it stays black. */
+.clip {
+  margin: 1.5rem 0 1rem;
+}
+
+.clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid var(--rule);
+  border-radius: 0.75rem;
+}
+
+.clip figcaption {
+  margin-top: 0.4rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+}
+
 /* --- 3D models (client/model.js) -------------------------------------------- */
 
 .model-row {

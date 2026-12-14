@@ -2,7 +2,7 @@
 // a line naming file and field; the build stops if there is any error and
 // prints warnings without stopping. Each doc gets `lead` and `leadLang`.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { iconExists } from './icons.mjs';
 import { splitProject } from './project.mjs';
@@ -16,6 +16,10 @@ import { scenarioProblems } from '../client/shell-model.js';
 import { embedsIn } from './embed.mjs';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+// The largest video of our own (video:media/….mp4) the repository takes; a
+// minute and a half in 1080p with sound comes to about 6 MB.
+const CLIP_MAX_MB = 10;
 
 // --- field checks: each returns an error message or nothing --------------
 
@@ -661,6 +665,21 @@ export function validate({ vocabulary, sections, problems, media = [] }) {
       for (const [, ref] of file.body.matchAll(/\]\(model:([^)\s]+)/g)) {
         if (!/^media\/[\w.-]+\.stl$/.test(ref)) errors.push(`${file.path}: model:${ref} is not an STL file in media/`);
         else if (!existsSync(join(item.dir, ref))) errors.push(`${file.path}: model:${ref} does not exist`);
+      }
+    }
+  }
+
+  // Videos of our own: every video:media/… in a text is an MP4 of the item,
+  // with its still (the same name, .jpg) beside it, and small enough to sit
+  // in the repository; the sources of a clip stay outside it.
+  for (const item of content) {
+    for (const file of Object.values(item.files)) {
+      for (const [, ref] of file.body.matchAll(/\]\(video:([^)\s]+)/g)) {
+        const still = ref.replace(/\.mp4$/, '.jpg');
+        if (!/^media\/[\w.-]+\.mp4$/.test(ref)) errors.push(`${file.path}: video:${ref} is not an MP4 file in media/`);
+        else if (!existsSync(join(item.dir, ref))) errors.push(`${file.path}: video:${ref} does not exist`);
+        else if (statSync(join(item.dir, ref)).size > CLIP_MAX_MB * 1024 * 1024) errors.push(`${file.path}: video:${ref} is larger than ${CLIP_MAX_MB} MB`);
+        else if (!existsSync(join(item.dir, still))) errors.push(`${file.path}: video:${ref} has no still ${still}`);
       }
     }
   }

@@ -122,6 +122,8 @@ write 13: 16 is too big, 8 fits and leaves 5, 4 fits and leaves 1, 2 does not
 fit, 1 does. Written from left to right, that gives `1101`. A quick check is
 the last digit, which is 1 for every odd number and 0 for every even one.
 
+![An animated explanation with voice, 1 minute 41 seconds. The digits 10 mean ten in decimal and two in binary. In decimal, ten dots are bundled into one ten; in binary, two dots already fill the twos place, and every step to the left doubles the place value: 1, 2, 4, 8. Thirteen dots are grouped once as one ten and three ones and once as one eight, one four and one one, so the decimal number 13 is the binary number 1101. At the end you are asked for the decimal value of the binary number 1010, and after a pause the answer follows: 10.](video:media/binary-and-decimal.en.mp4 "The same digits in decimal and in binary, and why the decimal number 13 becomes 1101. Pause at the question at the end and work it out yourself.")
+
 Python can check your arithmetic. `bin()` writes a number in binary, with
 `0b` in front to show the base:
 

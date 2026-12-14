@@ -55,6 +55,12 @@ test('models in one paragraph become a row of viewers with captions', () => {
   assert.doesNotMatch(html, /<img/);
 });
 
+test('a video of our own becomes a player that loads nothing before play', () => {
+  const html = render('![Dreizehn Punkte](video:media/clip.mp4 "Binär und dezimal")\n');
+  assert.match(html, /^<figure class="clip"><video src="media\/clip.mp4" poster="media\/clip.jpg" controls preload="none" playsinline aria-label="Dreizehn Punkte">Dreizehn Punkte<\/video><figcaption>Binär und dezimal<\/figcaption><\/figure>/);
+  assert.doesNotMatch(html, /<img|autoplay|<track/);
+});
+
 test('photos with a title become figures with captions, side by side', () => {
   const html = render('![Vorn](media/a.jpg "Von vorn") ![Hinten](media/b.jpg "Von hinten")\n');
   assert.match(html, /^<div class="photo-row"[^>]*><figure class="photo"><img src="media\/a.jpg" alt="Vorn"[^>]*><figcaption>Von vorn<\/figcaption><\/figure><figure class="photo">/);

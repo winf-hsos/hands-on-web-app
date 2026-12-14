@@ -23,6 +23,8 @@ const TYPES = {
   '.csv': 'text/csv; charset=utf-8',
   '.tgz': 'application/gzip',
   '.zip': 'application/zip',
+  '.mp4': 'video/mp4',
+  '.jpg': 'image/jpeg',
 };
 
 let state = { ok: true, errors: [] };
@@ -73,6 +75,16 @@ const server = createServer((req, res) => {
     }
     const type = TYPES[extname(file)] ?? 'application/octet-stream';
     let body = readFileSync(file);
+    // A video player asks for parts of its file, and seeks only if it gets them.
+    const range = status === 200 && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+    if (range && (range[1] || range[2])) {
+      const size = body.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start > end || start >= size) return res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end();
+      res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' });
+      return res.end(body.subarray(start, end + 1));
+    }
     if (type.startsWith('text/html')) body = body.toString().replace('</body>', `${RELOAD}</body>`);
     res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' });
     res.end(body);

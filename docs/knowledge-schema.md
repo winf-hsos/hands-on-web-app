@@ -275,6 +275,21 @@ The body is plain Markdown with a few conventions:
   it. Several models in one paragraph stand side by side. Link the file as
   well, for downloading. The validator checks that every `model:` path is an
   STL file that exists.
+- **Videos of our own**, short explanations rendered with Manim, are MP4
+  files in `media/`, one per language (`binary-and-decimal.en.mp4`):
+  `![What it shows](video:media/clip.en.mp4 "Caption")`, alone in its
+  paragraph. Beside each lies its still under the same name as JPEG
+  (`clip.en.jpg`), a frame without subtitles. The page shows the browser's
+  own player with the still and loads nothing of the video until the
+  learner presses play; it never starts by itself. The description is the
+  text equivalent: it says what happens in the clip, including any question
+  and its answer. Subtitles are burned into the picture, so the player gets
+  no track (Nicolas, 2026-12-14). The file is H.264 and AAC with
+  `-movflags +faststart`, and at most 10 MB, which the validator checks
+  together with the still; only a released final version goes into the
+  repository, the scene, sound takes and drafts stay outside it. When to
+  make a clip at all, and how it is made, stands in the planning note
+  `Manim für HOCS.md` outside the repository.
 - **Drawings** (diagrams, schemas, processes that play in steps) are code,
   not images: `![What it shows](figure:name "Caption")` shows a drawing that
   the item's `figures.js` registers. It is drawn on the page in the colours
