@@ -21,7 +21,13 @@
 // (remark-knowledge.mjs); the labels come from the page
 // (data-pixel-filter-labels on <body>). The photos are the AI-generated ones
 // of the photo digitiser in knowledge/media/photos/.
-import { keys } from './demo-frame.js';
+//
+// Nothing may move when a setting changes, on the page as in full screen,
+// where the frame would otherwise scale the whole anew (Nicolas,
+// 2026-12-14): every text that changes keeps the size of its largest form
+// (steady() in demo-frame.js), the threshold keeps its row when it is not
+// needed, and the arithmetic is as high as its tallest table.
+import { keys, steady } from './demo-frame.js';
 
 const L = JSON.parse(document.body.dataset.pixelFilterLabels ?? '{}');
 const PHOTOS = '/media/photos/';
@@ -82,47 +88,55 @@ function setup(box, id) {
   const photos = {}; // motif -> { rgb, gray }, both three bytes per pixel
   let ready = false;
 
+  // Two groups, so that full screen can set the pictures beside the
+  // settings and the arithmetic; on the page they dissolve (display:
+  // contents) and the parts keep this order: settings, rule, pictures,
+  // buttons, arithmetic, counter (order in site.css).
   box.innerHTML = `
-    <div class="pf-settings">
-      <div class="dg-choices" role="group" aria-label="${L.picture}">
-        <span class="dg-label">${L.picture}</span>
-        ${MOTIFS.map((m, i) => `<button type="button" class="pd-motif" data-motif="${i}" aria-label="${L.motifs[m]}" title="${L.motifs[m]}"><img src="${PHOTOS}${m}.png" alt="" width="40" height="40"></button>`).join('')}
+    <div class="pf-group pf-pictures">
+      <div class="pd-pair">
+        <div class="pd-side">
+          <span class="dg-label pd-caption" data-out="before"></span>
+          <div class="pd-frame"><canvas class="pd-canvas pd-pixelated pf-canvas" data-canvas="src" width="${N}" height="${N}" role="img" aria-label="${L.beforeAlt}"></canvas></div>
+        </div>
+        <div class="pd-side">
+          <span class="dg-label pd-caption" data-out="after"></span>
+          <div class="pd-frame"><canvas class="pd-canvas pd-pixelated pf-canvas" data-canvas="out" width="${N}" height="${N}" role="img" aria-label="${L.afterAlt}"></canvas><p class="pf-placeholder">${L.placeholder}</p></div>
+        </div>
       </div>
-      <div class="dg-choices" role="group" aria-label="${L.bytesPerPixel}">
-        <span class="dg-label">${L.bytesPerPixel}</span>
-        <button type="button" class="chip-button" data-rgb="0">${L.gray}</button>
-        <button type="button" class="chip-button" data-rgb="1">${L.color}</button>
+      <div class="pf-actions">
+        <button type="button" class="button" data-act="step">${L.step}</button>
+        <button type="button" class="button" data-act="run">${L.run}</button>
+        <button type="button" class="button button-quiet" data-act="reset">${L.reset}</button>
       </div>
-      <div class="dg-choices" role="group" aria-label="${L.filter}">
-        <span class="dg-label">${L.filter}</span>
-        ${FILTERS.map((f, i) => `<button type="button" class="chip-button" data-filter="${i}">${L.filters[f.key].label}</button>`).join('')}
-      </div>
-      <div class="pf-threshold" hidden>
-        <label class="dg-label" for="pf-threshold-${id}">${L.threshold}</label>
-        <input type="range" class="dg-range" id="pf-threshold-${id}" min="0" max="255" value="128">
-        <span class="pf-threshold-value">128</span>
-      </div>
+      <p class="pf-edge" data-out="edge"></p>
     </div>
-    <p class="pf-rule" data-out="rule"></p>
-    <p class="pf-hint" data-out="hint"></p>
-    <div class="pd-pair">
-      <div class="pd-side">
-        <span class="dg-label pd-caption" data-out="before"></span>
-        <div class="pd-frame"><canvas class="pd-canvas pd-pixelated pf-canvas" data-canvas="src" width="${N}" height="${N}" role="img" aria-label="${L.beforeAlt}"></canvas></div>
+    <div class="pf-group pf-controls">
+      <div class="pf-settings">
+        <div class="dg-choices" role="group" aria-label="${L.picture}">
+          <span class="dg-label">${L.picture}</span>
+          ${MOTIFS.map((m, i) => `<button type="button" class="pd-motif" data-motif="${i}" aria-label="${L.motifs[m]}" title="${L.motifs[m]}"><img src="${PHOTOS}${m}.png" alt="" width="40" height="40"></button>`).join('')}
+        </div>
+        <div class="dg-choices" role="group" aria-label="${L.bytesPerPixel}">
+          <span class="dg-label">${L.bytesPerPixel}</span>
+          <button type="button" class="chip-button" data-rgb="0">${L.gray}</button>
+          <button type="button" class="chip-button" data-rgb="1">${L.color}</button>
+        </div>
+        <div class="dg-choices" role="group" aria-label="${L.filter}">
+          <span class="dg-label">${L.filter}</span>
+          ${FILTERS.map((f, i) => `<button type="button" class="chip-button" data-filter="${i}">${L.filters[f.key].label}</button>`).join('')}
+        </div>
+        <div class="pf-threshold">
+          <label class="dg-label" for="pf-threshold-${id}">${L.threshold}</label>
+          <input type="range" class="dg-range" id="pf-threshold-${id}" min="0" max="255" value="128">
+          <span class="pf-threshold-value">128</span>
+        </div>
       </div>
-      <div class="pd-side">
-        <span class="dg-label pd-caption" data-out="after"></span>
-        <div class="pd-frame"><canvas class="pd-canvas pd-pixelated pf-canvas" data-canvas="out" width="${N}" height="${N}" role="img" aria-label="${L.afterAlt}"></canvas><p class="pf-placeholder">${L.placeholder}</p></div>
-      </div>
+      <p class="pf-rule" data-out="rule"></p>
+      <p class="pf-hint" data-out="hint"></p>
+      <div class="pf-work"><div class="pf-live" data-out="work" aria-live="polite"></div></div>
+      <div class="pf-counter"><p class="pf-ops" data-out="ops"></p><p data-out="gates"></p></div>
     </div>
-    <div class="pf-actions">
-      <button type="button" class="button" data-act="step">${L.step}</button>
-      <button type="button" class="button" data-act="run">${L.run}</button>
-      <button type="button" class="button button-quiet" data-act="reset">${L.reset}</button>
-    </div>
-    <p class="pf-edge" data-out="edge"></p>
-    <div class="pf-work" data-out="work" aria-live="polite"></div>
-    <div class="pf-counter"><p class="pf-ops" data-out="ops"></p><p data-out="gates"></p></div>
     <p class="dg-note">${L.credit}</p>`;
 
   const $ = (selector) => box.querySelector(selector);
@@ -150,6 +164,7 @@ function setup(box, id) {
       const l = luma(s[3 * i], s[3 * i + 1], s[3 * i + 2]);
       const v = l >= state.threshold ? 255 : 0;
       res.lum = l;
+      res.rgb = [s[3 * i], s[3 * i + 1], s[3 * i + 2]];
       res.chans.push({ old: l, val: v, raw: l, over: false });
       state.out.fill(v, 3 * i, 3 * i + 3);
       return res;
@@ -202,7 +217,7 @@ function setup(box, id) {
   }
 
   // The arithmetic of one pixel as a small table, the bits in nine columns.
-  function explain(p) {
+  function workHtml(p) {
     const { op } = filter();
     const rgb = state.rgb && p.chans.length === 3;
     const answer = (v) => (v >= state.threshold ? L.yesWhite : L.noBlack);
@@ -212,9 +227,7 @@ function setup(box, id) {
     const each = (f) => p.chans.map(f);
 
     if (op === 'cmp' && state.rgb) {
-      const s = state.src;
-      const i = p.index;
-      L.channels.forEach((name, c) => add(name, [cell(b9(s[3 * i + c]), s[3 * i + c])]));
+      L.channels.forEach((name, c) => add(name, [cell(b9(p.rgb[c]), p.rgb[c])]));
       add(L.rows.brightness, [cell(b9(p.lum), p.lum)], true);
       add(L.rows.threshold, [cell(b9(state.threshold), state.threshold)]);
       add(L.rows.result, [cell(b9(p.chans[0].val), p.chans[0].val)], true);
@@ -256,21 +269,57 @@ function setup(box, id) {
     const head = fill(L.head, { i: number.format(p.index + 1), n: number.format(TOTAL), row: Math.floor(p.index / N), col: p.index % N }) + (rgb ? L.headRgb : '');
     const top = rgb ? `<tr><th></th>${L.channels.map((name, c) => `<th class="pf-ch-${'rgb'[c]}">${name}</th>`).join('')}</tr>` : '';
     const body = rows.map((r) => `<tr${r.result ? ' class="pf-result"' : ''}><td class="pf-row">${r.label}</td>${r.cells.join('')}</tr>`).join('');
-    work.innerHTML = `<p class="pf-head">${head}</p><div class="pf-table"><table>${top}${body}</table></div>${notes.map((n) => `<p class="pf-note">${n}</p>`).join('')}`;
+    return `<p class="pf-head">${head}</p><div class="pf-table"><table>${top}${body}</table></div>${notes.map((n) => `<p class="pf-note">${n}</p>`).join('')}`;
   }
 
-  function idle() {
-    work.innerHTML = `<p class="pf-idle">${fill(L.idle, { bytes: state.rgb ? L.threeBytes : L.oneByte })}</p>`;
+  const explain = (p) => (work.innerHTML = workHtml(p));
+  const doneNote = () => `<p class="pf-note pf-done">${fill(L.notes.done, { n: number.format(TOTAL) })}</p>`;
+  const idleHtml = (rgb) => `<p class="pf-idle">${fill(L.idle, { bytes: rgb ? L.threeBytes : L.oneByte })}</p>`;
+  const idle = () => (work.innerHTML = idleHtml(state.rgb));
+
+  // The arithmetic of every filter in gray and in color, once for a bright
+  // and once for a dark pixel, with the note after a run: invisible in the
+  // same grid cell as the live arithmetic, so that its place is as high as
+  // the tallest of them at every width.
+  function sizers() {
+    const saved = { ...state };
+    const forms = [idleHtml(false), idleHtml(true)];
+    FILTERS.forEach((_, f) => {
+      for (const rgb of [false, true]) {
+        for (const v of [250, 10]) {
+          Object.assign(state, { filter: f, rgb, threshold: 255, src: new Uint8Array([v, v, v]), other: new Uint8Array([255, 255, 255]), out: new Uint8Array(3) });
+          const p = computePixel(0);
+          p.index = TOTAL - 1;
+          forms.push(workHtml(p) + doneNote());
+        }
+      }
+    });
+    Object.assign(state, saved);
+    return forms.map((html) => `<div class="pf-sizer" aria-hidden="true">${html}</div>`).join('');
   }
+  $('.pf-work').insertAdjacentHTML('afterbegin', sizers());
+
+  // the texts that change, each as large as its largest form from the start
+  const both = (f) => FILTERS.flatMap((x) => [f(x, false), f(x, true)]);
+  const opsPerPixel = (op, rgb) => (op === 'cmp' && rgb ? 1 : rgb ? 3 : 1);
+  const show = {
+    rule: steady(out('rule'), FILTERS.map((f) => (f.op === 'cmp' ? fill(L.filters.bw.rule, { t: 255 }) : L.filters[f.key].rule))),
+    hint: steady(out('hint'), both((f, rgb) => L.filters[f.key].hint + (rgb && f.op !== 'cmp' ? L.perChannel : ''))),
+    edge: steady(out('edge'), [L.edge]),
+    before: steady(out('before'), [L.oneByte, L.threeBytes].map((bytes) => fill(L.before, { n: number.format(TOTAL), bytes }))),
+    after: steady(out('after'), [L.afterEmpty, L.afterBusy, fill(L.afterDone, { n: number.format(TOTAL) })]),
+    ops: steady(out('ops'), both((f, rgb) => fill(L.counter, { unit: L.filters[f.key].unit, n: number.format(TOTAL * opsPerPixel(f.op, rgb)), all: number.format(TOTAL * opsPerPixel(f.op, rgb)) }))),
+    gates: steady(out('gates'), [fill(L.gates, { n: number.format(TOTAL * 3 * (GATES_PER_ADD + 8)) }) + L.gatesDone]),
+  };
 
   function updateCounter() {
     const { key, op } = filter();
     const perPixel = op === 'cmp' && state.rgb ? 1 : channels();
     const n = state.next * perPixel;
-    out('ops').textContent = fill(L.counter, { unit: L.filters[key].unit, n: number.format(n), all: number.format(TOTAL * perPixel) });
+    show.ops(fill(L.counter, { unit: L.filters[key].unit, n: number.format(n), all: number.format(TOTAL * perPixel) }));
     const gates = op === 'not' ? n * 8 : op === 'blend' ? n * (GATES_PER_ADD + 8) : n * GATES_PER_ADD;
-    out('gates').textContent = n === 0 ? '' : fill(L.gates, { n: number.format(gates) }) + (state.next === TOTAL ? L.gatesDone : '');
-    out('after').textContent = state.next === 0 ? L.afterEmpty : state.next === TOTAL ? fill(L.afterDone, { n: number.format(TOTAL) }) : L.afterBusy;
+    show.gates(n === 0 ? '' : fill(L.gates, { n: number.format(gates) }) + (state.next === TOTAL ? L.gatesDone : ''));
+    show.after(state.next === 0 ? L.afterEmpty : state.next === TOTAL ? fill(L.afterDone, { n: number.format(TOTAL) }) : L.afterBusy);
   }
 
   function stepOne() {
@@ -305,7 +354,7 @@ function setup(box, id) {
       }
       state.running = false;
       explain(state.last);
-      work.insertAdjacentHTML('beforeend', `<p class="pf-note pf-done">${fill(L.notes.done, { n: number.format(TOTAL) })}</p>`);
+      work.insertAdjacentHTML('beforeend', doneNote());
     };
     setTimeout(tick, 0);
   }
@@ -316,11 +365,13 @@ function setup(box, id) {
     modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rgb === (state.rgb ? '1' : '0'))));
     filterButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === state.filter)));
     box.classList.toggle('is-gray', !state.rgb);
-    thresholdBox.hidden = op !== 'cmp';
-    out('rule').textContent = op === 'cmp' ? fill(L.filters.bw.rule, { t: state.threshold }) : L.filters[key].rule;
-    out('hint').textContent = L.filters[key].hint + (state.rgb && op !== 'cmp' ? L.perChannel : '');
-    out('edge').textContent = op === 'add' || op === 'sub' ? L.edge : '';
-    out('before').textContent = fill(L.before, { n: number.format(TOTAL), bytes: state.rgb ? L.threeBytes : L.oneByte });
+    // the threshold keeps its row while another filter is chosen
+    thresholdBox.classList.toggle('is-off', op !== 'cmp');
+    thresholdInput.disabled = op !== 'cmp';
+    show.rule(op === 'cmp' ? fill(L.filters.bw.rule, { t: state.threshold }) : L.filters[key].rule);
+    show.hint(L.filters[key].hint + (state.rgb && op !== 'cmp' ? L.perChannel : ''));
+    show.edge(op === 'add' || op === 'sub' ? L.edge : '');
+    show.before(fill(L.before, { n: number.format(TOTAL), bytes: state.rgb ? L.threeBytes : L.oneByte }));
     state.out = new Uint8Array(TOTAL * 3);
     state.next = 0;
     state.last = null;

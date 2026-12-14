@@ -6275,6 +6275,11 @@ details.callout[open] > summary::before {
   margin-bottom: 0.35rem;
 }
 
+/* a caption that changes keeps the size of its longest form (steady()) */
+.pd-caption.demo-steady {
+  display: grid;
+}
+
 .pd-frame {
   position: relative;
 }
@@ -6402,6 +6407,26 @@ details.callout[open] > summary::before {
   border-radius: 0.75rem;
 }
 
+/* on the page the two groups dissolve and the parts stand in this order */
+.pixel-filter {
+  display: flex;
+  flex-direction: column;
+}
+
+.pf-group {
+  display: contents;
+}
+
+.pf-settings { order: 1; }
+.pf-rule { order: 2; }
+.pf-hint { order: 3; }
+.pixel-filter .pd-pair { order: 4; }
+.pf-actions { order: 5; }
+.pf-edge { order: 6; }
+.pf-work { order: 7; }
+.pf-counter { order: 8; }
+.pixel-filter > .dg-note { order: 9; }
+
 .pf-settings {
   display: grid;
   gap: 0.6rem;
@@ -6417,8 +6442,9 @@ details.callout[open] > summary::before {
   gap: 0.75rem;
 }
 
-.pf-threshold[hidden] {
-  display: none;
+/* off, the threshold keeps its row, so that nothing below it moves */
+.pf-threshold.is-off {
+  visibility: hidden;
 }
 
 .pf-threshold .dg-range {
@@ -6478,15 +6504,25 @@ details.callout[open] > summary::before {
   margin-top: 1rem;
 }
 
-/* the arithmetic of one pixel: high enough for the longest table, so that
-   the counter below does not jump while stepping */
+/* the arithmetic of one pixel: the live table and, invisible in the same
+   grid cell, the tallest forms it can take (client/pixel-filter.js,
+   sizers()), so that its place never changes height */
 .pf-work {
-  min-height: 15rem;
+  display: grid;
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--rule);
   border-radius: 0.5rem;
   background: var(--paper-2);
+}
+
+.pf-work > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.pf-sizer {
+  visibility: hidden;
 }
 
 .prose .pf-work p {
@@ -6591,6 +6627,33 @@ details.callout[open] > summary::before {
   font-size: 1.1rem;
   font-weight: 650;
   color: var(--ink);
+}
+
+/* In full screen on a wide screen the pixel filter uses the width of the
+   projector image: the pictures with their buttons large on the left, the
+   settings, the arithmetic and the counter beside them, and the frame
+   (client/demo-frame.js) scales the whole to fit. */
+@media (orientation: landscape) and (min-width: 900px) {
+  .demo:fullscreen > .pixel-filter,
+  .demo.is-fullscreen > .pixel-filter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 2.5rem;
+    width: 80rem;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .pf-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .pf-pictures .pd-pair {
+    margin-top: 0;
+  }
+
+  :is(.demo:fullscreen, .demo.is-fullscreen) .pixel-filter > .dg-note {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 40rem) {
