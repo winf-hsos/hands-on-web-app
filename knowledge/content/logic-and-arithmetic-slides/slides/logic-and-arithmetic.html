@@ -64,22 +64,34 @@
     .ops .stackops { display: flex; flex-direction: column; gap: 90px; }   /* room between the two examples */
     .ops .loop .lines div { font-size: var(--small); margin-bottom: 8px; }
     .ops .explain.sub { width: 720px; margin-top: 70px; }
-    .ops .wheel { width: 820px; flex: none; margin-top: -40px; }   /* the wheel left of the text, as wide as the side layout allows */
-    .ops .wheel svg { display: block; width: 100%; height: auto; }
+    /* place values with a negative first weight: bits under their weights, the sum beside them */
+    .weights { border-collapse: collapse; font-family: var(--mono); font-size: var(--normal); color: var(--gray-light); flex: none; margin-top: 40px; }
+    .weights td { padding: 8px 0; color: var(--gray-light); letter-spacing: normal; white-space: nowrap; }
+    .weights td.b { width: 90px; text-align: center; }
+    .weights td.sum { width: 440px; padding-left: 40px; color: var(--gray); }
+    .weights td.val { width: 150px; text-align: right; color: var(--white); }
+    .weights td.y { color: var(--yellow); }
+    .weights tr.head td { color: var(--gray); font-size: var(--small); border-bottom: 3px solid var(--gray-dark); padding-bottom: 14px; }
+    .weights tr.head td.neg { color: var(--blue); }
+    .ops .explain.sub.narrow { width: 560px; }
+    .weights td.lab { width: 200px; color: var(--gray); font-size: var(--small); }
+    .weights.flip td.sum { width: 300px; }
+    .weights tr.res td { border-top: 3px solid var(--gray-light); padding-top: 14px; }
+    .weights tr.res td.lab { border-top: none; }
     .ops .explain.sub div, .bitadd .explain div { margin-bottom: 36px; }
     .colone { position: absolute; left: var(--margin); right: var(--margin); top: 260px; display: flex; justify-content: center; }
     /* the column being added, and a digit that does not fit */
     table.colsum td.hl { background: color-mix(in srgb, var(--blue) 24%, transparent); }
     table.colsum tr.res td.gone { color: var(--gray-dark); }
     .bitadd .explain, .ops .explain.sub { font-size: var(--small); }
-    #sub-count td.lab, #sub-flip td.lab { width: auto; }
+    #sub-count td.lab { width: auto; }
     table.colsum td.dec { width: auto; padding-left: 48px; font-size: var(--normal); color: var(--gray); text-align: left; white-space: nowrap; }
   </style>
 </head>
 <body>
 <div class="deck" data-title="logic and arithmetic"
      data-subtitle="prof. dr. nicolas meseth"
-     data-parts='["switches", "adding", "storing", "editing images", "catching errors, hiding messages"]'>
+     data-parts='["switches", "adding", "storing", "arithmetic at work", "catching errors, hiding messages"]'>
 
   <section class="slide title"></section>
   <section class="slide agenda"></section>
@@ -222,21 +234,29 @@
         <div data-step="2">so 1111 stands for <span class="y">−1</span>, 1110 for −2 and 1101 for −3</div>
       </div>
     </div>
-    <aside class="notes">Wie schreibt man negative Zahlen in Bits? Ein Zähler mit vier Bit zählt rückwärts: 3, 2, 1, 0. Was kommt nach 0000, wenn man noch eins abzieht? Fragen. Schritt 1: 1111. Der Zähler läuft über, wie ein alter Kilometerzähler, der rückwärts von 0000 auf 9999 springt. Schritt 2: Also steht 1111 für minus 1, 1110 für minus 2, 1101 für minus 3. Probe: 1111 plus 1 ergibt 1 0000, und die fünfte Stelle passt nicht in vier Bit, übrig bleibt 0000. Genau das muss minus 1 können. Wie weit geht das? Die nächste Folie zeigt alle 16 Muster.</aside>
+    <aside class="notes">Wie schreibt man negative Zahlen in Bits? Ein Zähler mit vier Bit zählt rückwärts: 3, 2, 1, 0. Was kommt nach 0000, wenn man noch eins abzieht? Fragen. Schritt 1: 1111. Der Zähler läuft über, wie ein alter Kilometerzähler, der rückwärts von 0000 auf 9999 springt. Schritt 2: Also steht 1111 für minus 1, 1110 für minus 2, 1101 für minus 3. Probe: 1111 plus 1 ergibt 1 0000, und die fünfte Stelle passt nicht in vier Bit, übrig bleibt 0000. Genau das muss minus 1 können. Aber warum gerade 1111? Die nächste Folie zeigt, wie man es abliest.</aside>
   </section>
 
-  <section class="slide" data-on-show="drawWheelSigned" data-on-step="drawWheelSigned">
-    <h2>four bits on a wheel: −8 to +7</h2>
+  <section class="slide">
+    <h2>reading it off: the first bit counts −8</h2>
     <div class="ops side">
-      <div class="wheel" id="fig-wheel-signed"></div>
-      <div class="explain sub">
-        <div>counting up from 0000 goes clockwise:<br>0001 is +1, and so on up to 0111, +7</div>
-        <div data-step="1">counting down from 0000 goes the other way:<br>1111 is −1, 1110 is −2, down to 1000, −8</div>
-        <div data-step="2">the line splits the wheel in half: every<br>negative number starts with a <span class="y">1</span>,<br>every positive one with a 0</div>
-        <div data-step="3">one more than +7 is 1000, which is −8:<br>16 patterns, 16 numbers from −8 to +7,<br>instead of from 0 to 15</div>
+      <table class="weights">
+        <tr class="head"><td class="b neg">−8</td><td class="b">4</td><td class="b">2</td><td class="b">1</td><td class="sum"></td><td class="val"></td></tr>
+        <tr><td class="b">0</td><td class="b y">1</td><td class="b">0</td><td class="b y">1</td><td class="sum">4 + 1</td><td class="val">= 5</td></tr>
+        <tr data-step="1"><td class="b y">1</td><td class="b y">1</td><td class="b y">1</td><td class="b y">1</td><td class="sum">−8 + 4 + 2 + 1</td><td class="val">= −1</td></tr>
+        <tr data-step="2"><td class="b y">1</td><td class="b y">1</td><td class="b">0</td><td class="b y">1</td><td class="sum">−8 + 4 + 1</td><td class="val">= −3</td></tr>
+        <tr data-step="2"><td class="b y">1</td><td class="b">0</td><td class="b">0</td><td class="b y">1</td><td class="sum">−8 + 1</td><td class="val">= −7</td></tr>
+        <tr data-step="3"><td class="b y">1</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="sum">−8</td><td class="val">= −8</td></tr>
+        <tr data-step="3"><td class="b">0</td><td class="b y">1</td><td class="b y">1</td><td class="b y">1</td><td class="sum">4 + 2 + 1</td><td class="val">= +7</td></tr>
+      </table>
+      <div class="explain sub narrow">
+        <div>the bits keep their weights 4, 2 and 1,<br>only the first counts −8 instead of 8,<br>and then we add as always</div>
+        <div data-step="1">1111 is −8 plus 7, which is −1</div>
+        <div data-step="2">a 1 in front always makes it negative:<br>4 + 2 + 1 is at most 7, never enough<br>to make up for −8</div>
+        <div data-step="3">from 1000, −8, to 0111, +7:<br>16 numbers, as many as from 0 to 15;<br>with eight bits the first counts −128</div>
       </div>
     </div>
-    <aside class="notes">Alle 16 Muster aus vier Bit auf einem Rad, wie die Ziffern eines Kilometerzählers. Oben 0000. Aufwärts zählen heißt im Uhrzeigersinn: 0001 ist plus 1, bis 0111, plus 7. Schritt 1: Abwärts zählen geht von 0000 gegen den Uhrzeigersinn, genau wie auf dem Zähler eben: 1111 ist minus 1, 1110 minus 2, bis 1000, minus 8. Deshalb ist 1111 nicht willkürlich minus 1: Es ist das Muster einen Schritt vor 0000. Schritt 2: Die Linie teilt das Rad in zwei Hälften. Links beginnt jedes Muster mit einer 1 (gelb), rechts mit einer 0. Am ersten Bit sieht man also sofort, ob eine Zahl negativ ist; das ist eine Folge des Rads, keine Extra-Regel. Schritt 3: Unten stoßen plus 7 und minus 8 aneinander. Zählt man von 0111 eins weiter, landet man bei 1000, also minus 8: Für plus 8 ist kein Platz. 16 Muster, 16 Zahlen, von minus 8 bis plus 7. Ohne Vorzeichen gelesen sind dieselben Muster 0 bis 15, 1111 ist dann 15. Welche Lesart gilt, entscheidet das Programm, nicht die Bits.</aside>
+    <aside class="notes">Wie liest man so eine Zahl ab, ohne das Rad abzuzählen? Ganz normal über die Stellenwerte, mit einer einzigen Änderung: Das erste Bit zählt nicht plus 8, sondern minus 8. Die anderen behalten 4, 2 und 1, und dann wird addiert wie immer. 0101 ist 4 plus 1, also 5. Schritt 1: 1111 ist minus 8 plus 4 plus 2 plus 1, also minus 8 plus 7, minus 1, genau wie auf dem Rad. Schritt 2: 1101 ist minus 8 plus 4 plus 1, minus 3, und 1001 ist minus 8 plus 1, minus 7. Eine 1 vorn macht die Zahl immer negativ, denn die drei anderen Bits schaffen zusammen höchstens 7 und gleichen die minus 8 nie aus. Deshalb zeigt das erste Bit das Vorzeichen. Schritt 3: Am kleinsten ist 1000, nur die minus 8, am größten 0111, plus 7. Das sind 16 Zahlen, genauso viele wie von 0 bis 15; ohne Vorzeichen gelesen ist 1111 eben 15. Welche Lesart gilt, entscheidet das Programm, nicht die Bits. Mit acht Bit zählt das erste Bit minus 128, die anderen 64 bis 1, und der Bereich reicht von minus 128 bis plus 127.</aside>
   </section>
 
   <section class="slide" data-on-show="colHl" data-on-step="colHl">
@@ -259,36 +279,30 @@
       <div class="explain">
         <div>5 is 0101, and −7 is 1001,<br>four steps further down the counter</div>
         <div data-step="1">again an ordinary addition, column by column</div>
-        <div data-step="5">a 1 in front: the result is negative,<br>and 1110 is −2, as on the counter</div>
+        <div data-step="5">a 1 in front: the result is negative,<br>and 1110 is −8 + 4 + 2 = −2</div>
       </div>
     </div>
-    <aside class="notes">Und wenn etwas Negatives herauskommt? 5 minus 7, also 5 plus minus 7. Minus 7 ist 1001: Der Zähler läuft von minus 3 (1101) weiter über 1100, 1011 und 1010 bis 1001. Schritt 1 bis 4: Spalte für Spalte addieren; diesmal gibt es keine fünfte Stelle, die wegfällt. Heraus kommt 1110. Schritt 5: Vorn steht eine 1, das Ergebnis ist also negativ, und 1110 ist auf dem Zähler minus 2. Stimmt: 5 minus 7 ist minus 2. Der Addierer muss nichts davon wissen, er addiert einfach.</aside>
+    <aside class="notes">Und wenn etwas Negatives herauskommt? 5 minus 7, also 5 plus minus 7. Minus 7 ist 1001: Der Zähler läuft von minus 3 (1101) weiter über 1100, 1011 und 1010 bis 1001. Schritt 1 bis 4: Spalte für Spalte addieren; diesmal gibt es keine fünfte Stelle, die wegfällt. Heraus kommt 1110. Schritt 5: Vorn steht eine 1, das Ergebnis ist also negativ, und 1110 ist minus 8 plus 4 plus 2, also minus 2, wie auf dem Zähler. Stimmt: 5 minus 7 ist minus 2. Der Addierer muss nichts davon wissen, er addiert einfach.</aside>
   </section>
 
   <section class="slide">
     <h2>subtract: −3 the quick way</h2>
     <div class="ops side">
-      <div><div class="cap">flip every bit, then add one</div><table class="sum" id="sub-flip"></table></div>
-      <div class="explain sub">
-        <div data-step="3">why it works: 3 and its flipped bits<br>always give 1111, which is −1</div>
-        <div data-step="4">so the flipped 3 is −1 − 3 = −4,<br>and one more makes it −3</div>
+      <table class="weights flip">
+        <tr class="head"><td class="lab"></td><td class="b neg">−8</td><td class="b">4</td><td class="b">2</td><td class="b">1</td><td class="sum"></td><td class="val"></td></tr>
+        <tr><td class="lab">3</td><td class="b">0</td><td class="b">0</td><td class="b y">1</td><td class="b y">1</td><td class="sum">2 + 1</td><td class="val">= 3</td></tr>
+        <tr data-step="1"><td class="lab">flipped</td><td class="b y">1</td><td class="b y">1</td><td class="b">0</td><td class="b">0</td><td class="sum">−8 + 4</td><td class="val">= −4</td></tr>
+        <tr data-step="2"><td class="lab">+ 1</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b y">1</td><td class="sum"></td><td class="val"></td></tr>
+        <tr class="res" data-step="2"><td class="lab"></td><td class="b y">1</td><td class="b y">1</td><td class="b">0</td><td class="b y">1</td><td class="sum">−8 + 4 + 1</td><td class="val">= −3</td></tr>
+      </table>
+      <div class="explain sub narrow">
+        <div>flip every bit, then add one</div>
+        <div data-step="1">flipped, 0011 becomes 1100:<br>−8 + 4 = −4, one below −3</div>
+        <div data-step="2">add one: 1101 is −8 + 4 + 1 = −3</div>
+        <div data-step="3">why always one too low?<br>0011 + 1100 = 1111, which is −1,<br>so 3 + (−4) = −1, and flipped<br>is always one below the negative</div>
       </div>
     </div>
-    <aside class="notes">Wie kommt man schnell von 3 auf minus 3, ohne rückwärts zu zählen? Schritt 1: jedes Bit kippen, aus 0011 wird 1100. Schritt 2: eins addieren, 1101, genau die minus 3 vom Zähler. Schritt 3: Warum das klappt: 0011 plus 1100 ergibt 1111, denn in jeder Spalte steht genau eine 1. 1111 ist minus 1. Schritt 4: Die gekippte 3 ist also minus 1 minus 3, das ist minus 4 (1100 steht auf dem Zähler vier Schritte unter null). Eins mehr, und wir sind bei minus 3. Das klappt mit jeder Zahl: kippen gibt „minus 1 minus die Zahl“, plus eins gibt „minus die Zahl“. Kippen kann das NOT, Addieren der Addierer. Der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können. Ob das mit jeder Zahl klappt und was es mit dem Rad zu tun hat, zeigt die nächste Folie.</aside>
-  </section>
-
-  <section class="slide" data-on-show="drawWheelFlip" data-on-step="drawWheelFlip">
-    <h2>why flip and add one works: back to the wheel</h2>
-    <div class="ops side">
-      <div class="wheel" id="fig-wheel-flip"></div>
-      <div class="explain sub">
-        <div>3 is 0011</div>
-        <div data-step="1">flipping every bit mirrors the wheel at the line<br>between negative and positive: 0011 lands<br>on 1100, which is −4</div>
-        <div data-step="2">add one, one step on: 1101 is −3</div>
-        <div data-step="3">it works for every number, also backwards:<br>−3 → 0010 → 0011, which is 3,<br>and 0 → 1111 → 0000, still 0;<br>only −8 → 0111 → 1000 stays −8,<br>because +8 is not on the wheel</div>
-      </div>
-    </div>
-    <aside class="notes">Jetzt dasselbe auf dem Rad. Wir starten bei 3, 0011. Schritt 1: Jedes Bit kippen spiegelt das Rad an genau der Linie, die eben negativ und positiv getrennt hat, zwischen 1111 und 0000 oben und zwischen 0111 und 1000 unten. Warum? Eine Zahl und ihr gekipptes Muster ergeben zusammen immer 1111; sie liegen also gleich weit von dieser Linie entfernt, eine links, eine rechts. 0011 landet auf 1100, minus 4. Schritt 2: Plus eins ist ein Schritt im Uhrzeigersinn, 1101, minus 3. Spiegeln und einen Schritt weiter ergibt also die Zahl, die genauso weit vor 0000 liegt wie die alte dahinter, und das ist ihr Negatives. Schritt 3: Klappt das mit jeder Zahl? Fragen. Ja, auch rückwärts: minus 3 gekippt ist 0010, plus eins 0011, also 3. Die 0 bleibt 0: gekippt 1111, plus eins 1 0000, die fünfte Stelle fällt weg. Die eine Ausnahme ist minus 8: gekippt 0111, plus eins wieder 1000. Plus 8 gibt es mit vier Bit nicht, das Rad hat dafür keinen Platz. Mit acht Bit liegt dieselbe Grenze bei minus 128.</aside>
+    <aside class="notes">Wie kommt man schnell von 3 auf minus 3, ohne rückwärts zu zählen? Jedes Bit kippen und eins addieren. Oben steht die 3, 0011, also 2 plus 1. Schritt 1: Jedes Bit kippen, aus 0011 wird 1100. Ablesen wie eben: minus 8 plus 4, also minus 4. Das ist knapp daneben, eins zu wenig. Schritt 2: Eins addieren, 1101, also minus 8 plus 4 plus 1, minus 3. Schritt 3: Warum liegt das gekippte Muster immer genau eins unter der negativen Zahl? Addiert man 0011 und 1100, steht in jeder Spalte genau eine 1, es gibt keinen Übertrag, und heraus kommt 1111, also minus 1. 3 und minus 4 ergeben zusammen minus 1, also ist minus 4 eins weniger als minus 3. Mit 5 genauso: 0101 gekippt ist 1010, minus 8 plus 2, minus 6, und 5 plus minus 6 ist minus 1. Plus eins gleicht das aus. Das klappt mit jeder Zahl, nur nicht mit minus 8: gekippt 0111, plus eins wieder 1000, denn plus 8 passt nicht in vier Bit. Kippen kann das NOT, Addieren der Addierer. Der Trick heißt Zweierkomplement, den Namen müsst ihr nicht können.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="drawShift" data-on-step="drawShift">
@@ -415,9 +429,9 @@
     <aside class="notes">Kleiner Exkurs, weil der Begriff ständig auftaucht: 32-bit, 64-bit. Er meint, wie breit die Zahlen sind, mit denen der Prozessor rechnet, also seine Register und sein Addierer, und damit auch, wie lang eine Adresse sein kann, also wie viele Zeilen der Speicher haben darf. Hier geht es um die Adressen, weil man sie spürt. Jede Leitung ist 0 oder 1; jede zusätzliche Leitung verdoppelt die Zahl der möglichen Adressen. 16 Leitungen: 65.536 Zeilen, 64 Kilobyte, ein Heimcomputer von 1982. Schritt 1: 32 Leitungen: gut vier Milliarden Zeilen, 4 Gigabyte. Deshalb konnte ein 32-bit-Windows nie mehr als 4 GB Arbeitsspeicher nutzen: Ein fünftes Gigabyte hat schlicht keine Adresse. Schritt 2: 64 Bit Adresse: 18 Trillionen Zeilen, 16 Exabyte, mehr als alles RAM, das je gebaut wurde. Echte Prozessoren führen deshalb nur rund 48 dieser Leitungen tatsächlich nach außen, das sind immer noch 256 Terabyte. Darum reden wir heute nur noch von 64-bit.</aside>
   </section>
 
-  <!-- ===== part 4: editing images ===== -->
-  <section class="slide part" data-part="editing images">
-    <aside class="notes">Jetzt der Tastendruck aus der Eröffnung.</aside>
+  <!-- ===== part 4: arithmetic at work, editing images ===== -->
+  <section class="slide part" data-part="arithmetic at work" data-subtitle="editing a photo with nothing but the adder from before">
+    <aside class="notes">Jetzt der Tastendruck aus der Eröffnung, als Beispiel für alles bisher: Ein Foto heller machen ist nichts anderes als die Addition, die wir eben mit Gattern gebaut haben, nur sehr oft hintereinander.</aside>
   </section>
 
   <section class="slide">
@@ -503,7 +517,7 @@
 </div>
 <script src="../../stagekit/draw.js?v=0.18.0-12dca1"></script>
 <script src="../../stagekit/anim.js?v=0.18.0-12dca1"></script>
-<script src="deck.js?v=5"></script>
+<script src="deck.js?v=6"></script>
 <script src="../../stagekit/stagekit.js?v=0.18.0-12dca1"></script>
 </body>
 </html>

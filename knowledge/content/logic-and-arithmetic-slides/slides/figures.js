@@ -105,7 +105,5 @@
   }
 
   window.figures = { "full-adder": () => rand(k12.full(), 0), "shift-wiring": () => rand(k12.shift(2), 0), "gates-toolbox": () => rand(toolbox(), 0), "flip-flop-holds": flipFlop, "half-adder": halfAdder, "byte-adder": byteAdder,
-                     "pixel-grid-addition": pixelGrid, "parity-chain": parity, "xor-key": xorKey,
-                     // the four-bit wheel from -8 to +7, and flip and add one on it (lesson logic-gates)
-                     "number-wheel": () => rand(window.drawWheelSigned(null, 3), 0), "flip-wheel": () => rand(window.drawWheelFlip(null, 2), 0) };
+                     "pixel-grid-addition": pixelGrid, "parity-chain": parity, "xor-key": xorKey };
 })();

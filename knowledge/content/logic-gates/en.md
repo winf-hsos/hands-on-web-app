@@ -126,22 +126,26 @@ negative numbers look like. Count down with four bits, and after 0000 comes
 1111, just as an old car's odometer rolls back from 0000 to 9999. So 1111
 stands for −1, 1110 for −2, 1101 for −3 and so on.
 
-It becomes clearest when you write all 16 patterns of four bits on a wheel,
-like the digits of an odometer, with 0000 on top. Counting up means going
-clockwise: 0001 is +1, and so on up to 0111, that is +7. Counting down means
-going the other way from 0000: 1111 is −1, 1110 is −2, and so on down to 1000,
-that is −8. So 1111 is not −1 by chance, since 1111 is the pattern one step
-before 0000.
+Why 1111 of all patterns? Read the bits through their place values as always,
+with a single change: the first bit counts −8 instead of 8. The other bits
+keep their weights 4, 2 and 1, and then you add as usual.
 
-![A circle with the 16 patterns of four bits, 0000 on top, clockwise 0001 to 0111 with the values +1 to +7, counterclockwise 1111 to 1000 with the values −1 to −8. In the patterns of the left half the first digit, a 1, is highlighted. A dashed line splits the circle between 1111 and 0000 on top and between 0111 and 1000 at the bottom. At the bottom an arrow marks the step from 0111 to 1000.](media/number-wheel.en.svg "Four bits on a wheel: from −8 to +7. On the left every pattern starts with a 1, on the right with a 0.")
+| Bits | −8 | 4 | 2 | 1 | Sum | Value |
+|---|---|---|---|---|---|---|
+| 0101 | 0 | 1 | 0 | 1 | 4 + 1 | 5 |
+| 1111 | 1 | 1 | 1 | 1 | −8 + 4 + 2 + 1 | −1 |
+| 1101 | 1 | 1 | 0 | 1 | −8 + 4 + 1 | −3 |
+| 1001 | 1 | 0 | 0 | 1 | −8 + 1 | −7 |
+| 1000 | 1 | 0 | 0 | 0 | −8 | −8 |
+| 0111 | 0 | 1 | 1 | 1 | 4 + 2 + 1 | +7 |
 
-A line splits the wheel in half: on the left every pattern starts with a 1, on
-the right with a 0. So the first bit tells you whether a number is negative,
-and that follows from the wheel rather than from an extra rule. At the bottom
-+7 and −8 meet: one step after 0111 comes 1000, that is −8, because there is
-no room for +8. Sixteen patterns give sixteen numbers, from −8 to +7 instead
-of from 0 to 15. Read without a sign, the same patterns are 0 to 15, and 1111
-is 15; which reading applies is decided by the program, not by the bits.
+So 1111 is −8 + 7 = −1. A 1 in front always makes a number negative, because
+the other three bits add up to at most 4 + 2 + 1 = 7 and never make up for −8;
+that is why the first bit tells the sign. The smallest number is 1000 = −8,
+the largest 0111 = +7. That makes sixteen numbers, as many as from 0 to 15.
+Read without a sign, 1111 is simply 15; which reading applies is decided by
+the program, not by the bits. With eight bits the first bit counts −128, and
+the range reaches from −128 to +127.
 
 This turns 5 − 3 into the addition 5 + (−3):
 
@@ -154,29 +158,26 @@ This turns 5 − 3 into the addition 5 + (−3):
 
 The fifth digit does not fit into four bits and falls away, leaving 0010, the
 decimal number 2. When the result is negative, the same rule applies: 5 − 7 is
-0101 + 1001, which gives 1110, with a 1 in front, and 1110 is −2.
+0101 + 1001, which gives 1110, with a 1 in front, and 1110 is
+−8 + 4 + 2 = −2.
 
 There is a quicker way to a negative number than counting down: flip every
-bit and add one. The binary number 0011, the decimal number 3, flipped becomes
-1100, and plus one 1101, that is −3. This works because a number and its
-flipped bits always add up to 1111, that is −1. So the flipped 3 is
-−1 − 3 = −4, and one more gives −3. NOT does the flipping, the adder the
-adding. The method is called **two's complement**.
+bit and add one.
 
-The wheel shows why this works for every number. Flipping every bit mirrors
-the wheel at exactly the line that split negative from positive: a number and
-its flipped pattern add up to 1111, so they lie equally far from that line,
-one on each side. 0011 thus becomes 1100, that is −4, and plus one is one step
-further clockwise, to 1101, that is −3.
+| | −8 | 4 | 2 | 1 | Sum | Value |
+|---|---|---|---|---|---|---|
+| 3 | 0 | 0 | 1 | 1 | 2 + 1 | 3 |
+| flipped | 1 | 1 | 0 | 0 | −8 + 4 | −4 |
+| plus one | 1 | 1 | 0 | 1 | −8 + 4 + 1 | −3 |
 
-![The same wheel as above. The dashed line between 1111 and 0000 is the mirror axis; a dotted line joins 0011 (+3) with its mirror image 1100 (−4), and an arrow leads from 1100 one step further to 1101 (−3). 0011 and 1101 are highlighted.](media/flip-wheel.en.svg "Flipping mirrors 0011 onto 1100, that is −4; plus one leads one step further to 1101, that is −3.")
-
-Mirroring and one step on thus gives the number as far before 0000 as the old
-one was after it, and that is its negative. It also works backwards: −3
-flipped is 0010, plus one 0011, that is 3. 0 stays 0, since flipped it is
-1111, and plus one gives 1 0000, where the fifth digit falls away. The one
-exception is −8: flipped 0111, plus one 1000 again, because +8 is not on the
-wheel. With eight bits the same edge lies at −128.
+Flipped, the 3 is −4, one too low, and plus one gives −3. That the flipped
+pattern always lies exactly one too low shows in the sum: 0011 + 1100 gives
+1111, because every column holds exactly one 1 and nothing is carried. 1111 is
+−1, so 3 + (−4) = −1, and −4 is one below −3. With 5 it is the same: 0101
+flipped is 1010, that is −8 + 2 = −6, and 5 + (−6) = −1. This works for every
+number except −8: flipped 0111, plus one 1000 again, because +8 does not fit
+into four bits. NOT does the flipping, the adder the adding. The method is
+called **two's complement**.
 
 ## Multiplying, dividing and shifting
 

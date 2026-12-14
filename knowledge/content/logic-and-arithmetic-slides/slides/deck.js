@@ -256,21 +256,24 @@ function colAdd(id, a, b, o = {}) {
   }
   if (carry) cols.push({ a: "", b: "", cin: carry, r: carry });
   const n = cols.length;
+  // pad: empty columns on the left, so that two sums on consecutive slides stand in the
+  // same place even when only one of them gets a fifth digit (Nicolas, 2026-12-14)
+  while (o.pad && cols.length < o.pad) cols.push({ a: "", b: "", cin: 0, r: "", pad: true });
   const hlStep = (i) => first + (o.ask ? 2 * i : i), revStep = (i) => hlStep(i) + (o.ask ? 1 : 0);
   const last = revStep(n - 1), map = {};
-  cols.forEach((_, i) => { map[hlStep(i)] = i; map[revStep(i)] = i; });
+  cols.slice(0, n).forEach((_, i) => { map[hlStep(i)] = i; map[revStep(i)] = i; });
   const yel = (v) => (base === 2 && v === 1 ? "y" : "");
   const td = (i, inner, cls = "") => `<td data-col="${i}"${cls ? ` class="${cls}"` : ""}>${inner}</td>`;
   const at = (txt, step) => `<span data-step="${step}">${txt}</span>`;
-  const idx = [...Array(n).keys()].reverse();         // left to right
+  const idx = [...Array(cols.length).keys()].reverse(); // left to right
   const dec = (k, step) => (o.dec ? `<td class="dec">${step ? at(`= ${o.dec[k]}`, step) : `= ${o.dec[k]}`}</td>` : "");
   const decStep = o.decStep || last;
   const rowA = `<tr><td></td>${idx.map((i) => td(i, cols[i].a, yel(cols[i].a))).join("")}${dec(0)}</tr>`;
   // a step only counts if an element carries it: empty markers for the steps that only light a column up
-  const marks = o.ask ? cols.map((_, i) => `<span data-step="${hlStep(i)}"></span>`).join("") : "";
+  const marks = o.ask ? cols.slice(0, n).map((_, i) => `<span data-step="${hlStep(i)}"></span>`).join("") : "";
   const rowB = `<tr><td>+${marks}</td>${idx.map((i) => td(i, cols[i].b, yel(cols[i].b))).join("")}${dec(1)}</tr>`;
   const rowC = `<tr class="carry"><td></td>${idx.map((i) => td(i, i > 0 && cols[i].cin ? at(cols[i].cin, revStep(i - 1)) : "")).join("")}${o.dec ? "<td></td>" : ""}</tr>`;
-  const rowR = `<tr class="res"><td></td>${idx.map((i) => td(i, at(cols[i].r, revStep(i)), yel(cols[i].r))).join("")}${dec(2, decStep)}</tr>`;
+  const rowR = `<tr class="res"><td></td>${idx.map((i) => (cols[i].pad ? td(i, "") : td(i, at(cols[i].r, revStep(i)), yel(cols[i].r)))).join("")}${dec(2, decStep)}</tr>`;
   const t = $(id);
   t.innerHTML = rowA + rowB + rowC + rowR;
   t.dataset.hl = JSON.stringify(map);
@@ -453,67 +456,6 @@ function drawHalfAdderCases() {
   an.step(an.show("habox"));
 }
 
-// --- four bits on a wheel: −8 to +7 --------------------------------------------------
-/* All sixteen patterns on a circle, like the digits of an odometer (Nicolas,
- * 2026-12-14: 1111 for −1 looked arbitrary, show every number from −8 to +7).
- * Counting up goes clockwise, counting down from 0000 the other way. The line
- * between 1111|0000 and 0111|1000 splits negative from positive, and the same
- * line is the mirror for "flip every bit", which is why flip and add one works. */
-const WX = 410, WY = 345, WR = 235;
-const wheelAt = (u, r) => { const a = u * Math.PI / 8; return [WX + r * Math.sin(a), WY - r * Math.cos(a)]; };
-function wheelArc(from, to, r, color, width = 3) {
-  const [x1, y1] = wheelAt(from, r), [x2, y2] = wheelAt(to, r), cw = to > from;
-  const a = to * Math.PI / 8, tx = (cw ? 1 : -1) * Math.cos(a), ty = (cw ? 1 : -1) * Math.sin(a);   // direction at the end
-  const head = [[x2 + tx * 4, y2 + ty * 4], [x2 - tx * 14 - ty * 8, y2 - ty * 14 + tx * 8], [x2 - tx * 14 + ty * 8, y2 - ty * 14 - tx * 8]];
-  return `<path d="M${x1},${y1} A${r},${r} 0 0 ${cw ? 1 : 0} ${x2},${y2}" fill="none" stroke="${color}" stroke-width="${width}"/>` +
-    `<polygon points="${head.map((p) => p.join(",")).join(" ")}" fill="${color}"/>`;
-}
-function wheelSvg(o = {}) {
-  const c = d.colors(), parts = [], focus = o.focus || [];
-  const mono = c.mono.replace(/"/g, "'");
-  parts.push(`<circle cx="${WX}" cy="${WY}" r="${WR}" fill="none" stroke="${c.dark}" stroke-width="2.5"/>`);
-  if (o.axis) {
-    const [x1, y1] = wheelAt(-0.5, 290), [x2, y2] = wheelAt(7.5, 290);
-    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.blue}" stroke-width="3" stroke-dasharray="12 9"/>`);
-  }
-  for (const [from, to, r, color] of o.arcs || []) parts.push(wheelArc(from, to, r, color || c.gray));
-  if (o.chord) {
-    const [x1, y1] = wheelAt(o.chord[0], WR), [x2, y2] = wheelAt(o.chord[1], WR);
-    parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c.blue}" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/>`);
-  }
-  for (let u = 0; u < 16; u++) {
-    const v = u < 8 ? u : u - 16, on = focus.includes(u), b = bits(u, 4);
-    const [px, py] = wheelAt(u, 300), [dx, dy] = wheelAt(u, WR), [vx, vy] = wheelAt(u, 168);
-    if (on) parts.push(`<rect x="${px - 50}" y="${py - 26}" width="100" height="52" rx="10" fill="${c.blue}" fill-opacity="0.22"/>`);
-    parts.push(`<circle cx="${dx}" cy="${dy}" r="7" fill="${on ? c.blue : c.gray}"/>`);
-    const first = o.signBit && b[0] === "1" ? c.yellow : on ? c.white : c.light;
-    parts.push(`<text x="${px}" y="${py + 11}" text-anchor="middle" font-family="${mono}" font-size="32" fill="${on ? c.white : c.light}"><tspan fill="${first}">${b[0]}</tspan>${b.slice(1)}</text>`);
-    if (v >= 0 || o.negatives) parts.push(d.label(vx, 0, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v), { size: 32, color: on ? c.blue : c.white, anchor: "middle", centerY: vy }));
-  }
-  return d.svg(820, 690, ...parts);
-}
-// −8 to +7: up clockwise, down from 0000 the other way, the sign bit, the seam at +7|−8
-window.drawWheelSigned = function (slide, step = 3) {
-  const c = d.colors();
-  const svg = wheelSvg({
-    negatives: step >= 1, signBit: step >= 2, axis: step >= 2, focus: step >= 3 ? [7, 8] : [],
-    arcs: [[0.3, 2.7, 110], ...(step >= 1 ? [[-0.3, -2.7, 110]] : []), ...(step >= 3 ? [[7.15, 7.85, WR, c.blue]] : [])],
-  });
-  if ($("fig-wheel-signed")) $("fig-wheel-signed").innerHTML = svg;
-  return svg;
-};
-// flip and add one on the wheel: the mirror at the sign line, then one step on
-window.drawWheelFlip = function (slide, step = 3) {
-  const c = d.colors();
-  const svg = wheelSvg({
-    negatives: true, axis: step >= 1, chord: step === 1 || step === 2 ? [3, 12] : null,
-    focus: step >= 3 ? [0, 8] : step >= 2 ? [3, 13] : step >= 1 ? [3, 12] : [3],
-    arcs: step === 2 ? [[12.15, 12.85, WR, c.blue]] : [],
-  });
-  if ($("fig-wheel-flip")) $("fig-wheel-flip").innerHTML = svg;
-  return svg;
-};
-
 // --- the other operations, each from the adder --------------------------------------
 // rows: [label, bits, decimal, class, step]
 function rowsHtml(rows) {
@@ -522,7 +464,7 @@ function rowsHtml(rows) {
 const sp8 = (v) => "  " + spaced(bits(v));
 const sp4 = (v) => spaced(bits(v, 4));
 function fillArithmetic() {
-  // subtract, in four bits: count down below zero, 5 - 3 = 5 + (-3), then the shortcut
+  // subtract, in four bits: count down below zero, 5 - 3 = 5 + (-3); the shortcut is a table in the html
   $("sub-count").innerHTML = rowsHtml([
     ["", sp4(3), "3"], ["− 1", sp4(2), "2"], ["− 1", sp4(1), "1"], ["− 1", sp4(0), "0"],
     ["− 1", sp4(15), '<span class="y" data-step="2">−1</span>', "", 1],
@@ -530,13 +472,7 @@ function fillArithmetic() {
     ["− 1", sp4(13), '<span data-step="2">−3</span>', "", 1],
   ]);
   colAdd("sub-add", 5, 13, { width: 4, dec: ["5", "−3", "2"], decStep: 6, drop: 6 });
-  colAdd("sub-neg", 5, 9, { width: 4, dec: ["5", "−7", "−2"], decStep: 5 });      // a negative result
-  $("sub-flip").innerHTML = rowsHtml([
-    ["3", sp4(3), "3"],
-    ["flip every bit", sp4(12), '<span data-step="4">−4</span>', "", 1],
-    ["+ 1", sp4(1), "", "", 2],
-    ["", sp4(13), "−3", "result", 2],
-  ]);
+  colAdd("sub-neg", 5, 9, { width: 4, dec: ["5", "−7", "−2"], decStep: 5, pad: 5 });      // a negative result
   // multiply: add again and again; times two is a shift to the left
   $("mul-add").innerHTML = rowsHtml([
     ["13", sp8(13), "13"],
@@ -813,7 +749,7 @@ function fillXor() {
 // Draw on the slides; without slides (a figure script) only provide the functions.
 if ($("cards-basic")) {
   fillCards(); drawLatchPlain(); drawFlipFlopBox(); fillColumnAdds(); drawBitAdd();
-  drawHalfAdder(null, 1); drawHalfAdderCases(); drawFullAdder(); drawByteAdderAnim(); fillArithmetic(); drawWheelSigned(null, 0); drawWheelFlip(null, 0); drawParity(); fillXor();
+  drawHalfAdder(null, 1); drawHalfAdderCases(); drawFullAdder(); drawByteAdderAnim(); fillArithmetic(); drawParity(); fillXor();
   // the brighter pixel, until the photo has given the real value (same number of steps)
   drawShift(null, 2);
   colAdd("sum-one", PIXEL, PLUS, { width: 8, dec: [PIXEL, PLUS, PIXEL + PLUS] });
