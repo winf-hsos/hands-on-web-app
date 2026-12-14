@@ -162,7 +162,6 @@ export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap
     demos(tree);
     figures(tree);
     models(tree);
-    clips(tree, mediaBase);
     photos(tree);
     if (isQuiz) quiz(tree);
     else headingIds(tree);
@@ -433,39 +432,11 @@ function models(tree) {
   });
 }
 
-// ![description](video:media/clip.mp4 "caption"), alone in its paragraph, is
-// a short video of our own, such as an explanation rendered with Manim. The
-// browser's own player shows it: nothing but the still beside it
-// (media/clip.jpg) is loaded until the learner presses play, and it never
-// starts by itself. The description is what a screen reader says and what
-// stands in the player's place where video does not play. Subtitles are
-// burned into the picture, so the player gets no track of its own.
-function clips(tree, mediaBase) {
-  visit(tree, 'paragraph', (node, index, parent) => {
-    const [image, ...rest] = node.children;
-    if (image?.type !== 'image' || !image.url.startsWith('video:') || rest.some((c) => c.type !== 'text' || c.value.trim())) return;
-    const src = mediaBase + image.url.slice('video:'.length);
-    const video = {
-      type: 'element',
-      tagName: 'video',
-      properties: { src, poster: src.replace(/\.mp4$/, '.jpg'), controls: true, preload: 'none', playsInline: true, ariaLabel: image.alt },
-      children: [{ type: 'text', value: image.alt }],
-    };
-    const caption = image.title && { type: 'element', tagName: 'figcaption', properties: {}, children: [{ type: 'text', value: image.title }] };
-    parent.children[index] = {
-      type: 'clip',
-      position: node.position,
-      data: { hName: 'figure', hProperties: { className: ['clip'] }, hChildren: [video, caption].filter(Boolean) },
-    };
-    return SKIP;
-  });
-}
-
 // Images alone in their paragraph, one of them with a "caption", become
 // figures with their caption below; several stand side by side.
 function photos(tree) {
   visit(tree, 'paragraph', (node, index, parent) => {
-    const images = node.children.filter((c) => c.type === 'image' && !/^(figure|model|video):/.test(c.url));
+    const images = node.children.filter((c) => c.type === 'image' && !/^(figure|model):/.test(c.url));
     if (!images.some((i) => i.title) || node.children.some((c) => !images.includes(c) && (c.type !== 'text' || c.value.trim()))) return;
     const figure = (image) => ({
       type: 'element',

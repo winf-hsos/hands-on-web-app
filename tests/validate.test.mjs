@@ -192,8 +192,23 @@ test('a dataset names a CSV that exists, and nothing else has a file', () => {
     lead(find('content', 'command-line-navigating')).file = 'mds12_schoko_milch.csv';
   });
   assert.deepEqual(errors, [
-    'content/command-line-navigating: file: only a dataset has a file',
+    'content/command-line-navigating: file: only a dataset or a video has a file',
     'content/milk-chocolate-survey: file: media/datasets/no_such_file.csv does not exist',
+  ]);
+});
+
+test('a video of our own has its MP4 for every language and no YouTube link beside it', () => {
+  const { errors } = check(({ find }) => {
+    find('content', 'binary-and-decimal').files.en.data.url = 'https://youtu.be/hXlsPGlAqbM';
+    const show = lead(find('content', 'geh-aufs-ganze'));
+    delete show.url;
+    delete show.start;
+    show.file = 'media/missing.mp4';
+  });
+  assert.deepEqual(errors.sort(), [
+    'content/binary-and-decimal: a video has either url (YouTube, with start) or file (our own)',
+    'content/geh-aufs-ganze: file: neither media/missing.de.mp4 nor media/missing.mp4 exists',
+    'content/geh-aufs-ganze: file: neither media/missing.en.mp4 nor media/missing.mp4 exists',
   ]);
 });
 

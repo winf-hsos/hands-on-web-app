@@ -321,7 +321,9 @@ function renderSite(knowledge, base, { write, asset }) {
         for (const id of doc.lead.formerly ?? []) forward(page.path.replace(/[^/]+\/$/, `${id}/`), page);
         // the item's own images, next to its page, where `media/…` points
         const media = join(doc.dir, 'media');
-        if (existsSync(media)) cpSync(media, join(DIST, site.url(doc, lang), 'media'), { recursive: true });
+        // a video of another language (name.en.mp4 on a German page) stays behind
+        const foreign = new RegExp(`\\.(${LANGS.filter((l) => l !== lang).join('|')})\\.mp4$`);
+        if (existsSync(media)) cpSync(media, join(DIST, site.url(doc, lang), 'media'), { recursive: true, filter: (source) => !foreign.test(source) });
         // and its drawings (docs/figures.md)
         const drawings = figureFile(doc);
         if (drawings) copyFileSync(drawings.file, join(DIST, site.url(doc, lang), FIGURE_FILE));

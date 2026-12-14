@@ -10,16 +10,13 @@ import { deckFile } from './deck.mjs';
 import { typesOf, hasType } from './types.mjs';
 import { datasetInfo } from './dataset.mjs';
 import { youtubeId } from './youtube.mjs';
+import { clipFile, clipStill, CLIP_MAX_MB } from './clip.mjs';
 import { figureFile, figureRefs, figureRules, FIGURE_FILE } from './figures.mjs';
 import { shellScenario, galleryOf, galleryProblems, galleryFiles } from './remark-knowledge.mjs';
 import { scenarioProblems } from '../client/shell-model.js';
 import { embedsIn } from './embed.mjs';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-// The largest video of our own (video:media/….mp4) the repository takes; a
-// minute and a half in 1080p with sound comes to about 6 MB.
-const CLIP_MAX_MB = 10;
 
 // --- field checks: each returns an error message or nothing --------------
 
@@ -590,7 +587,7 @@ export function validate({ vocabulary, sections, problems, media = [] }) {
   for (const item of content) {
     const where = `content/${item.id}`;
     if (!hasType(item.lead, 'dataset')) {
-      if (item.lead.file !== undefined) errors.push(`${where}: file: only a dataset has a file`);
+      if (item.lead.file !== undefined && !hasType(item.lead, 'video')) errors.push(`${where}: file: only a dataset or a video has a file`);
       continue;
     }
     if (typeof item.lead.file !== 'string') {
@@ -643,7 +640,24 @@ export function validate({ vocabulary, sections, problems, media = [] }) {
       if (item.lead.start !== undefined) errors.push(`${where}: start: only a video has a start`);
       continue;
     }
-    if (!youtubeId(item.lead.url)) errors.push(`${where}: url: expected a YouTube link (https://www.youtube.com/watch?v=… or https://youtu.be/…)`);
+    const { url: link, file } = item.lead;
+    if (file === undefined) {
+      if (!youtubeId(link)) errors.push(`${where}: url: expected a YouTube link (https://www.youtube.com/watch?v=… or https://youtu.be/…), or a file of our own`);
+      continue;
+    }
+    // A video of our own: an MP4 per language (or one for all) with its still,
+    // small enough for the repository; its sources stay outside it.
+    if (link !== undefined || item.lead.start !== undefined) errors.push(`${where}: a video has either url (YouTube, with start) or file (our own)`);
+    if (typeof file !== 'string' || !/^media\/[\w.-]+\.mp4$/.test(file)) {
+      errors.push(`${where}: file: expected an MP4 in media/, like media/binary-and-decimal.mp4`);
+      continue;
+    }
+    for (const lang of Object.keys(item.files)) {
+      const found = clipFile(item.dir, file, lang);
+      if (!found) errors.push(`${where}: file: neither ${file.replace(/\.mp4$/, `.${lang}.mp4`)} nor ${file} exists`);
+      else if (statSync(join(item.dir, found)).size > CLIP_MAX_MB * 1024 * 1024) errors.push(`${where}: ${found} is larger than ${CLIP_MAX_MB} MB`);
+      else if (!existsSync(join(item.dir, clipStill(found)))) errors.push(`${where}: ${found} has no still ${clipStill(found)}`);
+    }
   }
 
   // Drawings (docs/figures.md): every figure:name in a text is registered in
@@ -665,21 +679,6 @@ export function validate({ vocabulary, sections, problems, media = [] }) {
       for (const [, ref] of file.body.matchAll(/\]\(model:([^)\s]+)/g)) {
         if (!/^media\/[\w.-]+\.stl$/.test(ref)) errors.push(`${file.path}: model:${ref} is not an STL file in media/`);
         else if (!existsSync(join(item.dir, ref))) errors.push(`${file.path}: model:${ref} does not exist`);
-      }
-    }
-  }
-
-  // Videos of our own: every video:media/… in a text is an MP4 of the item,
-  // with its still (the same name, .jpg) beside it, and small enough to sit
-  // in the repository; the sources of a clip stay outside it.
-  for (const item of content) {
-    for (const file of Object.values(item.files)) {
-      for (const [, ref] of file.body.matchAll(/\]\(video:([^)\s]+)/g)) {
-        const still = ref.replace(/\.mp4$/, '.jpg');
-        if (!/^media\/[\w.-]+\.mp4$/.test(ref)) errors.push(`${file.path}: video:${ref} is not an MP4 file in media/`);
-        else if (!existsSync(join(item.dir, ref))) errors.push(`${file.path}: video:${ref} does not exist`);
-        else if (statSync(join(item.dir, ref)).size > CLIP_MAX_MB * 1024 * 1024) errors.push(`${file.path}: video:${ref} is larger than ${CLIP_MAX_MB} MB`);
-        else if (!existsSync(join(item.dir, still))) errors.push(`${file.path}: video:${ref} has no still ${still}`);
       }
     }
   }

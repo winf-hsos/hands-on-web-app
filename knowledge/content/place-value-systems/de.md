@@ -116,7 +116,7 @@ nicht, 1 passt. Von links nach rechts aufgeschrieben ergibt das `1101`. Eine
 schnelle Probe ist die letzte Ziffer, die bei jeder ungeraden Zahl 1 und bei
 jeder geraden 0 ist.
 
-![Eine animierte Erklärung mit Sprecher, knapp zwei Minuten, gesprochen und untertitelt auf Deutsch, die Beschriftungen im Bild sind englisch. Die Ziffern 10 bedeuten im Dezimalsystem zehn und im Binärsystem zwei. Im Dezimalsystem werden zehn Punkte zu einem Zehner gebündelt; im Binärsystem füllen schon zwei Punkte die Zweierstelle, und jeder Schritt nach links verdoppelt den Stellenwert: 1, 2, 4, 8. Dreizehn Punkte werden einmal als ein Zehner und drei Einer und einmal als eine Acht, eine Vier und eine Eins gruppiert, die Dezimalzahl 13 ist also die Binärzahl 1101. Am Schluss fragt das Video nach dem Dezimalwert der Binärzahl 1010, und nach einer Pause folgt die Antwort: 10.](video:media/binary-and-decimal.de.mp4 "Dieselben Ziffern im Dezimal- und im Binärsystem, und warum aus der Dezimalzahl 13 die Binärzahl 1101 wird. Halte bei der Frage am Schluss an und rechne selbst.")
+![Video: Binär und dezimal](item:binary-and-decimal)
 
 Python kann deine Rechnung prüfen. `bin()` schreibt eine Zahl binär, mit `0b`
 davor, das die Basis anzeigt:

@@ -10,6 +10,7 @@ import { iconSvg, iconShapes } from '../build/icons.mjs';
 import { deckFile, deckPdf } from '../build/deck.mjs';
 import { datasetInfo, datasetBytes, loadingCode, rdsFile } from '../build/dataset.mjs';
 import { youtubeId } from '../build/youtube.mjs';
+import { clipFile, clipStill } from '../build/clip.mjs';
 import { highlight } from '../client/highlight.js';
 import { areasOf } from '../build/site.mjs';
 import { phaseItems } from '../build/validate.mjs';
@@ -435,6 +436,12 @@ function embedBlock(site, doc, lang) {
         ${head}
         <div class="prose" lang="${text.lang}">${raw(withoutGoal(site.embedBody(doc, lang)))}</div>
       </section>`;
+  // a video of our own plays right there; the lesson says what to watch for
+  if (hasType(doc.lead, 'video') && doc.lead.file)
+    return html`<section class="embedded embedded-video" data-embedded="${doc.id}">
+        ${head}
+        ${ownVideo(site, doc, lang, site.url(doc, lang))}
+      </section>`;
   return html`<ul class="rows embedded embedded-row" data-embedded="${doc.id}">${itemRow(site, doc, lang)}</ul>`;
 }
 
@@ -543,6 +550,7 @@ function paperBlock(doc, lang) {
  * second given in `start`.
  */
 function videoBlock(site, doc, lang) {
+  if (doc.lead.file) return ownVideo(site, doc, lang);
   const { url, start } = doc.lead;
   const id = youtubeId(url);
   const watch = `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
@@ -556,6 +564,21 @@ function videoBlock(site, doc, lang) {
         <a class="button button-quiet" href="${watch}" target="_blank" rel="noopener">${t(lang, 'video_youtube')}</a>
         ${start > 0 && html`<span class="muted">${t(lang, 'video_from')} ${Math.floor(start / 60)}:${String(start % 60).padStart(2, '0')}</span>`}
       </figcaption>
+    </figure>`;
+}
+
+/**
+ * A video of our own (build/clip.mjs), in the browser's own player with its
+ * still. Nothing of the video is loaded before the learner presses play, and
+ * it never starts by itself; subtitles are burned into the picture, so the
+ * player gets no track. `base` is the video's own page, where its files lie,
+ * when it is shown inside a lesson.
+ */
+function ownVideo(site, doc, lang, base = '') {
+  const src = base + clipFile(doc.dir, doc.lead.file, lang);
+  const title = site.localize(doc, lang).title;
+  return html`<figure class="video clip">
+      <video src="${src}" poster="${clipStill(src)}" controls preload="none" playsinline aria-label="${title}">${title}</video>
     </figure>`;
 }
 
