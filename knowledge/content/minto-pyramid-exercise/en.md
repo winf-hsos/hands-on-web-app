@@ -32,9 +32,8 @@ first paragraph of the discussion.
 
 1. Go through your results section figure by figure and table by table and
    write one sentence with a number for each, as in the example of the lesson:
-   "Of the very environmentally conscious, 68 % prefer organic food, of those
-   not environmentally conscious at all, 12 %." A sentence without a number is
-   not yet a finding.
+   "74 % of organic shoppers call themselves eco-conscious, 40 % of the rest."
+   A sentence without a number is not yet a finding.
 2. Include results that did not confirm your expectation and differences that
    turned out smaller than you thought. "Gender makes hardly any difference" is
    a finding too.
@@ -47,8 +46,8 @@ first paragraph of the discussion.
    Check two things: does every finding belong to exactly one group? Do the
    groups together cover what your research question asks?
 5. Write a statement for each group that sums up its findings. It is a full
-   sentence and says what came out, such as "Without meat, twice as often
-   organic", not just what it is about, such as "Diet".
+   sentence and says what came out, such as "Organic shoppers eat noticeably
+   less meat than the rest", not just what it is about, such as "Diet".
 6. Condense the group statements into a key message that answers your
    research question in one sentence. Compare it with the first paragraph of
    your discussion: do both say the same? If not, settle which version is

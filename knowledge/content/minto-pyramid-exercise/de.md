@@ -42,8 +42,8 @@ Absatz der Diskussion.
 
 1. Geht euren Ergebnisteil Abbildung für Abbildung und Tabelle für Tabelle
    durch und schreibt zu jeder einen Satz mit Zahl, so wie im Beispiel der
-   Lektion: „Von den sehr Umweltbewussten bevorzugen 68 % Bio, von den gar
-   nicht Umweltbewussten 12 %.“ Ein Satz ohne Zahl ist noch kein Befund.
+   Lektion: „74 % der Bio-Käufer bezeichnen sich als umweltbewusst, von den
+   übrigen 40 %.“ Ein Satz ohne Zahl ist noch kein Befund.
 2. Nehmt auch Ergebnisse auf, die eure Erwartung nicht bestätigt haben, und
    Unterschiede, die kleiner ausfielen als gedacht. Auch „Geschlecht macht
    kaum einen Unterschied“ ist ein Befund.
@@ -56,8 +56,9 @@ Absatz der Diskussion.
    Prüft dabei zwei Dinge: Gehört jeder Befund in genau eine Gruppe? Decken die
    Gruppen zusammen ab, wonach eure Forschungsfrage fragt?
 5. Schreibt für jede Gruppe eine Aussage, die ihre Befunde zusammenfasst. Sie
-   ist ein ganzer Satz und sagt, was herausgekommen ist, etwa „Ohne Fleisch
-   doppelt so oft Bio“, nicht nur, worum es geht, etwa „Ernährung“.
+   ist ein ganzer Satz und sagt, was herausgekommen ist, etwa „Bio-Käufer
+   essen deutlich weniger Fleisch als die übrigen“, nicht nur, worum es geht,
+   etwa „Ernährung“.
 6. Verdichtet die Gruppenaussagen zu einer Kernaussage, die eure
    Forschungsfrage in einem Satz beantwortet. Vergleicht sie mit dem ersten
    Absatz eurer Diskussion: Sagen beide dasselbe? Wenn nicht, klärt, welche

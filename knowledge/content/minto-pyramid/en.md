@@ -44,29 +44,23 @@ a reason that you read with a question in mind: does it fit? This holds even
 more for a presentation than for an email, because an audience cannot leaf
 back.
 
-Look for advice on presenting and you often find a seemingly scientific
-justification: only 10 % of a message reaches us rationally and 90 %
-emotionally, 95 % of our purchase decisions are made unconsciously, and words
-account for only 7 %, the voice for 38 % and the body for 55 %. None of these
-numbers holds. No study can be found for the 90 %, the 95 % is an estimate
-from a marketing book, and the 7-38-55 rule comes from experiments by Albert
-Mehrabian in which people heard single words expressing a feeling; it does not
-transfer to talks. Such numbers are a good example of what does not belong on
-a slide in this module: a number without a source you can look up.
+Barbara Minto opens her book with a shopping list that someone hears called
+after them, one item at a time: grapes, milk, potatoes, eggs, carrots, oranges,
+butter, apples, sour cream. Few people can repeat all nine. Sorted into dairy,
+fruit and vegetables, the same list becomes three groups, and each group
+brings its items back to mind (Minto 1995, p. 7–9). The mind sorts what it
+hears into groups anyway, and it is easiest for the audience if the speaker
+names the group first and then its items.
 
-What research actually shows is summarized in a review by Jennifer Lerner and
-colleagues: emotions shape judgments and decisions pervasively and in
-predictable ways, but together with reasoning and not in its place (Lerner,
-Li, Valdesolo & Kassam, 2015, *Annual Review of Psychology* 66, 799–823). More
-useful for a presentation is the elaboration likelihood model by Richard Petty
-and John Cacioppo (1986, *Advances in Experimental Social Psychology* 19,
+Why this helps is explained by the elaboration likelihood model of Richard
+Petty and John Cacioppo (1986, *Advances in Experimental Social Psychology* 19,
 123–205). According to it, an audience scrutinizes arguments when two things
 come together: the motivation to engage with the matter and the ability to
 follow it. If one is missing, people go by surface cues, such as how confident
-the speaker seems. The two tools of this lesson work exactly there: the
-introduction creates motivation because it asks a question whose answer the
-audience wants to hear, and the pyramid creates ability because every result
-gets its place.
+the speaker seems. The pyramid works on both: the key message at the top
+creates motivation, because it answers the question the audience is listening
+for, and the structure below it creates ability, because it sorts nine pieces
+of evidence into three arguments.
 
 ## The pyramid
 
@@ -77,38 +71,56 @@ empirical work numbers, tables and figures. The pyramid can be read in both
 directions: read from the top, every statement is justified; read from the
 bottom, every level sums up the level below it.
 
+### Three rules
+
+Minto sums up the pyramid in three rules (p. 15): every statement summarizes
+the statements grouped below it; the statements in a group are of the same
+kind; and they stand in a logical order. Whether a group is of the same kind
+shows in a single plural noun (p. 16): if the group can be named as reasons,
+steps, problems or differences, it holds together. If no such word fits, at
+least one statement belongs in another group.
+
 ### Vertically: a dialogue of question and answer
 
-Minto describes the relation between the levels as a dialogue. Every
-statement raises a question in the audience, and the level below answers
-exactly this question. For a **finding**, the question is "Why?" or "How do
-you know?": below "Environmentally conscious people more often prefer organic
-food" the numbers answer. For a **recommendation**, it is "How?": below
-"Target organic advertising at environmentally conscious people" the steps
-that put it into practice answer. If something below a statement answers no
-question about it, it belongs elsewhere or not in the presentation at all.
+Minto describes the relation between the levels as a dialogue (p. 19–21).
+Every statement that tells the audience something new raises a question, and
+the level below answers exactly this question. For a **finding**, the question
+is "Why?" or "How do you know?". The statement "Organic shoppers eat noticeably
+less meat than the rest" is answered by three statements: half of the organic
+shoppers eat little or no meat, compared with a quarter of the rest; one in
+ten is vegetarian or vegan, compared with only one in twenty-five of the rest;
+and only half of them love meals with meat, compared with two thirds of the
+rest. For a **recommendation**, the question is "How?": below "Target organic
+advertising at environmentally conscious people" the steps that put it into
+practice answer.
+
+Every argument is therefore itself a key message on a smaller scale: a full
+sentence that claims something and so raises the next question, until the
+evidence answers it. A keyword such as "diet" claims nothing and raises no
+question. If something below a statement answers no question about it, it
+belongs elsewhere or not in the presentation at all.
 
 ### Horizontally: independent reasons or a chain
 
-Statements stand side by side in one of two ways. In an **inductive** group
-each reason holds on its own, and together they make the statement above
-plausible: the rehearsal belongs on Thursday because everyone has time,
-because the room is free and because one day of buffer remains before the
-presentation on Friday. If one reason falls away, the others still stand. In
-a **deductive** group the statements form a chain in which each follows from
-the one before: the rehearsal must be before Friday, two of us have no time on
-Wednesday, so Thursday remains. Here one false link breaks everything, and
-the audience has to keep every step in mind. For the level below the key
-message Minto therefore recommends the inductive group, and for research
-results it almost always fits, because each result is a reason of its own.
+Statements stand side by side in one of two ways (p. 23–24). In an
+**inductive** group each reason holds on its own, and together they make the
+statement above plausible: the rehearsal belongs on Thursday because everyone
+has time, because the room is free and because one day of buffer remains
+before the presentation on Friday. If one reason falls away, the others still
+stand. In a **deductive** group the statements form a chain in which each
+follows from the one before: the rehearsal must be before Friday, Lena and Tom
+cannot come on Wednesday, so only Thursday remains. Here one false link breaks
+everything, and the audience has to keep every step in mind. For the level
+below the key message the inductive group therefore usually fits, and for
+research results almost always, because each result is a reason of its own.
 In Minto's sense the words only describe how statements stand side by side,
 not, as in research methods, generalizing from cases or deriving hypotheses.
 
 ### No overlap and no gap
 
 The groups on one level should exclude each other and together cover
-everything the question needs; this is called **MECE** (mutually exclusive,
-collectively exhaustive). A group "young people" next to a group
+everything the question needs; consultants call this **MECE** (mutually
+exclusive, collectively exhaustive). A group "young people" next to a group
 "environmentally conscious people" leaves open where the young
 environmentally conscious belong. Asking about differences between people and
 then talking only about age leaves a gap, and that is exactly what you will
@@ -116,57 +128,54 @@ be asked about in the discussion.
 
 ### Three, at most four
 
-You often read that a person can keep seven things in mind at once. The
-number goes back to an article by George Miller (1956). Nelson Cowan later
-reviewed the studies and arrives at about four units that working memory holds
-at the same time (Cowan, 2001, *Behavioral and Brain Sciences* 24, 87–114).
-This gives the rule for the pyramid: three, at most four statements on the
-first level. It also explains why grouping helps: seven single findings
-become three groups, and an audience can remember three things.
+Working memory holds about four units at once, once people are kept from
+silently repeating what they hear (Cowan, 2001, *Behavioral and
+Brain Sciences* 24, 87–114). A unit can be a single item or a whole group,
+which is why grouping helps with a shopping list as much as with results. This
+gives the rule for the pyramid: three, at most four statements directly below
+the key message.
 
 ## Building from the bottom up: an example
 
 Only someone who already knows the answer can start at the top. After an
 analysis, though, you first have many single results, so you build the
-pyramid from the bottom. The example asks the survey a question a group might
-ask: **What distinguishes people who prefer organic food when shopping from
-the rest?** Counted as preferring organic is whoever agrees with +1 or +2 to
-the statement "When shopping for groceries, I prefer organic products"
-(column `prefers_organic`, scale from −2 to +2); that is 38 % of the 2,798
-respondents who answered the question.
+pyramid from the bottom (p. 12–13). The example asks the survey a question a
+group might ask: **How do people who prefer organic food when shopping differ
+from the rest?** Counted as an organic shopper is whoever agrees with +1 or +2
+to the statement "When shopping for groceries, I prefer organic products"
+(column `prefers_organic`, scale from −2 to +2); that is 1,056 of the 2,798
+respondents who answered the question, or 38 %. The other 1,742 form the
+comparison group.
 
-**First: collect.** Every finding becomes a short sentence with its number,
-still without order. The table shows the share preferring organic food in
-single groups; you can recompute every number with `count()` and `mean()`.
+**First: collect.** Every finding becomes a sentence with its number, still
+without order. The table puts the share in both groups side by side for each
+characteristic; you can recompute every number with `count()` and `mean()`.
 
-| Group | Prefer organic | Respondents |
+| Finding | Organic shoppers | The rest |
 |---|---:|---:|
-| very environmentally conscious (`eco_conscious` +2) | 68 % | 434 |
-| not environmentally conscious at all (`eco_conscious` −2) | 12 % | 112 |
-| vegetarian or vegan (`diet`) | 64 % | 170 |
-| omnivore (`diet`) | 30 % | 1,819 |
-| 18 to 29 years (`age`) | 44 % | 424 |
-| 60 years and older (`age`) | 32 % | 765 |
-| women (`gender`) | 39 % | 1,478 |
-| men (`gender`) | 37 % | 1,320 |
-| city (`town_size`) | 40 % | 1,038 |
-| village (`town_size`) | 34 % | 386 |
+| call themselves environmentally conscious (`eco_conscious` +1 or +2) | 74 % | 40 % |
+| fully agree (`eco_conscious` +2) | 28 % | 8 % |
+| love cooking or baking (`loves_cooking`) | 61 % | 46 % |
+| eat little or no meat (`diet`) | 49 % | 26 % |
+| are vegetarian or vegan (`diet`) | 10 % | 4 % |
+| love meals with meat (`loves_meat`) | 51 % | 64 % |
+| are women (`gender`) | 54 % | 52 % |
+| are 60 or older (`age`) | 23 % | 30 % |
+| live in a city (`town_size`) | 39 % | 36 % |
 
 **Second: group.** The findings fall into three groups that do not overlap:
-what has to do with **attitude**, what with **diet** and what with the
-**person** (age, gender, place of residence).
+what organic shoppers think, what they eat and who they are.
 
-**Third: one statement per group.** The more environmentally conscious, the
-more likely organic: across the five levels the share rises from 12 through
-19, 22 and 47 to 68 %. People who eat no meat prefer organic food about twice
-as often as those who eat everything (64 versus 30 %). Age, gender and place
-of residence shift the share by at most 12 percentage points.
+**Third: one statement per group.** Organic shoppers are more environmentally
+conscious and enjoy cooking more than the rest. Organic shoppers eat
+noticeably less meat than the rest. In gender, age and place of residence they
+hardly differ from the rest.
 
 **Fourth: condense.** The three statements become the key message: **People
-who prefer organic food differ above all in attitude and diet, less in age,
-gender or place of residence.** Only now do you know your answer, and only now
-can you tell the presentation from the top. Two caveats belong with it: what
-was measured is a preference the respondents state themselves, not an
+who prefer organic food differ from the rest in attitude and diet, but hardly
+in gender, age or place of residence.** Only now do you know your answer, and
+only now can you tell the presentation from the top. Two caveats belong with
+it: what was measured is a preference the respondents state themselves, not an
 observed purchase, and in the report each comparison comes with a test of
 whether the difference could be due to chance. Here the point is only the
 order of the findings.
@@ -176,15 +185,15 @@ order of the findings.
 Many presentations open with a polite phrase: the speakers are pleased to
 present their results and announce that they will first show how they went
 about it. That costs the first minute, when the audience pays most attention.
-Minto instead proposes an introduction in four parts that leads the audience
-to the question and gives the answer right away:
+Minto instead proposes an introduction that tells a short story, leads the
+audience to the question and gives the answer right away (p. 25–29):
 
 | Part | What it says | in the example |
 |---|---|---|
 | Situation | what everyone knows or readily believes | Organic products are sold in almost every supermarket today. |
-| Problem | what is open about it, in research the research gap | 38 % of respondents prefer them when shopping, but how they differ from the rest is open. |
-| Question | the research question | What distinguishes people who prefer organic food from the rest? |
-| Answer | the key message | Above all attitude and diet, less age, gender or place of residence. |
+| Problem | what is open about it, in research the research gap | 38 % of respondents prefer organic food when shopping, but how they differ from the rest is open. |
+| Question | the research question | How do people who prefer organic food differ from the rest? |
+| Answer | the key message | In attitude and diet, but hardly in gender, age or place of residence. |
 
 Minto calls the problem the "complication"; for research, "problem" or
 "research gap" fits better. After four sentences the audience knows what it is
@@ -219,17 +228,17 @@ report; you add the slide on limitations yourself.
 ## Slide titles are assertions
 
 The title of a slide is where the audience looks first. If it shows a topic
-("Method", "Result 1: environmental awareness", "Conclusion"), the audience
-knows what is being talked about but not what came out. If it shows an
-assertion, the title already carries the result:
+("Method", "Result 1: attitude", "Conclusion"), the audience knows what is
+being talked about but not what came out. If it shows an assertion, the title
+already carries the result:
 
 | Topic as title | Assertion as title |
 |---|---|
-| Method | We surveyed 2,798 people online |
-| Result 1: environmental awareness | The more environmentally conscious, the more likely organic |
-| Result 2: diet | Without meat, twice as often organic |
-| Result 3: person | Age, gender, place of residence: at most 12 points |
-| Conclusion | Attitude and diet distinguish who prefers organic food |
+| Method | We compared 1,056 organic shoppers with 1,742 other respondents |
+| Result 1: attitude | Organic shoppers are more eco-conscious and enjoy cooking more |
+| Result 2: diet | Organic shoppers eat noticeably less meat than the rest |
+| Result 3: person | In gender, age and residence they hardly differ from the rest |
+| Conclusion | Organic shoppers differ in attitude and diet, hardly in who they are |
 
 In the presentation the key message from the last row comes first, right after
 the question. This leads to the **title test**, which you can apply to any
@@ -238,8 +247,8 @@ stands there, the presentation holds; if only an outline stands there, the
 work on the assertions is still missing.
 
 Below such a title the space belongs to the evidence, for example a figure
-with the share preferring organic food for each level of environmental
-awareness, and not to bullet points that repeat the title. That this form
+that shows for both groups how environmentally conscious they rate
+themselves, and not to bullet points that repeat the title. That this form
 works has been studied: Joanna Garner and Michael Alley compared slides with
 a sentence as title and visual evidence against common slides with a topic
 and bullet points. With sentence and evidence the students understood the
@@ -253,14 +262,14 @@ Learning*, 2nd ed., 2009), and a title that states the point makes it visible.
 ## Result, interpretation, recommendation and limitations
 
 Three things are often mixed up in presentations. The **result** is what the
-data show: 68 % of the very environmentally conscious prefer organic food, but
-only 12 % of those who do not call themselves environmentally conscious at
-all. The **interpretation** is what you read into it, for example that organic
-food is a matter of conviction for many; it is plausible, but the data do not
-prove it. The **recommendation** says what someone should do as a
-consequence, for example that providers link their organic advertising to
-environmental topics. All of these may appear in a presentation, but at every
-point the audience must recognize which of them it is dealing with.
+data show: 74 % of organic shoppers call themselves environmentally conscious,
+compared with 40 % of the rest. The **interpretation** is what you read into
+it, for example that organic food is a matter of conviction for many; it is
+plausible, but the data do not prove it. The **recommendation** says what
+someone should do as a consequence, for example that providers link their
+organic advertising to environmental topics. All of these may appear in a
+presentation, but at every point the audience must recognize which of them it
+is dealing with.
 
 The **limitations** of your work are stated openly. In the example these are
 self-reports from an online survey, and a survey shows associations, not
@@ -275,8 +284,10 @@ have them held against them in the discussion.
   slide as a reason.
 - The pyramid has a key message at the top, three, at most four arguments
   below it and its evidence below each argument.
-- Every level answers the question the level above raises, and the groups on
-  one level do not overlap and leave no gap.
+- Every argument is itself a full sentence that raises a question, and the
+  level below answers it.
+- The groups on one level are of the same kind, do not overlap and leave no
+  gap.
 - You build from the bottom up: collect findings, group them, write a
   statement per group and condense them into the key message.
 - The introduction leads through situation, problem and question to the
@@ -288,10 +299,8 @@ have them held against them in the discussion.
 
 ## Sources
 
-- Minto, B. (2009). *The Pyramid Principle: Logic in Writing and Thinking* (3rd ed.). Pearson.
-- Lerner, J. S., Li, Y., Valdesolo, P., & Kassam, K. S. (2015). Emotion and decision making. *Annual Review of Psychology, 66*, 799–823.
+- Minto, B. (1995). *The Pyramid Principle: Logic in Writing and Thinking*. Financial Times Prentice Hall (first published 1987). Chapters 1–4.
 - Petty, R. E., & Cacioppo, J. T. (1986). The elaboration likelihood model of persuasion. *Advances in Experimental Social Psychology, 19*, 123–205.
-- Miller, G. A. (1956). The magical number seven, plus or minus two. *Psychological Review, 63*, 81–97.
 - Cowan, N. (2001). The magical number 4 in short-term memory. *Behavioral and Brain Sciences, 24*, 87–114.
 - Garner, J. K., & Alley, M. (2013). How the design of presentation slides affects audience comprehension: A case for the assertion–evidence approach. *International Journal of Engineering Education, 29*(6), 1564–1579.
 - Mayer, R. E. (2009). *Multimedia Learning* (2nd ed.). Cambridge University Press.

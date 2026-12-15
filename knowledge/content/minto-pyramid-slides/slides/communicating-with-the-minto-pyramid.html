@@ -4,35 +4,37 @@
   <meta charset="utf-8">
   <title>Communicating with the Minto pyramid</title>
   <link rel="stylesheet" href="theme.css?v=1">
-  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.18.0-12dca1">
+  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.19.0-a775a9">
   <style>
     /* deck-specific layout, colors and sizes only from the theme */
     /* photo with a sentence on the left: photo at 64 % height */
     .slide img.photo.side { height: 64%; top: 18%; }
     .slide .photo-text.side { width: 30%; font-size: var(--normal); line-height: 1.25; }
-    /* two emails side by side: header above, the email in small type */
-    .mail .header { color: var(--gray); margin-bottom: 24px; }
-    .mail .body { font-size: var(--small); line-height: 1.4; }
-    .mail .body p { margin: 0 0 20px 0; }
-    .mail .lead { color: var(--yellow); }
-    /* two cards with a question and what answers it */
-    .card .header { color: var(--white); font-size: var(--normal); margin-bottom: 20px; }
-    .card .body { font-size: var(--small); line-height: 1.4; color: var(--gray-light); }
-    /* the two emails start at the same height, however long they are */
+    /* two emails side by side, written as one writes an email */
     .two.top { align-items: start; top: calc(var(--margin) * 2.2); }
+    .mail .header { color: var(--gray); margin-bottom: 24px; }
+    .mail .body { font-size: var(--small); line-height: 1.4; text-transform: none; }
+    .mail .body p { margin: 0 0 28px 0; }
+    .mail .lead { color: var(--yellow); }
+    /* the figure and its sentence side by side instead of one below the other */
+    .slide.number.side .content { flex-direction: row; align-items: center; gap: 80px; }
+    .slide.number.side .number-text { max-width: 52%; }
+    /* the title test: full-sentence titles need the small size to fit beside the topics */
+    .slide.titles-test ul.checks { gap: 0.45em; }
+    .slide.titles-test ul.checks > li { font-size: var(--small); }
     .keep-case { text-transform: none; }
   </style>
 </head>
 <body>
 <div class="deck" data-title="communicating with the <span class='keep-case'>Minto</span> pyramid"
      data-subtitle="prof. dr. nicolas meseth"
-     data-parts='["the answer first", "the pyramid", "building from the bottom", "the presentation"]'>
+     data-parts='["the answer first", "the rules of the pyramid", "building from the bottom", "the presentation"]'>
 
   <section class="slide title">
-    <aside class="notes">What this is about: how you present the results of your case study so that the audience knows after the first minute what came out, and can follow every detail after that. The tool for it is the pyramid of Barbara Minto, a management consultant who developed it for reports and presentations. At the end every group builds its own pyramid, and it becomes the titles of its slides.</aside>
+    <aside class="notes">What this is about: how you present the results of your case study so that the audience knows after the first minute what came out, and can follow every detail after that. The tool for it is the pyramid of Barbara Minto, a consultant who developed it at McKinsey for reports and presentations and wrote it down in her book The Pyramid Principle. At the end every group builds its own pyramid, and it becomes the titles of its slides.</aside>
   </section>
   <section class="slide agenda">
-    <aside class="notes">Four parts: why the answer belongs at the start, how the pyramid is built, how you build it from the bottom out of your own results, shown with the survey on milk and chocolate, and how the pyramid turns into a scientific presentation.</aside>
+    <aside class="notes">Four parts: why the answer belongs at the start, which rules hold the pyramid together, how you build it from the bottom out of your own results, shown with the survey on milk and chocolate, and how the pyramid turns into a scientific presentation.</aside>
   </section>
 
   <section class="slide">
@@ -42,8 +44,9 @@
     <aside class="notes">You know this scene from both sides. A group tells its work in the order in which it came about: first the data set, then the method, then one table after another, and the result comes on the second-to-last slide. That is honest, but for eight minutes the audience does not know what to look out for, and at some point it stops listening. Today is about the other order: the answer first, then the reasons.</aside>
   </section>
 
-  <section class="slide part" data-part="the answer first" data-subtitle="what the order does">
-    <aside class="notes">First a small everyday example, then what research says about when an audience follows arguments and when it does not.</aside>
+  <!-- part 1 -->
+  <section class="slide part" data-part="the answer first" data-subtitle="what the order does to the listener">
+    <aside class="notes">First a small everyday example, then two observations about how people take in what they hear, and from them the form of the pyramid.</aside>
   </section>
 
   <section class="slide has-punch">
@@ -52,15 +55,16 @@
       <div class="mail">
         <div class="header">in the order of thinking</div>
         <div class="body">
-          <p>hi all,</p>
-          <p><span class="keep-case">Lena</span> has lectures until 4 pm on <span class="keep-case">Wednesday</span>, and <span class="keep-case">Tom</span> works on <span class="keep-case">Tuesdays</span> and <span class="keep-case">Wednesdays</span>. the group room in the library is booked on <span class="keep-case">Wednesday</span> and free on <span class="keep-case">Thursday</span>. so <span class="keep-case">Thursday</span> at 2 pm would work.</p>
+          <p>Hi all,</p>
+          <p>Lena has lectures until 4 pm on Wednesday, and Tom works on Tuesdays and Wednesdays. The group room in the library is booked on Wednesday but free on Thursday. So Thursday at 2 pm would work for the dress rehearsal.</p>
         </div>
       </div>
       <div class="mail" data-step="1">
         <div class="header">the request first</div>
         <div class="body">
-          <p>hi all,</p>
-          <p><span class="lead">can we hold the dress rehearsal on <span class="keep-case">Thursday</span> at 2 pm?</span> everyone has time then, and the group room in the library is free; on <span class="keep-case">Wednesday</span>, <span class="keep-case">Lena</span> and <span class="keep-case">Tom</span> would not be available.</p>
+          <p>Hi all,</p>
+          <p class="lead">Can we hold the dress rehearsal on Thursday at 2 pm?</p>
+          <p>Everyone has time then, and the group room in the library is free. On Wednesday, Lena and Tom would not be available.</p>
         </div>
       </div>
     </div>
@@ -68,110 +72,93 @@
     <aside class="notes">On the left is an email the way people often write it: in the order in which they thought it through. Let the audience read it briefly and ask what it is about. The reader only learns it in the last sentence and has to keep everything before it in mind without knowing what for. [next] On the right, the same facts, but the request comes first. Now every further sentence is a reason, and you read it with a question in mind: does it fit? That is the whole principle of the pyramid in miniature, and it holds even more for a presentation than for an email, because an audience cannot leaf back.</aside>
   </section>
 
-  <section class="slide checklist has-punch">
-    <h2>numbers you do not put on a slide unchecked</h2>
-    <ul class="checks" data-mark="caution">
-      <li>"only 10 % of a message reaches us rationally, 90 % emotionally."<span class="sub">no study for it can be found.</span></li>
-      <li>"95 % of our purchase decisions are made unconsciously."<span class="sub">an estimate from a marketing book, not a measurement.</span></li>
-      <li>"words count for 7 %, the voice for 38 %, the body for 55 %."<span class="sub">measured on single words expressing a feeling, not on talks.</span></li>
-    </ul>
-    <div class="punch">what is established is that emotions shape judgments pervasively and predictably, together with reasoning and not in its place.</div>
-    <div class="footnote"><span class="keep-case">Lerner, Li, Valdesolo &amp; Kassam</span> (2015): <span class="keep-case">Emotion and Decision Making. Annual Review of Psychology</span> 66, 799–823.</div>
-    <aside class="notes">Why does the order matter so much? Advice books on presenting like to justify such things with numbers like these. The first one was in my old slides too. None of them holds up: no study can be found for the 90 %, the 95 % is an estimate by a marketing professor, Gerald Zaltman, and the famous 7-38-55 rule goes back to experiments by Albert Mehrabian in which people heard single words expressing a feeling; he himself warned against applying it to conversations or talks. That fits this module: a number on a slide needs a source you can look up. What research actually shows is summarized in a large review by Lerner and colleagues: emotions almost always play a part in judgments, and in predictable ways, but not as the opponent of reasoning, rather together with it. For a presentation this means: you do not need to take anyone by surprise, but you need to make sure your audience wants to listen and is able to follow.</aside>
+  <section class="slide has-punch">
+    <h2>nine items are hard to keep in mind, three groups are easy</h2>
+    <div class="figure" id="fig-shop"></div>
+    <div class="punch" data-step="1">listeners group what they hear anyway, so a good presentation names the group before its items.</div>
+    <div class="footnote">shopping list after <span class="keep-case">Minto</span> (1995), <span class="keep-case">The Pyramid Principle</span>, p. 7–9.</div>
+    <aside class="notes">Barbara Minto opens her book with a small experiment. Someone leaves the house to buy one thing, and on the way out hears a shopping list called after them, one item at a time: grapes, milk, potatoes, eggs, carrots, oranges, butter, apples, sour cream. Read the list aloud once at an even pace and ask who could still name all nine. Most people remember two or three. [next] Now the same nine items, sorted the way you would walk through the supermarket: dairy, fruit, vegetables. Suddenly you only need to remember three groups, and each group brings back its items. Minto's point: the mind sorts what it hears into groups anyway, and it is easiest for the listener if the speaker names the group first and then its items. That is ordering from the top down.</aside>
   </section>
 
-  <section class="slide">
-    <h2>whether an audience checks your arguments depends on two things</h2>
-    <div class="two">
-      <div class="card">
-        <div class="header">motivation: do <span class="keep-case">I</span> want to know?</div>
-        <div class="body">the introduction asks a question whose answer the audience wants to hear, and answers it right away.</div>
-      </div>
-      <div class="card">
-        <div class="header">ability: can <span class="keep-case">I</span> follow?</div>
-        <div class="body">the pyramid gives every result its place, so nobody has to remember what is still to come.</div>
-      </div>
-    </div>
-    <div class="footnote">after the elaboration likelihood model: <span class="keep-case">Petty &amp; Cacioppo</span> (1986), <span class="keep-case">Advances in Experimental Social Psychology</span> 19, 123–205.</div>
-    <aside class="notes">The social psychologists Richard Petty and John Cacioppo studied when people scrutinize arguments and when they go by surface cues, such as how confident someone seems. Their result: arguments are scrutinized when two things come together, the motivation to engage with the matter and the ability to follow it. That is exactly where the two tools of this input come in: the introduction creates motivation by asking a question whose answer the audience wants to hear, and the pyramid creates ability because every result gets its place. Whoever knows your key message can place every slide that follows.</aside>
+  <section class="slide number side">
+    <div class="number-value">4</div>
+    <div class="number-text">units is roughly what working memory holds at once, which is why three, at most four statements belong directly below the key message.</div>
+    <div class="footnote"><span class="keep-case">Cowan</span> (2001): <span class="keep-case">The magical number 4 in short-term memory. Behavioral and Brain Sciences</span> 24, 87–114.</div>
+    <aside class="notes">How much can a listener keep in mind at once? Nelson Cowan reviewed the experiments on this question in 2001 and arrives at about four units, once you prevent people from silently repeating what they hear. A unit can be a single item or a whole group the listener already recognizes as one, and that is why grouping works: nine findings are too many, three groups are not. For your pyramid this gives a rule of thumb: three, at most four statements directly below the key message.</aside>
   </section>
 
-  <section class="slide part" data-part="the pyramid" data-subtitle="key message on top, reasons below">
-    <aside class="notes">Now the form itself: how the pyramid is built and by which rules its levels connect.</aside>
-  </section>
-
-  <section class="slide has-punch" data-on-show="showPyramid" data-on-step="showPyramid">
-    <h2>the answer on top, below it why it holds</h2>
-    <div class="figure" id="fig-pyramid"></div>
-    <div class="punch" data-step="2">every statement sums up the statements below it, and every level supports the level above.</div>
+  <section class="slide" data-on-show="showFrame" data-on-step="showFrame">
+    <h2>the pyramid gives the audience a reason to listen and a structure to follow</h2>
+    <div class="figure" id="fig-frame"></div>
     <span data-step="1"></span><span data-step="2"></span>
-    <aside class="notes">At the very top stands a single statement, the key message: the answer to the question the audience is listening for. [next] Below it are the arguments, usually three, that support it. [next] And below each argument is its evidence, in your case numbers, tables and figures from the analysis. The pyramid works in both directions: read from the top, every statement is justified; read from the bottom, every level sums up the one below.</aside>
+    <div class="footnote">after the elaboration likelihood model: <span class="keep-case">Petty &amp; Cacioppo</span> (1986), <span class="keep-case">Advances in Experimental Social Psychology</span> 19, 123–205. pyramid after <span class="keep-case">Minto</span> (1995), p. 12–15.</div>
+    <aside class="notes">This is the pyramid in its schematic form: one key message at the top, three arguments below it, and below each argument its evidence, here three pieces each, nine in all. Why does this form work so well? The social psychologists Richard Petty and John Cacioppo studied when people scrutinize arguments and when they only go by surface cues, such as how confident someone seems. Arguments are scrutinized when two things come together. [next] The first is motivation: does the audience want to know? The key message at the top creates it, because it answers the question the audience is listening for, and now it wants to know whether the answer holds. [next] The second is ability: can the audience follow? The structure below creates it, because it divides nine pieces of evidence into three arguments, and three is a number anyone can keep in mind. Whoever knows the key message and the three arguments can place every slide that follows.</aside>
+  </section>
+
+  <!-- part 2 -->
+  <section class="slide part" data-part="the rules of the pyramid" data-subtitle="how the levels hang together">
+    <aside class="notes">A pyramid is more than a list with a heading. Minto names three rules that hold it together, and from them follow the two directions in which its statements relate: from top to bottom and side by side.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>every pyramid obeys three rules</h2>
+    <ul class="checks">
+      <li data-checked>every statement summarizes the statements grouped below it</li>
+      <li data-checked>the statements in a group are of the same kind<span class="sub">test: you can name the group with one plural noun, such as reasons, steps or differences</span></li>
+      <li data-checked>the statements in a group stand in a logical order</li>
+    </ul>
+    <div class="footnote"><span class="keep-case">Minto</span> (1995), p. 15–16.</div>
+    <aside class="notes">Minto's three rules. First: every statement summarizes the statements grouped below it, so the key message is the summary of the arguments, and every argument the summary of its evidence. Second: the statements in a group are of the same kind. Minto's test for this is simple: you must be able to name the group with one plural noun, for instance reasons, steps, problems, or, in your case, differences between groups. If you cannot find the noun, something in the group does not belong. Third: the statements in a group stand in a logical order, for instance from the largest difference to the smallest. The next slide shows the first rule from top to bottom; the slide after it shows the two ways in which statements of the same kind stand side by side, and with them the logical order.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="showDialogue" data-on-step="showDialogue">
     <h2>each level answers the question the level above raises</h2>
     <div class="figure" id="fig-dialogue"></div>
-    <div class="punch">for a finding the audience asks "why?", for a recommendation "how?", and the level below answers.</div>
-    <aside class="notes">Minto describes the vertical direction as a dialogue. You make a statement, and a question arises in the audience's mind. For a finding it is "why?" or "how do you know?", for a recommendation "how would that work?". The level below answers exactly this question and not some other one. If something below a statement answers no question about it, it belongs elsewhere or not in the presentation at all.</aside>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
+    <div class="punch" data-step="4">every answer is itself a statement that raises the next question, until the evidence answers it.</div>
+    <div class="footnote">organic shoppers: respondents who prefer organic products when shopping, compared with all others. <span class="keep-case">Minto</span> (1995), p. 19–21. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025).</div>
+    <aside class="notes">Minto describes the vertical direction as a dialogue with the audience. You make a statement that tells the audience something it does not yet know, here: organic shoppers eat noticeably less meat than the rest. [next] This raises a question in the audience's mind, for a finding it is "why?" or "how do you know?". [next] The level below answers exactly this question, and each answer is again a full statement: half of the organic shoppers eat little or no meat, compared with a quarter of the rest. [next] One in ten is vegetarian or vegan, compared with one in twenty-five of the rest. [next] And only half of them love meals with meat, compared with two thirds of the rest. Each of these answers raises the next question, how do you know, and below it the evidence answers, a table or a figure from your analysis. For a recommendation the question would be "how?", and the level below would name the steps. If something below a statement answers no question about it, it belongs elsewhere or not in the presentation at all.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="showLogic" data-on-step="showLogic">
     <h2>side by side stand independent reasons or a chain of reasoning</h2>
     <div class="figure" id="fig-logic"></div>
-    <div class="punch" data-step="1">for results the inductive group works, because one weak reason does not drag the others down.</div>
-    <span data-step="1"></span>
-    <aside class="notes">Horizontally there are two ways to place statements side by side. Inductive means: every reason holds on its own, and together they make the statement above plausible. The rehearsal belongs on Thursday because everyone has time, because the room is free and because one day of buffer remains before the presentation on Friday. If one reason falls away, the others still stand. [next] Deductive means: the statements form a chain, each following from the one before. The rehearsal must be before Friday, Lena and Tom have no time on Wednesday, so Thursday remains. Here one false link breaks the whole chain, and the audience has to keep every step in mind. That is why Minto recommends the inductive group for the level directly below the key message, and for your results it almost always fits: every result is a reason of its own. Careful: in research methods, inductive and deductive mean something else, namely generalizing from cases and deriving hypotheses from a theory. In Minto's sense the words only describe how statements stand side by side.</aside>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
+    <div class="punch" data-step="3">for results the inductive group works, because one weak reason does not bring down the others.</div>
+    <div class="footnote"><span class="keep-case">Minto</span> (1995), p. 23–24.</div>
+    <aside class="notes">Horizontally there are two ways to place statements side by side. At the top, the inductive group: three reasons, each of which holds on its own, and together they make the statement above plausible. The rehearsal is on Thursday because everyone has time, because the room is free and because one day of buffer remains before the presentation on Friday. If one reason falls away, the others still stand. [next] Below, the deductive chain, built step by step. The first statement says something about the situation: the rehearsal must take place before the presentation on Friday. [next] The second says something about a part of the first: Lena and Tom cannot come on Wednesday. [next] And the third follows from the two before it: so Thursday is the only day left. Here one false link breaks the whole chain, and the audience has to keep every step in mind until the conclusion comes. That is why Minto recommends the inductive group directly below the key message, and for your results it almost always fits: every result is a reason of its own. Careful: in research methods, inductive and deductive mean something else, namely generalizing from cases and deriving hypotheses from a theory. In Minto's sense the words only describe how statements stand side by side.</aside>
   </section>
 
-  <section class="slide has-punch">
-    <h2>no overlap and no gap: <span class="keep-case">MECE</span></h2>
-    <div class="content">
-      <div class="lines spaced">
-        <div>every finding belongs to exactly one group.</div>
-        <div>together the groups cover everything the question needs.</div>
-      </div>
-      <div class="sidenote below">mutually exclusive, collectively exhaustive</div>
-    </div>
-    <div class="punch">if two groups overlap, the audience wonders why something comes twice, and if something is missing, it asks about it.</div>
-    <aside class="notes">The second rule for the levels is called MECE, pronounced "mee-see": mutually exclusive and collectively exhaustive. The first half: every finding fits into exactly one group. If you form a group "young people" and a group "environmentally conscious people", nobody knows where the young environmentally conscious belong. The second half: together the groups cover everything your research question needs. Asking about differences between groups and then talking only about age leaves a gap, and that is exactly what you will be asked about in the discussion.</aside>
+  <section class="slide number side">
+    <div class="number-value keep-case" data-count="off">MECE</div>
+    <div class="number-text">mutually exclusive and collectively exhaustive: every finding belongs to exactly one group, and together the groups cover everything the question asks.</div>
+    <div class="footnote">the rule of the same kind in <span class="keep-case">Minto</span> (1995), p. 15–16, as consultants put it.</div>
+    <aside class="notes">Consultants put the second rule into four letters, MECE, pronounced "mee-see": mutually exclusive and collectively exhaustive. The first half: every finding fits into exactly one group. If you form a group "young people" and a group "environmentally conscious people", nobody knows where the young environmentally conscious belong, and the audience wonders why something comes up twice. The second half: together the groups cover everything your research question asks. If you ask how organic shoppers differ from the rest and then only talk about age, there is a gap, and that is exactly what you will be asked about in the discussion.</aside>
   </section>
 
-  <section class="slide number">
-    <div class="number-value">4</div>
-    <div class="number-text">units is roughly what working memory holds at once, not seven, and so the first level carries three, at most four statements.</div>
-    <div class="footnote"><span class="keep-case">Cowan</span> (2001): <span class="keep-case">The magical number 4 in short-term memory. Behavioral and Brain Sciences</span> 24, 87–114. the seven goes back to <span class="keep-case">Miller</span> (1956).</div>
-    <aside class="notes">You often hear that a person can keep seven things in mind at once. The number comes from a famous article by George Miller from 1956, who meant it more as a figure of speech. In 2001 Nelson Cowan reviewed the studies and arrives at about four units, once you prevent people from rehearsing or bundling the items. This gives the rule for your pyramid: three, at most four arguments below the key message. And it explains why grouping helps: seven single findings become three groups, and an audience can remember three things.</aside>
-  </section>
-
+  <!-- part 3 -->
   <section class="slide part" data-part="building from the bottom" data-subtitle="with the survey on milk and chocolate">
-    <aside class="notes">Only someone who already knows the answer can start at the top. After an analysis, though, you first have many single results, so you build the pyramid from the bottom. I show this with a question one of your groups might ask, with real numbers from the survey.</aside>
+    <aside class="notes">Only someone who already knows the answer can start at the top. After an analysis, though, you first have many single results, so you build the pyramid from the bottom, as Minto describes it for writing: you group sentences and summarize each group in one sentence, until a single statement remains. I show this with a question one of your groups might ask, with real numbers from the survey.</aside>
   </section>
 
   <section class="slide">
-    <h2>a question for the survey</h2>
+    <h2>the example asks how organic shoppers differ from the rest</h2>
     <div class="content">
-      <div class="statement">what distinguishes people who prefer organic food when shopping from the rest?</div>
-      <div class="sidenote below">2,798 respondents; 38 % agree with "when shopping for groceries, <span class="keep-case">I</span> prefer organic products" (+1 or +2 on a scale from −2 to +2).</div>
+      <div class="statement">how do people who prefer organic food differ from the rest?</div>
+      <div class="sidenote below">organic shoppers: 1,056 of 2,798 respondents agree with "when shopping for groceries, <span class="keep-case">I</span> prefer organic products" (+1 or +2 on a scale from −2 to +2). the rest: the other 1,742.</div>
     </div>
     <div class="footnote">data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025).</div>
-    <aside class="notes">The question: what distinguishes people who prefer organic food when shopping from the rest? Counted as preferring organic is whoever agrees with the statement "when shopping for groceries, I prefer organic products", with +1 or +2. That is 38 % of the 2,798 respondents who answered the question. I compared this share between groups: by environmental awareness, diet, age, gender and size of the place of residence. All numbers on the next slides come from the data set, and you can recompute them yourself with count() and mean().</aside>
+    <aside class="notes">The question: how do people who prefer organic food differ from the rest? For short I call them organic shoppers: everyone who agrees with the statement "when shopping for groceries, I prefer organic products", with +1 or +2. That is 1,056 of the 2,798 respondents who answered the question; the rest are the other 1,742. I compared the two groups in their attitudes, their diet and their person: age, gender and place of residence. All numbers on the next slides come from the data set, and you can recompute them yourself with count() and mean().</aside>
   </section>
 
-  <section class="slide" data-on-show="showCards">
-    <h2>first collect: every finding a sentence with a number</h2>
+  <section class="slide">
+    <h2>collect the findings, group them and summarize every group</h2>
     <div class="figure" id="fig-cards"></div>
-    <div class="footnote">share preferring organic food, per group; n = 2,798.</div>
-    <aside class="notes">The first step: every result becomes a short sentence with its number, a card. Still without order, just as they come out of the analysis. Of those who fully describe themselves as environmentally conscious, 68 % prefer organic food, of those who do not at all, 12 %. People living vegetarian or vegan 64 %, omnivores 30 %. Among 18- to 29-year-olds 44 %, from 60 years on 32 %. Women 39 %, men 37 %. In the city 40 %, in the village 34 %. Seven cards are too many to remember, and that is the reason for the next step.</aside>
+    <div class="footnote">share in each group; organic shoppers n = 1,056, the rest n = 1,742. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025). method after <span class="keep-case">Minto</span> (1995), p. 12–13.</div>
+    <aside class="notes">The first step: every result becomes a card with one sentence and its number, just as it comes out of the analysis, still without order. Seventy-four percent of the organic shoppers call themselves environmentally conscious, forty percent of the rest. Forty-nine percent eat little or no meat, twenty-six percent of the rest. Fifty-four percent are women, fifty-two percent of the rest, and so on. Nine cards are too many to remember. [next] So the cards move into groups that belong together: what the organic shoppers think, what they eat and who they are. Every card has exactly one place, and together the groups cover what the question asks. [next] For each group you write one sentence that sums up its cards: organic shoppers are more eco-conscious and enjoy cooking more; they eat noticeably less meat than the rest; and in gender, age and place of residence they hardly differ from the rest. Note that each of these is a full statement, not a heading like "diet". [next] The three statements become the key message: people who prefer organic food differ from the rest in attitude and diet, but hardly in gender, age or place of residence. Now you know your answer, and you see the same shape as before: one key message, three arguments, nine pieces of evidence. Note that what was measured is a preference the respondents state themselves, not a purchase, and that in the report each of these comparisons comes with a test of whether the difference could be due to chance.</aside>
   </section>
 
-  <section class="slide" data-on-show="showGroups" data-on-step="showGroups">
-    <h2>then group and condense</h2>
-    <div class="figure" id="fig-groups"></div>
-    <span data-step="1"></span><span data-step="2"></span>
-    <div class="footnote">share preferring organic food, per group; n = 2,798.</div>
-    <aside class="notes">The cards move into groups that belong together: what has to do with attitude, what with diet and what with the person. That is MECE: every card has exactly one place, and together the groups cover what the question asks. [next] For each group a statement that sums up its cards: the more environmentally conscious, the more likely organic. Without meat, twice as often organic. And age, gender and place of residence make at most 12 percentage points of difference. [next] The three statements become the key message: people who prefer organic food differ above all in attitude and diet, less in age, gender or place of residence. Only now do you know your answer, and only now can you tell the presentation from the top. Note that what was measured is a preference the respondents state themselves, not a purchase; and in the report each of these comparisons comes with a test of whether the difference could be due to chance. Here the point is the order of the findings.</aside>
-  </section>
-
+  <!-- part 4 -->
   <section class="slide part" data-part="the presentation" data-subtitle="the same pyramid, as slides">
     <aside class="notes">The pyramid stands. Now it becomes a presentation: with an introduction that leads to the question, with titles that are assertions, and with a clear place for method and limitations.</aside>
   </section>
@@ -179,58 +166,75 @@
   <section class="slide" data-on-show="showIntro" data-on-step="showIntro">
     <h2>the introduction leads to the question and gives the answer right away</h2>
     <div class="figure" id="fig-intro"></div>
-    <span data-step="1"></span>
-    <aside class="notes">This is how many presentations begin: the speakers are pleased, excited, and announce what is coming. That costs the first minute, when the audience pays most attention, and says nothing. [next] Minto proposes an introduction in four parts. The situation is what everyone already knows or readily believes: organic products are sold in almost every supermarket today. The problem is what is open or difficult about this situation; in scientific work that is the research gap. From it follows the question, your research question. And right after it comes the answer, your key message. After four sentences the audience knows what it is about and what came out, and wants to know whether it holds.</aside>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
+    <div class="footnote">after situation, complication, question and answer in <span class="keep-case">Minto</span> (1995), p. 25–29.</div>
+    <aside class="notes">This is how many presentations begin: the speakers are pleased, excited, and announce what is coming. That costs the first minute, when the audience pays most attention, and says nothing. Minto proposes an introduction that tells a short story in four parts. [next] The situation is what everyone already knows or readily believes: organic products are sold in almost every supermarket today. [next] The problem, which Minto calls the complication, is what is open or difficult in this situation; in scientific work that is the research gap. [next] From it follows the question, your research question. [next] And right after it comes the answer, your key message. After four sentences the audience knows what it is about and what came out, and wants to know whether it holds.</aside>
   </section>
 
   <section class="slide" data-on-show="showStrip" data-on-step="showStrip">
-    <h2>your presentation in eight slides</h2>
+    <h2>your presentation follows the pyramid in eight slides</h2>
     <div class="figure" id="fig-strip"></div>
     <span data-step="1"></span><span data-step="2"></span>
-    <aside class="notes">Applied to your presentation, this means: situation, then problem and research question, then the key message. [next] After that comes the method, briefly, and only now, as the answer to the question the audience asks after the key message: why should we believe you? How many were surveyed, which question you analyzed, how you compared. [next] Then one slide per argument from your results, with the number or figure that supports it; in 30 minutes one argument often becomes more than one slide, and each gets a title that is an assertion. At the end the limitations of your work are stated openly: they do not weaken the pyramid but show how far it reaches. The /slides command, which you will run in the course folder with the agent shortly, sets up your presentation in Quarto in exactly this order; you add the slide on limitations yourself at the end.</aside>
+    <aside class="notes">Applied to your presentation, this means: situation, then problem and research question, then the key message. [next] After that comes the method, briefly, and only now, as the answer to the question the audience asks after the key message: why should we believe you? How many were surveyed, which question you analyzed, how you compared. [next] Then one slide per argument from your results, with the number or figure that supports it; in 30 minutes one argument often becomes more than one slide, and each gets a title that is an assertion. At the end the limitations of your work are stated openly: they do not weaken the pyramid but show how far it reaches. The /slides command, which you run in the course folder with the agent, sets up your presentation in Quarto in exactly this order; you add the slide on limitations yourself at the end.</aside>
   </section>
 
-  <section class="slide checklist">
+  <section class="slide checklist titles-test">
     <h2>slide titles are assertions, not topics</h2>
     <ul class="checks" data-mark="dont" data-title="topics as titles">
       <li>method</li>
-      <li>result 1: environmental awareness</li>
+      <li>result 1: attitude</li>
       <li>result 2: diet</li>
       <li>result 3: person</li>
       <li>conclusion</li>
     </ul>
     <ul class="checks" data-mark="do" data-title="assertions as titles" data-step="1">
-      <li>attitude and diet distinguish who prefers organic food</li>
-      <li>we surveyed 2,798 people online</li>
-      <li>the more environmentally conscious, the more likely organic</li>
-      <li>without meat, twice as often organic</li>
-      <li>age, gender, place of residence: at most 12 points</li>
+      <li>organic shoppers differ in attitude and diet, hardly in who they are</li>
+      <li>we compared 1,056 organic shoppers with 1,742 other respondents</li>
+      <li>organic shoppers are more eco-conscious and enjoy cooking more</li>
+      <li>organic shoppers eat noticeably less meat than the rest</li>
+      <li>in gender, age and residence they hardly differ from the rest</li>
     </ul>
     <aside class="notes">On the left, titles as they appear in many presentations: topics. Whoever reads only these knows what was talked about, but not what came out. [next] On the right, the same presentation with assertions as titles, in the order of the pyramid: first the key message, then the method, then the three arguments. This leads to a simple test you can apply to any presentation, the title test: read only the titles one after another. If the whole story stands there, the presentation holds; if only an outline stands there, the work on the assertions is still missing.</aside>
   </section>
 
   <section class="slide">
-    <h2>the more environmentally conscious, the more likely organic: 68 % versus 12 %</h2>
+    <h2>three in four organic shoppers call themselves environmentally conscious, two in five of the rest</h2>
     <div class="figure" id="fig-chart"></div>
-    <div class="footnote">share preferring organic food, by agreement with "<span class="keep-case">I</span> would describe myself as environmentally conscious"; n = 2,798. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025). slide form after <span class="keep-case">Garner &amp; Alley</span> (2013), <span class="keep-case">International Journal of Engineering Education</span> 29(6), 1564–1579.</div>
-    <aside class="notes">This is what an argument slide looks like: the title is a full sentence that carries the point, and the space below belongs to the evidence, here a figure with the share preferring organic food for each level of environmental awareness. No bullet points that repeat the title. [next] The two bars that matter are highlighted. That this form works has been studied: in 2013 Garner and Alley compared, with 110 engineering students, slides with a sentence as title and a figure as evidence against common slides with a topic and bullet points. With the sentence and the figure the students understood the material better, held fewer misconceptions and found the talk less demanding. Behind this is what Richard Mayer calls the signaling principle: people learn better when the structure of the material is made visible, and a title that states the point does exactly that.</aside>
+    <div class="footnote">answers to "<span class="keep-case">I</span> would describe myself as environmentally conscious", share in each group of those who answered this item; organic shoppers n = 1,053, the rest n = 1,741. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025). slide form after <span class="keep-case">Garner &amp; Alley</span> (2013), <span class="keep-case">International Journal of Engineering Education</span> 29(6), 1564–1579.</div>
+    <aside class="notes">This is what an argument slide looks like: the title is a full sentence that carries the point, and the space below belongs to the evidence. First the rest of the respondents: most of them answer "partly". [next] Then the organic shoppers next to them: their bars shift to the right, and almost three in ten agree fully, compared with eight percent of the rest. No bullet points that repeat the title. That this form works has been studied: in 2013 Garner and Alley compared, with 110 engineering students, slides with a sentence as title and a figure as evidence against common slides with a topic and bullet points. With the sentence and the figure the students understood the material better, held fewer misconceptions and found the talk less demanding. Behind this is what Richard Mayer calls the signaling principle: people learn better when the structure of the material is made visible, and a title that states the point does exactly that.</aside>
   </section>
 
   <section class="slide" data-on-show="showClaims" data-on-step="showClaims">
     <h2>result, interpretation and recommendation stay apart</h2>
     <div class="figure" id="fig-claims"></div>
     <span data-step="1"></span>
-    <aside class="notes">Three things are often mixed up in presentations. The result is what the data show: 68 % versus 12 %, hence the green check mark. The interpretation is what you read into it, for example that organic food is a matter of conviction for many; it is plausible, but the data do not prove it, hence the yellow triangle. The recommendation is what someone should do as a consequence, here a provider of organic products; it carries no mark, because the data cannot judge a decision. Each of these may appear in your presentation, but at every point the audience must recognize which one it is dealing with. [next] And the limitations are stated openly: the answers are self-reports from an online survey, and a survey shows associations, not causes. Whoever names their limitations first will not have them held against them in the discussion.</aside>
+    <aside class="notes">Three things are often mixed up in presentations. The result is what the data show: 74 percent of the organic shoppers call themselves environmentally conscious, compared with 40 percent of the rest, hence the green check mark. The interpretation is what you read into it, for example that buying organic is a matter of conviction for many; it is plausible, but the data do not prove it, hence the yellow triangle. The recommendation is what someone should do as a consequence, here a provider of organic products; it carries no mark, because the data cannot judge a decision. Each of these may appear in your presentation, but at every point the audience must recognize which one it is dealing with. [next] And the limitations are stated openly: the answers are self-reports from an online survey, and a survey shows associations, not causes. Whoever names their limitations first will not have them held against them in the discussion.</aside>
+  </section>
+
+  <section class="slide clippings">
+    <h2>your key message already stands in the discussion of your report</h2>
+    <figure>
+      <figcaption><b>4 discussion</b> the first paragraph</figcaption>
+      <img src="img/report-discussion.png" data-crop="140 270 1730 510" data-tear="bottom" data-tilt="-1"
+           data-highlight="2 28 95.5 28" alt="The discussion of a sample report begins: people who prefer organic food differ from the rest of the respondents above all in their attitude and their diet, but hardly in gender, age or place of residence.">
+    </figure>
+    <figure data-step="1">
+      <figcaption><b>4.1 limitations</b> further back</figcaption>
+      <img src="img/report-discussion.png" data-crop="140 1130 1730 460" data-tear="top bottom" data-tilt="1.5"
+           data-highlight="2 59.5 48.5 12" alt="The limitations of the sample report: all answers are self-reports from an online survey, and a survey shows associations, not causes.">
+    </figure>
+    <div class="footnote">sample report written for this example, with numbers from the survey on milk and chocolate.</div>
+    <aside class="notes">Where do you get your key message? You have already written it. In a good report the discussion opens with the answer to the research question, here: people who prefer organic food differ from the rest above all in their attitude and their diet, but hardly in gender, age or place of residence. That sentence becomes the key message of your presentation. [next] And further back in the discussion stand the limitations, which become the last slide of your presentation.</aside>
   </section>
 
   <section class="slide" data-on-show="showOrder">
     <h2>report and presentation: the same content, a different order</h2>
     <div class="figure" id="fig-order"></div>
-    <aside class="notes">Your report follows the structure of scientific papers: introduction, method, results, discussion. There the answer to your question comes at the end, in the discussion, because readers can leaf back and look things up. In the presentation the answer moves to the front, right after the question, the method follows briefly, and the results become arguments. So you do not have to work out anything new: your key message is already in the first paragraph of your discussion, and the limitations are further back in it. You only reorder.</aside>
+    <aside class="notes">Your report follows the structure of scientific papers: introduction, method, results, discussion. There the answer to your question comes at the end, in the discussion, because readers can leaf back and look things up. In the presentation the answer moves to the front, right after the question, the method follows briefly, and the results become arguments. So you do not have to work out anything new: your key message and your limitations are already in the discussion. You only reorder.</aside>
   </section>
 
   <section class="slide checklist has-punch">
-    <h2>your pyramid in five steps</h2>
+    <h2>five steps turn your report into a pyramid</h2>
     <ul class="checks">
       <li>collect the results of your report as sentences with a number</li>
       <li>sort them into three, at most four groups without overlap</li>
@@ -239,13 +243,13 @@
       <li>do the title test: read only the titles</li>
     </ul>
     <div class="punch">at the end you have a list of slide titles, and it is the frame of your presentation in <span class="keep-case">Quarto</span>.</div>
-    <aside class="notes">Now it is your turn, as a team, on paper or as a list in Markdown. Collect your results from the report as sentences with a number, sort them into three, at most four groups, write a statement for each group and the key message above them. Then the introduction: situation, problem with the research gap, and your research question. Finally the title test. What comes out is a list of slide titles, which you carry over into your presentation. You have 40 minutes for this now; the detailed instructions are on the platform in the exercise "The pyramid for your presentation", in the course section "Presenting research results".</aside>
+    <aside class="notes">Now it is your turn, as a team, on paper or as a list in Markdown. Collect your results from the report as sentences with a number, sort them into three, at most four groups, write a statement for each group and the key message above them. Then the introduction: situation, problem with the research gap, and your research question. Finally the title test. What comes out is a list of slide titles, which you carry over into your presentation. You have 40 minutes for this; the detailed instructions are on the platform in the exercise "The pyramid for your presentation", in the course section "Presenting research results". If you want to read further: Barbara Minto's book The Pyramid Principle explains the pyramid in its first four chapters.</aside>
   </section>
 
 </div>
-<script src="../../stagekit/draw.js?v=0.18.0-12dca1"></script>
-<script src="../../stagekit/anim.js?v=0.18.0-12dca1"></script>
-<script src="deck.js?v=1"></script>
-<script src="../../stagekit/stagekit.js?v=0.18.0-12dca1"></script>
+<script src="../../stagekit/draw.js?v=0.19.0-a775a9"></script>
+<script src="../../stagekit/anim.js?v=0.19.0-a775a9"></script>
+<script src="deck.js?v=4"></script>
+<script src="../../stagekit/stagekit.js?v=0.19.0-a775a9"></script>
 </body>
 </html>
