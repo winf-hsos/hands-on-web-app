@@ -14,7 +14,7 @@ objectives:
     - "argue why longer numbers need a full adder, and explain how eight of them add two bytes"
     - "show how subtracting, multiplying and dividing come down to adding and shifting bits"
 translation_of: de
-based_on: 2026-12-14
+based_on: 2026-12-15
 ---
 
 ![Slides: Logic and arithmetic](item:logic-and-arithmetic-slides)
@@ -118,6 +118,8 @@ machine for eight bits follows Charles Petzold in [[petzold-code]], chapter 14
 light bulbs.
 
 ![Eight full adder boxes in a row; above each stand the two bits of one column of the binary numbers 1011 0010 and 0010 1000, below each its sum bit, and between the boxes the carry runs to the left. Underneath the same sum in writing in the same columns: 178 plus 40 equals 218.](media/byte-adder.en.svg "The byte adder computes the decimal numbers 178 + 40 = 218. The only carry arises in the sixth column from the right.")
+
+![Video: Adding with logic gates](item:adding-with-gates)
 
 ## Subtracting is adding
 

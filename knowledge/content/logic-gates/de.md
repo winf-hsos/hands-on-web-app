@@ -20,7 +20,7 @@ duration: 30
 topics: [processing-information]
 modules: [dup]
 status: published
-updated: 2026-12-14
+updated: 2026-12-15
 ---
 
 ![Folien: Logik und Arithmetik](item:logic-and-arithmetic-slides)
@@ -130,6 +130,8 @@ zu dieser Addiermaschine für acht Bit geht Charles Petzold in
 mit Schaltern und Lämpchen.
 
 ![Acht Kästen Volladdierer in einer Reihe; über jedem stehen die beiden Bits einer Spalte der Binärzahlen 1011 0010 und 0010 1000, unter jedem sein Summenbit, und zwischen den Kästen läuft der Übertrag nach links. Darunter dieselbe Rechnung schriftlich in denselben Spalten: 178 plus 40 gleich 218.](media/byte-adder.de.svg "Der Byte-Addierer rechnet die Dezimalzahlen 178 + 40 = 218. Der einzige Übertrag entsteht in der sechsten Spalte von rechts.")
+
+![Video: Addieren mit Logikgattern](item:adding-with-gates)
 
 ## Subtrahieren ist Addieren
 
