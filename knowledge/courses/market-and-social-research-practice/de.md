@@ -19,8 +19,10 @@ sections:
     items: [quarto-first-steps, quarto-report-exercise, research-questions, research-question-exercise, paper-structure, quarto-paper-exercise, milk-chocolate-survey]
   - title: { de: KI-Agenten in der empirischen Forschung, en: AI agents in empirical research }
     items: [ai-research-support, text-for-ai, ai-agents-in-research]
+  - title: { de: Forschungsergebnisse präsentieren, en: Presenting research results }
+    items: [minto-pyramid, minto-pyramid-exercise]
 status: published
-updated: 2026-11-18
+updated: 2026-12-15
 ---
 
 Diese Sammlung begleitet den Teil von Nicolas Meseth im Bachelormodul Praxis
@@ -48,5 +50,10 @@ Im Abschnitt „KI-Agenten in der empirischen Forschung“ geht es darum, wie du
 KI in den Schritten einer Studie einsetzt und dabei Autorin oder Autor
 bleibst, warum ein Bericht als Text für die Arbeit mit KI besser geeignet ist
 als eine Word-Datei und was einen KI-Agenten wie den Kursassistenten vom
-Chatbot unterscheidet. Der Abschnitt zum Präsentieren der Ergebnisse kommt vor
-der jeweiligen Sitzung dazu.
+Chatbot unterscheidet.
+
+Im Abschnitt „Forschungsergebnisse präsentieren“ wird aus dem Bericht eine
+Präsentation: Nach der Pyramide von Barbara Minto steht die Antwort auf eure
+Forschungsfrage am Anfang, die Ergebnisse folgen als Argumente, und jeder
+Folientitel ist eine Aussage. In der Übung baut ihr die Pyramide für eure
+eigene Präsentation.

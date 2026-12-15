@@ -5,7 +5,7 @@ summary: >-
   Turning your own research question about a real survey into a scientific
   paper: with R, Quarto and an AI agent whose results you answer for.
 translation_of: de
-based_on: 2026-11-18
+based_on: 2026-12-15
 ---
 
 This collection accompanies Nicolas Meseth's part of the bachelor's module
@@ -32,5 +32,10 @@ how a scientific paper is structured.
 The section "AI agents in empirical research" covers how to use AI in the
 steps of a study and stay the author, why a report written as text suits
 working with AI better than a Word file, and what sets an AI agent such as
-the course assistant apart from a chatbot. The section on presenting the
-results is added before its session.
+the course assistant apart from a chatbot.
+
+In the section "Presenting research results" the report becomes a
+presentation: following Barbara Minto's pyramid, the answer to your research
+question comes first, the results follow as arguments, and every slide title
+is an assertion. In the exercise you build the pyramid for your own
+presentation.
