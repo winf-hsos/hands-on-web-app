@@ -8,7 +8,7 @@ summary: >-
   unten aus den eigenen Ergebnissen baut und wie daraus eine wissenschaftliche
   Präsentation mit Aussagen als Folientiteln wird, am Beispiel der Umfrage zu
   Milch und Schokolade.
-deck_lang: de
+deck_lang: en
 level: 1
 duration: 35
 topics: [communicating-results]

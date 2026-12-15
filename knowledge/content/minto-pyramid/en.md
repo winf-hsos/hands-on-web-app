@@ -28,8 +28,7 @@ is honest, but for a long time the audience does not know what to look out
 for. This lesson shows the other order, which Barbara Minto described as a
 pyramid: the answer first, then the reasons, arranged so that every slide has
 a fixed place. The survey on milk and chocolate ([[milk-chocolate-survey]])
-serves as the example throughout. The slides are in German; this page tells
-the same story.
+serves as the example throughout.
 
 ![The book behind the lesson](item:minto-pyramid-principle)
 

@@ -1,4 +1,4 @@
-/* Drawings of the deck "Kommunizieren nach der Minto-Pyramide".
+/* Drawings of the deck "communicating with the Minto pyramid".
  *
  * Sources named on the slides:
  *   Minto, B. (2009). The Pyramid Principle: Logic in Writing and Thinking (3rd ed.). Pearson.
@@ -19,10 +19,7 @@
   const C = () => d.colors();
   const put = (id, svg) => { const el = $(id); if (el) el.innerHTML = svg; };
 
-  // a box whose text keeps the theme's white unless a colour is given
-  // number the part slides for the "Teil n" label set in the deck's CSS
-  document.querySelectorAll(".slide.part").forEach((s, i) => s.style.setProperty("--part-n", `"${i + 1}"`));
-
+  // a box in the small size; its text keeps the theme's white unless a color is given
   const card = (x, y, w, h, text, o = {}) => d.box(x, y, w, h, text, { size: 32, ...o });
 
   /* The pyramid: key message, arguments, evidence. The level added last is
@@ -33,18 +30,18 @@
     const args = [100, 620, 1140].map((x) => ({ x, y: 230, w: 440, h: 100 }));
     const wires = [], boxes = [];
     const col = (level) => (level === step ? c.yellow : c.white);
-    boxes.push(card(top.x, top.y, top.w, top.h, "Kernaussage", { border: col(0) }));
+    boxes.push(card(top.x, top.y, top.w, top.h, "key message", { border: col(0) }));
     if (step >= 1) {
       args.forEach((a, i) => {
         wires.push(d.line(top.x + top.w / 2, top.y + top.h, a.x + a.w / 2, a.y, { color: c.gray }));
-        boxes.push(card(a.x, a.y, a.w, a.h, `Argument ${i + 1}`, { border: col(1) }));
+        boxes.push(card(a.x, a.y, a.w, a.h, `argument ${i + 1}`, { border: col(1) }));
       });
     }
     if (step >= 2) {
       args.forEach((a) => {
         [a.x, a.x + 240].forEach((x) => {
           wires.push(d.line(a.x + a.w / 2, a.y + a.h, x + 100, 450, { color: c.gray }));
-          boxes.push(card(x, 450, 200, 80, "Beleg", { border: col(2) }));
+          boxes.push(card(x, 450, 200, 80, "evidence", { border: col(2) }));
         });
       });
     }
@@ -52,7 +49,7 @@
   };
 
   /* Vertical logic: every statement raises a question that the level below
-   * answers, "Warum?" for a finding and "Wie?" for a recommendation. */
+   * answers, "why?" for a finding and "how?" for a recommendation. */
   window.showDialogue = function () {
     const c = C();
     const half = (x0, head, top, question, answers) => {
@@ -67,10 +64,10 @@
       return d.layers(wires, boxes, labels);
     };
     put("fig-dialogue", d.svg(1680, 450,
-      ...half(40, "Befund", "Umweltbewusste\nbevorzugen eher Bio", "Warum?",
-              ["68 % gegenüber\n12 %", "steigt mit\njeder Stufe"]),
-      ...half(880, "Empfehlung", "Bio-Werbung an\nUmweltbewusste richten", "Wie?",
-              ["Kanäle mit\nUmweltthemen", "Haltung statt\nPreis betonen"])));
+      ...half(40, "finding", "eco-conscious people more\noften prefer organic food", "why?",
+              ["68 % versus\n12 %", "rises with\nevery level"]),
+      ...half(880, "recommendation", "target organic ads at\neco-conscious people", "how?",
+              ["green-themed\nchannels", "stress attitude,\nnot price"])));
   };
 
   /* Horizontal logic: an inductive group (independent reasons) and, in the
@@ -80,32 +77,32 @@
     const half = (x0, head, items, chain) => {
       const wires = [], boxes = [], labels = [];
       labels.push(d.label(x0 + 380, 30, head, { anchor: "middle", color: c.gray }));
-      boxes.push(card(x0 + 180, 70, 400, 110, "Probe am\nDonnerstag"));
+      boxes.push(card(x0 + 180, 70, 400, 110, "rehearsal on\nThursday", { keepCase: true }));
       items.forEach((t, i) => {
         const x = x0 + i * 265;
         wires.push(d.line(x0 + 380, 180, x + 115, 330, { color: c.gray }));
-        boxes.push(card(x, 330, 230, 150, t));
+        boxes.push(card(x, 330, 230, 150, t, { keepCase: true }));
         if (chain && i < items.length - 1) labels.push(d.arrow(x + 232, 405, x + 263, 405, { color: c.yellow, head: 12 }));
       });
       return d.layers(wires, boxes, labels);
     };
-    const parts = half(40, "Induktiv: unabhängige Gründe", ["Alle haben\nZeit", "Raum ist\nfrei", "Ein Tag\nPuffer"], false);
-    if (step >= 1) parts.push(...half(880, "Deduktiv: eine Schlusskette", ["Probe muss\nvor Freitag\nliegen", "Mittwoch\nfällt aus", "Bleibt der\nDonnerstag"], true));
+    const parts = half(40, "inductive: independent reasons", ["everyone\nhas time", "room is\nfree", "a day of\nbuffer"], false);
+    if (step >= 1) parts.push(...half(880, "deductive: a chain of reasoning", ["must be\nbefore\nFriday", "Wednesday\nis out", "so Thursday\nremains"], true));
     put("fig-logic", d.svg(1680, 490, ...parts));
   };
 
   /* Seven findings from the survey as cards, unordered. */
   const FINDINGS = {
-    eco_hi: "Sehr umweltbewusst:\n68 %",
-    eco_lo: "Gar nicht\numweltbewusst: 12 %",
-    veg: "Vegetarisch oder\nvegan: 64 %",
-    omni: "Allesesser:\n30 %",
-    age: "18 bis 29 Jahre: 44 %,\nab 60 Jahren: 32 %",
-    gender: "Frauen 39 %,\nMänner 37 %",
-    town: "Großstadt 40 %,\nDorf 34 %",
+    eco_hi: "very environmentally\nconscious: 68 %",
+    eco_lo: "not environmentally\nconscious at all: 12 %",
+    veg: "vegetarian or\nvegan: 64 %",
+    omni: "omnivores:\n30 %",
+    age: "aged 18 to 29: 44 %,\n60 and older: 32 %",
+    gender: "women 39 %,\nmen 37 %",
+    town: "city 40 %,\nvillage 34 %",
   };
   // one-line versions for the narrower cards on the grouping slide
-  const SHORT = { age: "18–29 Jahre 44 %, ab 60: 32 %" };
+  const SHORT = { eco_hi: "very eco-conscious: 68 %", eco_lo: "not eco-conscious at all: 12 %", age: "18–29: 44 %, 60 and older: 32 %" };
   window.showCards = function () {
     const order = ["age", "eco_hi", "gender", "veg", "town", "eco_lo", "omni"];
     const boxes = order.map((k, i) => {
@@ -121,9 +118,9 @@
   window.showGroups = function (slide, step) {
     const c = C();
     const groups = [
-      { head: "Haltung", says: "Je umweltbewusster,\ndesto eher Bio", cards: ["eco_hi", "eco_lo"] },
-      { head: "Ernährung", says: "Ohne Fleisch\ndoppelt so oft Bio", cards: ["veg", "omni"] },
-      { head: "Person", says: "Alter, Geschlecht, Wohnort:\nhöchstens 12 Punkte", cards: ["age", "gender", "town"] },
+      { head: "attitude", says: "the more eco-conscious,\nthe more likely organic", cards: ["eco_hi", "eco_lo"] },
+      { head: "diet", says: "without meat, twice\nas often organic", cards: ["veg", "omni"] },
+      { head: "person", says: "age, gender, residence:\nat most 12 points", cards: ["age", "gender", "town"] },
     ];
     const wires = [], boxes = [], labels = [];
     const key = { x: 140, y: 0, w: 1400, h: 120 };
@@ -139,7 +136,7 @@
       if (step >= 2) wires.push(d.line(key.x + key.w / 2, key.y + key.h, x + w / 2, 180, { color: c.gray }));
     });
     if (step >= 2) boxes.push(card(key.x, key.y, key.w, key.h,
-      "Wer Bio bevorzugt, unterscheidet sich vor allem in Haltung und Ernährung,\nweniger in Alter, Geschlecht oder Wohnort.", { border: c.yellow }));
+      "people who prefer organic food differ above all in attitude and diet,\nless in age, gender or place of residence.", { border: c.yellow }));
     put("fig-groups", d.svg(1680, 700, ...d.layers(wires, boxes, labels)));
   };
 
@@ -147,18 +144,18 @@
    * question and answer with the survey example. */
   window.showIntro = function (slide, step) {
     const c = C();
-    const parts = [d.label(0, 0, "„Hallo, wir freuen uns, euch heute unsere Ergebnisse vorzustellen.\nZuerst zeigen wir euch, wie wir vorgegangen sind …“",
+    const parts = [d.label(0, 0, "\"hello, we are happy to present our results to you today.\nfirst we will show you how we went about it …\"",
       { centerY: 60, color: c.gray })];
     if (step >= 1) {
       const rows = [
-        ["Situation", "Bio-Produkte gibt es heute in fast jedem Supermarkt."],
-        ["Problem", "38 % der Befragten bevorzugen sie beim Einkauf, doch worin sie sich\nvon den übrigen unterscheiden, ist offen."],
-        ["Frage", "Was unterscheidet Menschen, die Bio bevorzugen, von den übrigen?"],
-        ["Antwort", "Vor allem Haltung und Ernährung, weniger Alter, Geschlecht oder Wohnort."],
+        ["situation", "organic products are sold in almost every supermarket today."],
+        ["problem", "38 % of respondents prefer them when shopping, but how they differ\nfrom the rest is open."],
+        ["question", "what distinguishes people who prefer organic food from the rest?"],
+        ["answer", "above all attitude and diet, less age, gender or place of residence."],
       ];
       rows.forEach(([tag, text], i) => {
         const y = 170 + i * 125;
-        parts.push(card(0, y, 240, 100, tag, { border: tag === "Antwort" ? c.yellow : c.white }));
+        parts.push(card(0, y, 240, 100, tag, { border: tag === "answer" ? c.yellow : c.white }));
         parts.push(d.label(290, 0, text, { centerY: y + 50 }));
       });
     }
@@ -170,15 +167,15 @@
   window.showStrip = function (slide, step) {
     const c = C();
     const slides = [
-      ["Situation", 0], ["Problem und\nForschungsfrage", 0], ["Kernaussage", 0], ["Methodik:\nwarum euch\nglauben?", 1],
-      ["Argument 1", 2], ["Argument 2", 2], ["Argument 3", 2], ["Grenzen", 2],
+      ["situation", 0], ["problem and\nresearch question", 0], ["key message", 0], ["method:\nwhy believe\nyou?", 1],
+      ["argument 1", 2], ["argument 2", 2], ["argument 3", 2], ["limitations", 2],
     ];
     const parts = [];
     slides.forEach(([text, from], i) => {
       if (from > step) return;
       const row = i < 4 ? 0 : 1, col = i % 4;
       const x = col * 433, y = row * 280;
-      const border = text === "Kernaussage" ? c.yellow : (from === step ? c.white : c.gray);
+      const border = text === "key message" ? c.yellow : (from === step ? c.white : c.gray);
       parts.push(card(x, y, 380, 214, text, { border }));
       parts.push(d.label(x + 16, y + 34, String(i + 1), { size: 20, color: c.gray }));
     });
@@ -189,11 +186,11 @@
    * of agreement with "I would describe myself as environmentally conscious". */
   const eco = d.chart({
     type: "bar", width: 1680, height: 620, unit: " %", max: 80,
-    labels: ["gar nicht", "eher nicht", "teils, teils", "eher ja", "voll und ganz"],
+    labels: ["not at all", "rather not", "partly", "rather yes", "fully"],
     values: [12, 19, 22, 47, 68],
     states: [
       { values: "all" },
-      { highlight: ["gar nicht", "voll und ganz"], note: { at: "voll und ganz", text: "fast sechsmal so oft" } },
+      { highlight: ["not at all", "fully"], note: { at: "fully", text: "almost six times as often" } },
     ],
   });
   put("fig-chart", d.svg(1680, 620, eco.svg()));
@@ -203,9 +200,9 @@
   window.showClaims = function (slide, step) {
     const c = C();
     const cols = [
-      ["Ergebnis", "Sehr umweltbewusst:\n68 % Bio,\ngar nicht: 12 %", true],
-      ["Deutung", "Bio ist für viele\neine Frage der\nÜberzeugung", "caution"],
-      ["Empfehlung", "Anbieter verbinden\nBio-Werbung mit\nUmweltthemen", null],
+      ["result", "very eco-conscious:\n68 % organic,\nnot at all: 12 %", true],
+      ["interpretation", "organic is a matter\nof conviction\nfor many", "caution"],
+      ["recommendation", "providers link\norganic ads to\nenvironmental topics", null],
     ];
     const parts = [];
     cols.forEach(([head, text, ok], i) => {
@@ -214,7 +211,7 @@
       parts.push(d.verdict(x, 60, 520, 260, text, ok));
     });
     if (step >= 1) parts.push(card(0, 380, 1680, 120,
-      "Grenzen: Selbstauskünfte aus einer Online-Befragung, und eine Befragung zeigt Zusammenhänge, keine Ursachen.",
+      "limitations: self-reports from an online survey, and a survey shows associations, not causes.",
       { border: c.gray, dashed: true }));
     put("fig-claims", d.svg(1680, 510, ...parts));
   };
@@ -223,16 +220,16 @@
    * from the end of the discussion to the front. */
   window.showOrder = function () {
     const c = C();
-    const labels = [d.label(0, 0, "Bericht", { centerY: 110, color: c.gray }),
-                    d.label(0, 0, "Präsentation", { centerY: 450, color: c.gray })];
-    const report = ["Einleitung", "Methode", "Ergebnisse", "Diskussion"].map((t, i) => ({ t, x: 300 + i * 355, w: 315 }));
-    const talk = ["Situation\nund Frage", "Antwort", "Methodik", "Ergebnisse als\nArgumente", "Grenzen"].map((t, i) => ({ t, x: 300 + i * 283, w: 248 }));
+    const labels = [d.label(0, 0, "report", { centerY: 110, color: c.gray }),
+                    d.label(0, 0, "presentation", { centerY: 450, color: c.gray })];
+    const report = ["introduction", "method", "results", "discussion"].map((t, i) => ({ t, x: 300 + i * 355, w: 315 }));
+    const talk = ["situation\nand question", "answer", "method", "results as\narguments", "limitations"].map((t, i) => ({ t, x: 300 + i * 283, w: 248 }));
     const mid = (b) => b.x + b.w / 2;
     const links = [[0, 0, c.gray], [1, 2, c.gray], [2, 3, c.gray], [3, 4, c.gray], [3, 1, c.yellow]];
     const wires = links.map(([a, b, col]) => d.line(mid(report[a]), 170, mid(talk[b]), 390, { color: col, width: col === c.yellow ? 4 : 2 }));
     const boxes = [
       ...report.map((b) => card(b.x, 50, b.w, 120, b.t)),
-      ...talk.map((b) => card(b.x, 390, b.w, 120, b.t, { border: b.t === "Antwort" ? c.yellow : c.white })),
+      ...talk.map((b) => card(b.x, 390, b.w, 120, b.t, { border: b.t === "answer" ? c.yellow : c.white })),
     ];
     put("fig-order", d.svg(1680, 520, ...d.layers(wires, boxes, labels)));
   };

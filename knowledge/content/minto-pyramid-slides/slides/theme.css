@@ -19,7 +19,7 @@
   --slide-h: 1080px;
   --margin: 120px;
   --part-color: var(--blue);
-  --lowercase: none;
+  --lowercase: lowercase;
 }
 :root[data-theme="light"] {
   --bg: #ffffff;

@@ -1,6 +1,6 @@
 # Style of the decks of Hands-on Data Science: black slides, the area's dark
 # blue (#3d8fc4 on dark, #0b6aa2 on light, as on the platform) for references
-# and accents. This deck is in German, so sentences keep their capitals.
+# and accents.
 [colors]
 background = "000000"
 white = "FFFFFF"
@@ -34,4 +34,4 @@ small = 16
 tiny = 10
 
 [stagekit]
-language = "de"
+language = "en"
