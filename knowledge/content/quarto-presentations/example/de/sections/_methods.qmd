@@ -1,0 +1,19 @@
+# Methode {#sec-methods}
+
+## Daten
+
+Wir werten als Sekundäranalyse eine Online-Befragung von Prof. Ulrich
+Enneking aus [@enneking2025]. Befragt wurden `r format(nrow(survey), big.mark = ".")`
+Personen, die für ihren Haushalt einkaufen, mit Quoten für Alter, Geschlecht
+und Bundesland. In einem Preisexperiment sah ein Teil von ihnen eine von zwei
+Marken, zufällig ausgewählt: Weihenstephan oder die Pflanzenmarke alpro.
+`r nrow(answers)` Personen nannten den Preis, ab dem ihnen diese Marke zu
+teuer wäre.
+
+## Auswertung
+
+Antworten über fünf Euro schließen wir aus, weil sie für einen Liter Milch
+kaum gemeint sein können; das betrifft `r nrow(answers) - nrow(prices)`
+Antworten. Als Maß nehmen wir den Anteil der Befragten, die mehr als zwei
+Euro akzeptieren, und vergleichen ihn nach Marke und Altersgruppe. Die
+Auswertung erfolgt in R [@wickham2023] mit Quarto.

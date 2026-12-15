@@ -1,0 +1,10 @@
+# Introduction {#sec-introduction}
+
+Milk is one of the few foods whose price many people roughly know. For
+retailers and producers it therefore matters where the threshold lies from
+which a litre counts as too expensive, and whether it is the same for
+everyone. Before summarizing such a threshold, it pays to look at the whole
+distribution of the answers [@wickham2023, chap. 10].
+
+**Research question:** From which price on is a litre of milk too expensive
+for shoppers, and what does this threshold depend on?

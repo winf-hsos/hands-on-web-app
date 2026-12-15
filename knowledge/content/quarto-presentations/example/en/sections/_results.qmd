@@ -1,0 +1,60 @@
+# Results {#sec-results}
+
+The median threshold is `r median(prices$price_too_expensive)` euros, and for
+`r percent(mean(!prices$above_two))` % of the respondents a litre is too
+expensive at two euros at the latest (@fig-threshold). The most frequent
+answers are 2.00 and 1.99 euros.
+
+```{r}
+#| label: fig-threshold
+#| fig-cap: "Price from which a litre of milk is too expensive (answers up to 5 euros)"
+#| fig-width: 6
+#| fig-height: 3.5
+prices |>
+  ggplot() +
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0) +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Price in euros", y = "Number of respondents")
+```
+
+Which brand someone saw was decided at random. For alpro,
+`r percent(mean(prices$above_two[prices$milk_brand == "alpro"]))` % accept
+more than two euros, for Weihenstephan
+`r percent(mean(prices$above_two[prices$milk_brand == "Weihenstephan"]))` %
+(@fig-brand).
+
+```{r}
+#| label: fig-brand
+#| fig-cap: "Share of respondents who accept more than 2 euros, by brand"
+#| fig-width: 6
+#| fig-height: 3
+prices |>
+  group_by(milk_brand) |>
+  summarize(share = mean(above_two)) |>
+  ggplot() +
+  aes(x = share, y = milk_brand) +
+  geom_col() +
+  scale_x_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+  labs(x = "Share with a threshold above 2 euros", y = NULL)
+```
+
+The younger the respondents, the larger this share (@tbl-age): of those aged
+18 to 29, `r percent(mean(prices$above_two[prices$age_group == "18–29"]))` %
+accept more than two euros, of those aged 60 and over
+`r percent(mean(prices$above_two[prices$age_group == "60–80"]))` %.
+
+```{r}
+#| label: tbl-age
+#| tbl-cap: "Price threshold by age group"
+prices |>
+  group_by(age_group) |>
+  summarize(
+    n = n(),
+    median = median(price_too_expensive),
+    share = round(100 * mean(above_two))
+  ) |>
+  knitr::kable(
+    col.names = c("Age", "Respondents", "Median in euros", "Above 2 euros in %")
+  )
+```

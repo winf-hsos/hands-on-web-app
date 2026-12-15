@@ -1,0 +1,18 @@
+# Method {#sec-methods}
+
+## Data
+
+As a secondary analysis, we use an online survey by Prof. Ulrich Enneking
+[@enneking2025]. It asked `r format(nrow(survey), big.mark = ",")` people who
+shop for their household, with quotas for age, gender and federal state. In a
+price experiment, some of them saw one of two brands, chosen at random:
+Weihenstephan or the plant-based brand alpro. `r nrow(answers)` people named
+the price from which this brand would be too expensive for them.
+
+## Analysis
+
+We exclude answers above five euros, because they can hardly be meant for a
+litre of milk; this affects `r nrow(answers) - nrow(prices)` answers. As our
+measure we take the share of respondents who accept more than two euros, and
+we compare it by brand and age group. The analysis uses R [@wickham2023] with
+Quarto.

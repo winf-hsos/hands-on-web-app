@@ -1,0 +1,5 @@
+# Appendix: Use of AI {.unnumbered}
+
+| Tool and model | What for | Sections | How checked |
+|---|---|---|---|
+| OpenCode (course model) | R code for figures and table | Results | every number recomputed with our own script |

@@ -1,0 +1,209 @@
+---
+# Beispielpräsentation zur Milch-Umfrage, angelegt mit /slides aus der
+# Vorlage des Kursordners. Abbildungen kommen mit {{< embed >}} aus
+# paper.qmd, Zahlen rechnet Inline-R. In Positron mit "Preview" rendern.
+title: "Ab zwei Euro wird Milch zu teuer"
+subtitle: "Preisschwellen in einer Online-Befragung"
+author:
+  - "Gruppe 4"
+institute: "Hochschule Osnabrück"
+date: today
+date-format: "D. MMMM YYYY"
+lang: de
+format:
+  revealjs:
+    # Theme of Hochschule Osnabrück; you do not need to change hsos.scss.
+    theme: [default, hsos.scss]
+    logo: hsos-icon.png
+    footer: "Praxis der Markt- und Gesellschaftsforschung · WiSe 2026/27"
+    slide-number: true
+    # One single HTML file, to send by e-mail or carry on a USB stick.
+    embed-resources: true
+    title-slide-attributes:
+      data-background-image: hsos-logo.png
+      data-background-size: 22%
+      data-background-position: 94% 8%
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_knit:
+    # Run all code from the course folder, as in the report.
+    root.dir: "../.."
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+# Larger font than in the report, so figures made here are readable
+# from the back row.
+theme_set(theme_minimal(base_size = 20))
+
+survey <- read_csv("data/milk_survey_compact.csv", show_col_types = FALSE)
+
+# The same steps as in the setup of paper.qmd
+answers <- survey |>
+  filter(!is.na(price_too_expensive))
+prices <- answers |>
+  filter(price_too_expensive <= 5) |>
+  mutate(
+    above_two = price_too_expensive > 2,
+    age_group = cut(
+      age,
+      breaks = c(17, 29, 44, 59, 80),
+      labels = c("18–29", "30–44", "45–59", "60–80")
+    )
+  )
+
+percent <- function(x) format(round(100 * x), decimal.mark = ",")
+
+# Numbers for the slide titles, computed once
+share_two <- percent(mean(!prices$above_two))
+share_alpro <- percent(mean(prices$above_two[prices$milk_brand == "alpro"]))
+share_weihenstephan <- percent(mean(prices$above_two[prices$milk_brand == "Weihenstephan"]))
+```
+
+## Den Milchpreis kennen viele Menschen ungefähr auswendig
+
+<!--
+Aufbau nach der Minto-Pyramide:
+  1. Einstieg: Situation, Problem, Forschungsfrage
+  2. Die Kernaussage: eure Antwort auf die Frage, gleich am Anfang
+  3. Kurz, wie ihr vorgegangen seid (warum man euch glauben kann)
+  4. Je Argument eine Folie: ein Ergebnis mit seinem Beleg
+  5. Grenzen, dann Fazit mit Empfehlung
+Jeder Folientitel ist eine Aussage, kein Thema. Titeltest: Lest nur die
+Titel nacheinander; die ganze Geschichte muss stehen.
+Sprechernotizen stehen in ::: notes und sind nur in der Sprecheransicht
+(Taste S) zu sehen.
+-->
+
+- Milch kaufen fast alle Haushalte, oft jede Woche
+- Handel und Hersteller richten ihre Preise an dem aus, was Kundinnen und Kunden erwarten
+
+::: notes
+Der gemeinsame Ausgangspunkt, nichts Neues: Milch ist ein Alltagsprodukt
+mit einem Preis, den viele im Kopf haben.
+:::
+
+## Wo die Schmerzgrenze liegt und für wen, zeigt kein Preisschild
+
+- Der Preis im Regal sagt, was Milch kostet, nicht, was sie kosten darf
+
+. . .
+
+- Ob diese Grenze für alle gleich ist, weiß man ohne Befragung nicht
+
+::: notes
+Die Lücke: Bekannt ist der Preis, unbekannt die Schwelle, ab der Menschen
+nicht mehr kaufen würden. Mit `. . .` erscheint der zweite Punkt erst auf
+Klick.
+:::
+
+## Unsere Forschungsfrage {.question}
+
+Ab welchem Preis ist ein Liter Milch für Käuferinnen und Käufer zu teuer, und wovon hängt diese Schwelle ab?
+
+## Für die meisten ist Milch ab zwei Euro zu teuer, aber Marke und Alter verschieben die Grenze {.key-message}
+
+Für die meisten ist Milch ab zwei Euro zu teuer, aber Marke und Alter verschieben die Grenze.
+
+- Zwei Euro sind für zwei Drittel die Grenze
+- Für die Pflanzenmarke alpro akzeptieren mehr einen höheren Preis
+- Je jünger, desto eher darf Milch mehr als zwei Euro kosten
+
+::: notes
+Der wichtigste Satz der Präsentation. Wer nach dieser Folie den Raum
+verlässt, kennt unsere Antwort. Die drei Punkte sind die drei Argumente, die
+jetzt je eine Folie bekommen.
+:::
+
+## `r nrow(answers)` Befragte haben genannt, ab welchem Preis ihnen Milch zu teuer wäre
+
+:::: {.columns}
+
+::: {.column width="55%"}
+- Online-Befragung von Prof. Enneking, `r format(nrow(survey), big.mark = ".")` Personen mit Quoten
+- Preisexperiment: zufällig Weihenstephan oder alpro gezeigt
+:::
+
+::: {.column width="45%"}
+- Antworten über 5 Euro ausgeschlossen
+- Maß: Anteil, der mehr als 2 Euro akzeptiert
+:::
+
+::::
+
+::: notes
+Warum man uns glauben kann, in zwei Spalten: links die Daten, rechts das
+Vorgehen. Die Zahlen im Titel und in der Liste rechnet R beim Rendern.
+:::
+
+## Für `r share_two` % ist ein Liter spätestens bei zwei Euro zu teuer
+
+{{< embed paper.qmd#fig-threshold >}}
+
+::: notes
+Beleg aus dem Bericht, Abbildung im Abschnitt Ergebnisse. Die häufigsten
+Antworten sind 2,00 und 1,99 Euro, eine runde Marke im Kopf. Der Median
+liegt bei `r format(median(prices$price_too_expensive), decimal.mark = ",")` Euro.
+:::
+
+## Für alpro akzeptieren `r share_alpro` % mehr als zwei Euro, für Weihenstephan `r share_weihenstephan` %
+
+{{< embed paper.qmd#fig-brand >}}
+
+::: notes
+Die Marke hat der Zufall zugeteilt, also geht der Unterschied auf die Marke
+zurück und nicht auf die Menschen, die sie gesehen haben.
+:::
+
+## Je jünger, desto eher darf Milch mehr als zwei Euro kosten
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+# A version of its own for the slide, with the large font from the setup
+prices |>
+  group_by(age_group) |>
+  summarize(share = mean(above_two)) |>
+  ggplot() +
+  aes(x = age_group, y = share) +
+  geom_col(fill = "#009ee3") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(x = "Alter", y = "über 2 Euro")
+```
+
+::: notes
+Diese Abbildung steht nicht im Bericht; dort gibt es dieselben Zahlen als
+Tabelle. Für die Folie ist sie hier gebaut, mit großer Schrift. Von den 18-
+bis 29-Jährigen akzeptieren `r percent(mean(prices$above_two[prices$age_group == "18–29"]))` %
+mehr als zwei Euro, von den Befragten ab 60 Jahren
+`r percent(mean(prices$above_two[prices$age_group == "60–80"]))` %.
+:::
+
+## Die Befragten haben einen Preis genannt, nicht bezahlt {.smaller}
+
+- Im Laden kann die Schwelle anders liegen als in der Befragung
+- Die Stichprobe ist quotiert, nicht zufällig: Menschen aus einem Online-Panel
+- alpro und Weihenstephan unterscheiden sich auch im Produkt, Kuhmilch gegen Pflanzendrink
+
+::: notes
+Die Grenzen aus der Diskussion des Berichts. Ehrlich nennen, bevor jemand
+danach fragt.
+:::
+
+## Ein Preis über zwei Euro hat nur bei Jüngeren und pflanzlichen Produkten eine Chance
+
+::: {.incremental}
+- **Ergebnis:** Für zwei Drittel ist Milch ab zwei Euro zu teuer, für alpro und Jüngere seltener
+- **Interpretation:** Zwei Euro sind eine runde Marke im Kopf, kein abgewogener Preis
+- **Empfehlung:** Preise über zwei Euro gezielt bei jüngeren Menschen und pflanzlichen Produkten testen
+:::
+
+::: notes
+Die Kernaussage noch einmal, dann Ergebnis, Interpretation und Empfehlung
+getrennt, Punkt für Punkt auf Klick.
+:::

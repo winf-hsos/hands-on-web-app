@@ -1,0 +1,10 @@
+# Einleitung {#sec-introduction}
+
+Milch gehört zu den wenigen Lebensmitteln, deren Preis viele Menschen
+ungefähr kennen. Für Handel und Hersteller ist deshalb wichtig, wo die
+Schwelle liegt, ab der ein Liter als zu teuer gilt, und ob sie für alle
+gleich ist. Bevor man eine solche Schwelle zusammenfasst, lohnt ein Blick auf
+die ganze Verteilung der Antworten [@wickham2023, Kap. 10].
+
+**Forschungsfrage:** Ab welchem Preis ist ein Liter Milch für Käuferinnen
+und Käufer zu teuer, und wovon hängt diese Schwelle ab?

@@ -1,0 +1,208 @@
+---
+# Example presentation on the milk survey, set up with /slides from the
+# template of the course folder. Figures come from paper.qmd with
+# {{< embed >}}, numbers are computed with inline R. Render it in Positron
+# with "Preview".
+title: "From two euros on, milk is too expensive"
+subtitle: "Price thresholds in an online survey"
+author:
+  - "Group 4"
+institute: "Hochschule Osnabrück"
+date: today
+date-format: "MMMM D, YYYY"
+lang: en
+format:
+  revealjs:
+    # Theme of Hochschule Osnabrück; you do not need to change hsos.scss.
+    theme: [default, hsos.scss]
+    logo: hsos-icon.png
+    footer: "Practice of Market and Social Research · Winter 2026/27"
+    slide-number: true
+    # One single HTML file, to send by e-mail or carry on a USB stick.
+    embed-resources: true
+    title-slide-attributes:
+      data-background-image: hsos-logo.png
+      data-background-size: 22%
+      data-background-position: 94% 8%
+execute:
+  echo: false
+  warning: false
+  message: false
+knitr:
+  opts_knit:
+    # Run all code from the course folder, as in the report.
+    root.dir: "../.."
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+# Larger font than in the report, so figures made here are readable
+# from the back row.
+theme_set(theme_minimal(base_size = 20))
+
+survey <- read_csv("data/milk_survey_compact.csv", show_col_types = FALSE)
+
+# The same steps as in the setup of paper.qmd
+answers <- survey |>
+  filter(!is.na(price_too_expensive))
+prices <- answers |>
+  filter(price_too_expensive <= 5) |>
+  mutate(
+    above_two = price_too_expensive > 2,
+    age_group = cut(
+      age,
+      breaks = c(17, 29, 44, 59, 80),
+      labels = c("18–29", "30–44", "45–59", "60–80")
+    )
+  )
+
+percent <- function(x) round(100 * x)
+
+# Numbers for the slide titles, computed once
+share_two <- percent(mean(!prices$above_two))
+share_alpro <- percent(mean(prices$above_two[prices$milk_brand == "alpro"]))
+share_weihenstephan <- percent(mean(prices$above_two[prices$milk_brand == "Weihenstephan"]))
+```
+
+## Many people know the price of milk roughly by heart
+
+<!--
+Structure after the Minto pyramid:
+  1. Opening: situation, problem, research question
+  2. The key message: your answer to the question, right at the start
+  3. Briefly, how you went about it (why you can be trusted)
+  4. One slide per argument: a result with its evidence
+  5. Limitations, then the conclusion with a recommendation
+Every slide title is a statement, not a topic. Title test: read only the
+titles one after another; the whole story must be there.
+Speaker notes go in ::: notes and appear only in the speaker view (key S).
+-->
+
+- Almost every household buys milk, often every week
+- Retailers and producers set their prices by what customers expect
+
+::: notes
+The common starting point, nothing new: milk is an everyday product with a
+price that many people have in mind.
+:::
+
+## No price tag shows where the pain threshold lies and for whom
+
+- The price on the shelf says what milk costs, not what it may cost
+
+. . .
+
+- Whether this threshold is the same for everyone cannot be known without asking
+
+::: notes
+The gap: the price is known, the threshold from which people would stop
+buying is not. With `. . .` the second point appears only on a click.
+:::
+
+## Our research question {.question}
+
+From which price on is a litre of milk too expensive for shoppers, and what does this threshold depend on?
+
+## For most, milk is too expensive from two euros on, but brand and age shift the line {.key-message}
+
+For most, milk is too expensive from two euros on, but brand and age shift the line.
+
+- Two euros are the limit for two thirds
+- For the plant-based brand alpro, more accept a higher price
+- The younger, the more likely milk may cost more than two euros
+
+::: notes
+The most important sentence of the presentation. Anyone who leaves the room
+after this slide knows our answer. The three points are the three arguments,
+which now get one slide each.
+:::
+
+## `r nrow(answers)` respondents named the price from which milk would be too expensive
+
+:::: {.columns}
+
+::: {.column width="55%"}
+- Online survey by Prof. Enneking, `r format(nrow(survey), big.mark = ",")` people with quotas
+- Price experiment: Weihenstephan or alpro shown at random
+:::
+
+::: {.column width="45%"}
+- Answers above 5 euros excluded
+- Measure: share who accept more than 2 euros
+:::
+
+::::
+
+::: notes
+Why you can trust us, in two columns: the data on the left, the procedure on
+the right. R computes the numbers in the title and the list while rendering.
+:::
+
+## For `r share_two` %, a litre is too expensive at two euros at the latest
+
+{{< embed paper.qmd#fig-threshold >}}
+
+::: notes
+Evidence from the report, figure in the results section. The most frequent
+answers are 2.00 and 1.99 euros, a round mark in people's heads. The median
+is `r median(prices$price_too_expensive)` euros.
+:::
+
+## For alpro, `r share_alpro` % accept more than two euros, for Weihenstephan `r share_weihenstephan` %
+
+{{< embed paper.qmd#fig-brand >}}
+
+::: notes
+The brand was assigned at random, so the difference goes back to the brand
+and not to the people who saw it.
+:::
+
+## The younger, the more likely milk may cost more than two euros
+
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+# A version of its own for the slide, with the large font from the setup
+prices |>
+  group_by(age_group) |>
+  summarize(share = mean(above_two)) |>
+  ggplot() +
+  aes(x = age_group, y = share) +
+  geom_col(fill = "#009ee3") +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(x = "Age", y = "Above 2 euros")
+```
+
+::: notes
+This figure is not in the report, which has the same numbers as a table. It
+is built here for the slide, with a large font. Of those aged 18 to 29,
+`r percent(mean(prices$above_two[prices$age_group == "18–29"]))` % accept
+more than two euros, of those aged 60 and over
+`r percent(mean(prices$above_two[prices$age_group == "60–80"]))` %.
+:::
+
+## The respondents named a price; they did not pay it {.smaller}
+
+- In a shop the threshold may lie elsewhere than in the survey
+- The sample is a quota sample, not a random one: people from an online panel
+- alpro and Weihenstephan also differ in product, cow's milk against a plant-based drink
+
+::: notes
+The limitations from the discussion of the report. Name them honestly before
+anyone asks.
+:::
+
+## Prices above two euros only work for younger people and plant-based products
+
+::: {.incremental}
+- **Result:** for two thirds, milk is too expensive from two euros on, less often for alpro and younger people
+- **Interpretation:** two euros are a round mark in people's heads, not a weighed price
+- **Recommendation:** test prices above two euros with younger people and plant-based products
+:::
+
+::: notes
+The key message once more, then result, interpretation and recommendation
+kept apart, point by point on a click.
+:::

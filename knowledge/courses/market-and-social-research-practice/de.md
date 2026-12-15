@@ -20,7 +20,7 @@ sections:
   - title: { de: KI-Agenten in der empirischen Forschung, en: AI agents in empirical research }
     items: [ai-research-support, text-for-ai, ai-agents-in-research]
   - title: { de: Forschungsergebnisse präsentieren, en: Presenting research results }
-    items: [minto-pyramid, minto-pyramid-exercise]
+    items: [minto-pyramid, minto-pyramid-exercise, quarto-presentations, quarto-presentation-exercise]
 status: published
 updated: 2026-12-15
 ---
@@ -56,4 +56,6 @@ Im Abschnitt „Forschungsergebnisse präsentieren“ wird aus dem Bericht eine
 Präsentation: Nach der Pyramide von Barbara Minto steht die Antwort auf eure
 Forschungsfrage am Anfang, die Ergebnisse folgen als Argumente, und jeder
 Folientitel ist eine Aussage. In der Übung baut ihr die Pyramide für eure
-eigene Präsentation.
+eigene Präsentation. Danach entsteht die Präsentation in Quarto aus demselben
+Projekt wie der Bericht, sodass Abbildungen und Zahlen beim Rendern aus der
+Analyse kommen, und in der zweiten Übung legt ihr sie neben euren Bericht.

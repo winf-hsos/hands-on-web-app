@@ -1,0 +1,5 @@
+# Anhang: Angaben zur KI-Nutzung {.unnumbered}
+
+| Werkzeug und Modell | Wofür | Abschnitte | Wie geprüft |
+|---|---|---|---|
+| OpenCode (Kursmodell) | R-Code für Abbildungen und Tabelle | Ergebnisse | jede Zahl mit eigenem Skript nachgerechnet |

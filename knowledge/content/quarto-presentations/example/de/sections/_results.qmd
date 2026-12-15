@@ -1,0 +1,63 @@
+# Ergebnisse {#sec-results}
+
+Der Median der Preisschwelle liegt bei
+`r format(median(prices$price_too_expensive), decimal.mark = ",")` Euro, und
+für `r percent(mean(!prices$above_two))` % der Befragten ist ein Liter
+spätestens bei zwei Euro zu teuer (@fig-threshold). Die häufigsten Antworten
+sind 2,00 und 1,99 Euro.
+
+```{r}
+#| label: fig-threshold
+#| fig-cap: "Preis, ab dem ein Liter Milch zu teuer ist (Antworten bis 5 Euro)"
+#| fig-width: 6
+#| fig-height: 3.5
+prices |>
+  ggplot() +
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0) +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Preis in Euro", y = "Anzahl Befragte")
+```
+
+Welche Marke jemand sah, hat der Zufall entschieden. Für alpro akzeptieren
+`r percent(mean(prices$above_two[prices$milk_brand == "alpro"]))` % mehr als
+zwei Euro, für Weihenstephan
+`r percent(mean(prices$above_two[prices$milk_brand == "Weihenstephan"]))` %
+(@fig-brand).
+
+```{r}
+#| label: fig-brand
+#| fig-cap: "Anteil der Befragten, die mehr als 2 Euro akzeptieren, nach Marke"
+#| fig-width: 6
+#| fig-height: 3
+prices |>
+  group_by(milk_brand) |>
+  summarize(share = mean(above_two)) |>
+  ggplot() +
+  aes(x = share, y = milk_brand) +
+  geom_col() +
+  scale_x_continuous(labels = scales::label_percent(), limits = c(0, 1)) +
+  labs(x = "Anteil mit Schwelle über 2 Euro", y = NULL)
+```
+
+Je jünger die Befragten, desto größer ist dieser Anteil (@tbl-age): Von
+den 18- bis 29-Jährigen akzeptieren
+`r percent(mean(prices$above_two[prices$age_group == "18–29"]))` % mehr als
+zwei Euro, von den Befragten ab 60 Jahren
+`r percent(mean(prices$above_two[prices$age_group == "60–80"]))` %.
+
+```{r}
+#| label: tbl-age
+#| tbl-cap: "Preisschwelle nach Altersgruppe"
+prices |>
+  group_by(age_group) |>
+  summarize(
+    n = n(),
+    median = median(price_too_expensive),
+    share = round(100 * mean(above_two))
+  ) |>
+  knitr::kable(
+    col.names = c("Alter", "Befragte", "Median in Euro", "über 2 Euro in %"),
+    format.args = list(decimal.mark = ",")
+  )
+```

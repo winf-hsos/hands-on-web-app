@@ -38,4 +38,6 @@ In the section "Presenting research results" the report becomes a
 presentation: following Barbara Minto's pyramid, the answer to your research
 question comes first, the results follow as arguments, and every slide title
 is an assertion. In the exercise you build the pyramid for your own
-presentation.
+presentation. Then the presentation is built in Quarto from the same project
+as the report, so that figures and numbers come from the analysis when you
+render, and in the second exercise you put it next to your report.
