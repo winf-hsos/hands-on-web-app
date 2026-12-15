@@ -37,6 +37,32 @@
     .with-shot .said { display: flex; flex-direction: column; gap: 40px; font-size: var(--small); color: var(--gray-light); }
     .with-shot .said .mono { font-family: var(--mono); color: var(--blue); text-transform: none; }
     .keep-case { text-transform: none; }
+
+    /* the stale number: the report on top, the two slides below */
+    .stale { display: flex; flex-direction: column; gap: 32px; }
+    .stale .top { display: grid; grid-template-columns: 1150px auto; column-gap: 60px; align-items: end; }
+    .stale .row { display: grid; grid-template-columns: 540px 540px; column-gap: 80px; }
+    .stale .col { display: flex; flex-direction: column; gap: 12px; }
+    .swap { position: relative; }
+    .swap img { display: block; width: 100%; border-radius: 6px; }
+    .swap img.after { position: absolute; left: 0; top: 0; }
+    .swap .mark { position: absolute; border: 4px solid var(--yellow); border-radius: 6px; }
+    .stale .change { font-size: var(--small); color: var(--yellow); line-height: 1.3; }
+    /* code with a highlight that moves from step to step */
+    .code .k { transition: color 0.3s; }
+    .slide:has(.m1.shown):not(:has(.m2.shown)) .k1,
+    .slide:has(.m2.shown):not(:has(.m3.shown)) .k2,
+    .slide:has(.m3.shown) .k3 { color: var(--yellow); }
+    .said { display: flex; flex-direction: column; gap: 24px; font-size: var(--small); color: var(--gray-light); line-height: 1.3; }
+    .said .mono { font-family: var(--mono); color: var(--blue); text-transform: none; }
+    .said .k-note { font-family: var(--mono); color: var(--yellow); text-transform: none; }
+    .pair.shots { grid-template-columns: 560px 560px; column-gap: 120px; justify-content: start; }
+    .with-shot.narrow { grid-template-columns: auto 520px; }
+    .pair.figs { grid-template-columns: 600px 900px; column-gap: 100px; }
+    .pair.figs img.shot { width: 600px; }
+    .pair .code { white-space: pre; }
+    /* the documentation: page and what it explains */
+    table.marks.docs td:first-child { color: var(--blue); }
   </style>
 </head>
 <body>
@@ -45,7 +71,7 @@
      data-parts='["one source, two outputs", "the slides as text", "building the slides", "presenting and handing in"]'>
 
   <section class="slide title">
-    <aside class="notes">How a presentation comes out of the report: in Quarto, from the same analyses, with figures taken from the report and numbers computed while rendering.</aside>
+    <aside class="notes">How a presentation comes out of the report: in Quarto, from the same analyses, with figures and numbers computed from the data while rendering.</aside>
   </section>
   <section class="slide agenda">
     <aside class="notes">Four parts: why the slides should come from the same source as the report, what it means that the slides are text, how a presentation in Quarto is built, shown with an example presentation on the milk survey, and how you present it and hand it in.</aside>
@@ -66,15 +92,28 @@
     <h2>the report and the slides from the same analyses</h2>
     <div class="figure" id="fig-source"></div>
     <span data-step="1"></span>
-    <aside class="notes">This is the report as you know it: paper.qmd reads the survey data, and Quarto turns it into a PDF via Typst. [next] The presentation is a second Quarto file in the same folder, presentation.qmd, rendered with the format revealjs into an HTML file that runs in any browser. It does not copy anything from the report: it takes figures directly out of paper.qmd with embed, and numbers on the slides are computed from the data with inline R, exactly as in the report. There is one analysis and two outputs.</aside>
+    <aside class="notes">This is the report as you know it: paper.qmd reads the survey data, and Quarto turns it into a PDF via Typst. [next] The presentation is a second Quarto file in the same folder, presentation.qmd, rendered with the format revealjs into an HTML file that runs in any browser. It does not copy anything from the report: it draws its figures from the same data in R chunks or takes them out of paper.qmd with embed, and numbers on the slides are computed from the data with inline R, exactly as in the report. There is one analysis and two outputs.</aside>
   </section>
 
-  <section class="slide has-punch" data-on-show="showStale" data-on-step="showStale">
+    <section class="slide has-punch">
     <h2>a number that is typed goes stale</h2>
-    <div class="figure" id="fig-stale"></div>
-    <span data-step="1"></span>
-    <div class="punch">a number on a slide is computed while rendering, so it is never older than the analysis.</div>
-    <aside class="notes">Report and slide both say 66 percent: two thirds of the respondents find a litre of milk too expensive at two euros at the latest. [next] After feedback the group excludes answers above four euros instead of five, a sensible change. The report is rendered again and now says 68 percent. The slide with the typed number still says 66, and nobody notices until someone in the audience compares. The slide that computes the number says 68 after the next rendering, without anyone thinking of it. Between feedback and the final version an analysis changes several times; every typed number is a place where it can go wrong.</aside>
+    <div class="content" style="justify-content: flex-start; top: 200px;">
+      <div class="stale">
+        <div class="top">
+          <div class="col"><div class="header">report, results section</div>
+            <div class="swap"><img src="img/report-66.png" alt="The results section of the report: for 66 % of the respondents a litre is too expensive at two euros at the latest"><img class="after" data-step="1" src="img/report-67.png" alt="The same section rendered again: now 67 %"><div class="mark" data-step="1" style="left: 44.4%; top: 38%; width: 5.8%; height: 30%;"></div></div></div>
+          <div class="change" data-step="1">after feedback: answers up to 4 instead of 5 euros, rendered again</div>
+        </div>
+        <div class="row">
+          <div class="col"><div class="header">slide, number typed</div>
+            <div class="swap"><img src="img/shot-chunk-66.png" alt="The slide: for 66 %, a litre is too expensive at two euros at the latest, with the histogram"><img class="after" data-step="1" src="img/shot-typed-66.png" alt="The slide rendered again: the histogram has changed, the typed title still says 66 %"><div class="mark" data-step="1" style="left: 2%; top: 2%; width: 96%; height: 20%;"></div></div></div>
+          <div class="col"><div class="header">slide, number computed</div>
+            <div class="swap"><img src="img/shot-chunk-66.png" alt="The same slide with the computed number: 66 %"><img class="after" data-step="1" src="img/shot-chunk-67.png" alt="The slide rendered again: the computed title now says 67 %"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="punch" data-step="1">a number on a slide is computed while rendering, so it is never older than the analysis.</div>
+    <aside class="notes">These are real renderings of the example presentation. Report and slides both say 66 percent: two thirds of the respondents find a litre of milk too expensive at two euros at the latest. The two slides look the same, but in one the number is typed, in the other it is computed with inline R. [next] After feedback the group excludes answers above four euros instead of five, a sensible change, and renders again. The report now says 67 percent. The histogram on both slides has changed too, because the chunk draws it from the data. The typed title, though, still says 66, and nobody notices until someone in the audience compares. The slide that computes the number says 67, without anyone thinking of it. Between feedback and the final version an analysis changes several times; every typed number is a place where it can go wrong.</aside>
   </section>
 
   <section class="slide part" data-part="the slides as text" data-subtitle="what an agent can do with them">
@@ -120,8 +159,8 @@
     <aside class="notes">Now the example presentation on the milk survey, piece by piece: the header, the structure, the markup on slides, and how figures and numbers get onto them.</aside>
   </section>
 
-  <section class="slide">
-    <h2>the header switches to slides</h2>
+    <section class="slide">
+    <h2>the header switches to slides and brings the university's theme</h2>
     <div class="content">
       <div class="answer">
         <div><div class="header">top of presentation.qmd</div>
@@ -131,35 +170,43 @@ author:
   - "Group 4"
 format:
   <span class="hl">revealjs</span>:
-    <span class="hl">theme: [default, hsos.scss]</span>
-    logo: hsos-icon.png
+    <span class="k k1">theme: [default, hsos.scss]</span>
     slide-number: true
-    <span class="hl">embed-resources: true</span>
+    <span class="k k3">embed-resources: true</span>
+    <span class="k k2">title-slide-attributes:</span>
+<span class="k k2">      data-background-image: hsos-logo.png</span>
+<span class="k k2">      data-background-size: 22%</span>
+<span class="k k2">      data-background-position: 94% 8%</span>
 ---</div></div>
-        <div><div class="header">rendered</div><img class="shot" src="img/example-0.png" style="width: 600px" alt="The title slide of the example presentation: title in the blue of the university, subtitle, group and date, the logo of Hochschule Osnabrück at the top right"></div>
+        <div><div class="header">rendered</div><img class="shot" src="img/shot-title.png" style="width: 560px" alt="The title slide of the example presentation: title in the blue of the university, subtitle, group and date, the logo of Hochschule Osnabrück at the top right">
+          <div class="said">
+            <div data-step="1"><span class="k-note">hsos.scss</span> next to the file sets the blue, the font and the rule under every title</div>
+            <div data-step="2"><span class="k-note">title-slide-attributes</span> put the logo on the title slide, once</div>
+            <div data-step="3"><span class="k-note">embed-resources</span> packs everything into one html file</div>
+          </div></div>
       </div>
     </div>
-    <aside class="notes">The header looks like that of the report, with one difference: the format is revealjs instead of typst. Quarto then renders a presentation that runs in the browser. The theme line includes the design of Hochschule Osnabrück, hsos.scss, which lies next to the file; you do not need to touch it. embed-resources: true packs everything into one HTML file, the images, the fonts and the theme, so it runs without the internet. The template from the course folder has all of this already set; you change the title, subtitle and authors.</aside>
+    <span class="m1" data-step="1"></span><span class="m2" data-step="2"></span><span class="m3" data-step="3"></span>
+    <aside class="notes">The header looks like that of the report, with one difference: the format is revealjs instead of typst. Quarto then renders a presentation that runs in the browser. [next] The theme line includes the design of Hochschule Osnabrück. hsos.scss is a small file that lies next to presentation.qmd; it sets the blue, the font and the blue rule under every slide title. The course assistant puts it there with /slides; without the assistant you download it from the platform, from the page on the Quarto theme of the university, which also explains every line. [next] The four lines under title-slide-attributes put the logo of the university at the top right of the title slide, and only there; the other slides stay free. [next] embed-resources: true packs everything into one HTML file, the images, the fonts and the theme, so it runs without the internet. Everything else in the header you change: title, subtitle and authors.</aside>
   </section>
 
-  <section class="slide">
+    <section class="slide">
     <h2>one slide per ##, with a statement as title</h2>
-    <div class="content">
-      <div class="answer">
-        <div><div class="header">in presentation.qmd</div>
-          <div class="code small"><span class="hl">#</span> Results
+    <div class="content" style="justify-content: flex-start; top: 200px;">
+      <div class="stack">
+        <div class="header">in presentation.qmd</div>
+        <div class="code small"><span class="k k1">#</span> Results
 
-<span class="hl">##</span> Two euros are the limit for two thirds
-
-- the most frequent answers are 2.00 and 1.99
-
-<span class="hl">##</span> For alpro, more accept a higher price</div></div>
+<span class="k k2">##</span> For `r share_two` %, a litre is too expensive at two euros at the latest</div>
+        <div class="pair shots">
+          <div data-step="1"><div class="header"># makes a section slide</div><img class="shot" src="img/shot-section.png" alt="The rendered section slide: the word Results in large blue letters"></div>
+          <div data-step="2"><div class="header">## makes a slide with this title</div><img class="shot" src="img/shot-chunk-66.png" alt="The rendered slide with the title: for 66 %, a litre is too expensive at two euros at the latest"></div>
+        </div>
       </div>
-      <div class="gap"></div>
-      <div class="sidenote">one # makes a section slide, two make a slide, and the title says what the slide shows</div>
     </div>
+    <span class="m1" data-step="1"></span><span class="m2" data-step="2"></span>
     <div class="footnote">slide form after <span class="keep-case">Garner &amp; Alley</span> (2013), <span class="keep-case">International Journal of Engineering Education</span> 29(6), 1564–1579.</div>
-    <aside class="notes">A heading with one hash sign makes a section slide, a heading with two hash signs starts a new slide, and everything below it up to the next heading is on that slide. The title is the most important line: it is a statement, a full sentence with the result, not a topic like "Results by brand". That is the assertion-evidence form, which Garner and Alley studied with students: with a sentence as title and the evidence below, the audience understood more. The titles come straight from your pyramid.</aside>
+    <aside class="notes">Two lines of the example presentation. [next] A heading with one hash sign makes a section slide: here the word Results, large and blue, as a signpost between the parts. [next] A heading with two hash signs starts a new slide, and everything below it up to the next heading is on that slide. The title is the most important line: it is a statement, a full sentence with the result, not a topic like "Results by brand". That is the assertion-evidence form, which Garner and Alley studied with students: with a sentence as title and the evidence below, the audience understood more. The titles come straight from your pyramid.</aside>
   </section>
 
   <section class="slide">
@@ -176,36 +223,65 @@ format:
     <aside class="notes">Five pieces of markup cover almost everything a scientific presentation needs. Three dots with spaces make a pause. A div with the class incremental shows a list point by point. Columns are a div with four colons and the class columns, and inside it one div per column, with a width if you like. Notes go in a div with the class notes; they never appear on the slide, only in the speaker view. And smaller after a title sets a full slide in smaller type. Each of the five is used once in the example presentation, so you can look up how it is written.</aside>
   </section>
 
+    <section class="slide">
+    <h2>a figure on a slide comes from an r chunk, a number from inline r</h2>
+    <div class="content">
+      <div class="answer">
+        <div><div class="header">in presentation.qmd</div>
+          <div class="code small">## For <span class="hl">`r share_two`</span> %, a litre is …
+
+<span class="hl">```{r}</span>
+<span class="hl">#| fig-width: 10</span>
+<span class="hl">#| fig-height: 5</span>
+prices |&gt;
+  ggplot() +
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25) +
+  geom_vline(xintercept = 2)
+<span class="hl">```</span></div></div>
+        <div data-step="1"><div class="header">rendered</div><img class="shot" src="img/shot-chunk-66.png" style="width: 520px" alt="The rendered slide: the title with 66 percent, below it a large histogram of the price thresholds">
+          <div class="said">
+            <div><span class="mono">`r share_two`</span> becomes 66, computed in the setup chunk from the same data as the report</div>
+            <div>the chunk draws the figure for the slide, at the slide's size</div>
+          </div></div>
+      </div>
+    </div>
+    <aside class="notes">This is one argument slide, and it shows the normal way to get a figure onto a slide. The number in the title is inline R: share_two is computed once in the setup chunk of the presentation, from the same data and with the same filter as in the report. Below the title is an R chunk, the same ggplot code as in the report, shortened here; in the example it also colors the bars. fig-width and fig-height set the size for the slide. [next] Rendered, the title says 66 and the histogram fills the slide. If the analysis changes, both follow at the next rendering. Because the code is the same as in the report, you copy the chunk from paper.qmd and adjust the size and labels for the slide.</aside>
+  </section>
+
   <section class="slide">
-    <h2>figures from the report, numbers from r</h2>
+    <h2>embed takes a figure from the report as it is</h2>
     <div class="content">
       <div class="stack">
         <div class="header">in presentation.qmd</div>
-        <div class="code small">## For <span class="hl">`r share_two`</span> %, a litre is too expensive at two euros at the latest
+        <div class="code small">## For alpro, `r share_alpro` % accept more than two euros, …
 
-<span class="hl">{{&lt; embed paper.qmd#fig-threshold &gt;}}</span></div>
-        <div class="with-shot">
-          <img class="shot" src="img/example-6.png" alt="The rendered slide: the title with 66 percent, below it the histogram of the price thresholds from the report with its caption">
+<span class="hl">{{&lt; embed paper.qmd#fig-brand &gt;}}</span></div>
+        <div class="with-shot" data-step="1">
+          <img class="shot" src="img/shot-embed-brand.png" alt="The rendered slide: a small bar chart by brand from the report with its caption">
           <div class="said">
-            <div><span class="mono">`r share_two`</span> becomes 66, computed in the setup chunk from the same data as the report</div>
-            <div><span class="mono">embed</span> brings the figure with its caption from paper.qmd, found by its label</div>
+            <div><span class="mono">embed</span> finds the figure in paper.qmd by its label and brings its caption along</div>
+            <div>the figure keeps the size and the font of the report</div>
           </div>
         </div>
       </div>
     </div>
-    <aside class="notes">This is one argument slide. The number in the title is inline R: share_two is computed once in the setup chunk of the presentation, from the same data and with the same filter as in the report. The figure comes from the report with embed: the name of the report, a hash sign, and the label of the chunk, here fig-threshold. Every figure in your report has such a label, because the report needs it for the cross-reference. If the analysis changes, both follow at the next rendering. If embed cannot find a label, rendering stops with an error; then look up the label in the report.</aside>
+    <aside class="notes">The alternative: embed takes a figure from the report without any code on the slide. You write the name of the report, a hash sign and the label of the chunk, here fig-brand. Every figure in your report has such a label, because the report needs it for the cross-reference. [next] On the slide the figure appears with its caption, but at the size of the report: on a page that is right, on a projector the labels are small. embed is handy for a figure that is readable anyway or for a quick first version. If embed cannot find a label, rendering stops with an error; then look up the label in the report.</aside>
   </section>
 
-  <section class="slide has-punch">
-    <h2>a figure for the back row</h2>
+    <section class="slide has-punch">
+    <h2>a figure for the back row is drawn in the chunk</h2>
     <div class="content">
-      <div class="pair">
-        <div><div class="header">taken from the report</div><img class="shot" src="img/example-6.png" alt="The slide with the histogram taken from the report: the figure is small, the labels are hard to read"></div>
-        <div data-step="1"><div class="header">built for the slide, base_size = 20</div><img class="shot" src="img/example-8.png" alt="A slide with a bar chart built for the presentation: the bars fill the slide, the labels are large"></div>
+      <div class="pair figs">
+        <div><div class="header">taken from the report with embed</div><img class="shot" src="img/shot-embed-threshold.png" alt="The slide with the histogram taken from the report: the figure is small, the labels are hard to read"></div>
+        <div data-step="1"><div class="header">drawn in an r chunk on the slide</div><img class="shot" src="img/shot-chunk-66.png" alt="The same histogram drawn on the slide: the bars fill the slide, the labels are large">
+          <div class="code small"><span class="hl">theme_set(theme_minimal(base_size = 20))</span>
+#| fig-width: 10
+#| fig-height: 5</div></div>
       </div>
     </div>
-    <div class="punch" data-step="1">both are computed from the data while rendering, the own version only changes the size.</div>
-    <aside class="notes">A figure taken from the report keeps the size and the font of the report. On a page that is right, on a projector the labels are too small for the back row. [next] For a figure that carries an argument, build a version of its own in the presentation: the same code, with a larger base size, set in the template with theme_minimal(base_size = 20), and with fig-width and fig-height for the slide. Fewer elements help too, and the statement belongs in the title, not in the legend. Take figures from the report where they are readable, and build your own where they are not. Neither is a copy: both are computed from the data at every rendering, so neither can go stale; the own version just draws the same result larger.</aside>
+    <div class="punch" data-step="1">both come from the data at every rendering, the chunk only draws the figure larger.</div>
+    <aside class="notes">The same histogram twice. On the left it comes from the report with embed: the size and the font of the report, readable on a page, too small for the back row. [next] On the right it is drawn in a chunk on the slide. Three lines make the difference: theme_set with theme_minimal and base_size 20 in the setup chunk enlarges all text in every figure of the presentation, and fig-width and fig-height in the chunk set the size for the slide. Fewer elements help too, and the statement belongs in the title, not in the legend. Neither is a copy: both are computed from the data at every rendering, so neither can go stale.</aside>
   </section>
 
   <section class="slide part" data-part="presenting and handing in" data-subtitle="speaker view, pdf, one file">
@@ -238,9 +314,26 @@ format:
     <aside class="notes">Six checks before you hand in the presentation. Read only the titles: does the story stand? Search the file for numbers that are typed instead of computed. Look at every figure at full screen from a few meters away. Every slide has a note, so you know what to say and someone else in the group could step in. Rendering runs without warnings, in particular without a missing label. And you hand in the one HTML file, plus a PDF from the print view for anyone who wants to print it. Click the points off in the group as you go.</aside>
   </section>
 
+  <section class="slide">
+    <h2>the quarto documentation explains every option</h2>
+    <div class="content">
+      <div class="header">on quarto.org/docs/</div>
+      <div class="gap"></div>
+      <table class="marks docs">
+        <tr><td>presentations/revealjs</td><td>slides, columns, incremental lists, notes</td></tr>
+        <tr><td>presentations/revealjs/presenting</td><td>speaker view, overview, printing to <span class="keep-case">PDF</span></td></tr>
+        <tr><td>presentations/revealjs/advanced</td><td>fragments, transitions, backgrounds</td></tr>
+        <tr><td>presentations/revealjs/themes</td><td>themes and your own scss</td></tr>
+        <tr><td>authoring/notebook-embed</td><td>embed from other documents</td></tr>
+        <tr><td>reference/formats/presentations/revealjs</td><td>every option of the header</td></tr>
+      </table>
+    </div>
+    <aside class="notes">Everything in this deck is a small part of what Quarto can do with slides. The official documentation has a page for each topic. The page on revealjs explains slides, columns, incremental lists and notes. Presenting covers the speaker view, the overview and printing to PDF. Advanced explains fragments, transitions and backgrounds, themes how a theme like the one of the university is built. Notebook embed covers embed in detail, and the reference lists every option you can set in the header. When something does not look the way you want, look there first, or ask the course assistant to look it up for you.</aside>
+  </section>
+
 </div>
 <script src="../../stagekit/draw.js?v=0.19.0-a775a9"></script>
-<script src="deck.js?v=1"></script>
+<script src="deck.js?v=2"></script>
 <script src="../../stagekit/stagekit.js?v=0.19.0-a775a9"></script>
 </body>
 </html>

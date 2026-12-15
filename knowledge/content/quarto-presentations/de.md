@@ -14,8 +14,8 @@ objectives:
     - "den Kopf einer Präsentation mit dem Format revealjs und dem Theme der Hochschule lesen und anpassen"
     - "Folien mit # und ## gliedern und Folientitel als Aussagen schreiben"
     - "Pausen, schrittweise Listen, Spalten, Sprechernotizen und kleinere Schrift auf Folien einsetzen"
-    - "Abbildungen per embed aus dem Bericht übernehmen und Zahlen per Inline-R berechnen"
-    - "eine eigene Fassung einer Abbildung bauen, die auch aus der letzten Reihe lesbar ist"
+    - "Abbildungen in R-Chunks für die Folien zeichnen, per embed aus dem Bericht übernehmen und Zahlen per Inline-R berechnen"
+    - "eine Abbildung mit größerer Schrift und im Format der Folie auch aus der letzten Reihe lesbar machen"
     - "eine Präsentation mit Sprecheransicht halten, als PDF drucken und als eine Datei abgeben"
 level: 1
 duration: 45
@@ -24,7 +24,7 @@ modules: [pmg]
 areas: [ds]
 relations:
   requires: [quarto-first-steps]
-  see_also: [minto-pyramid, text-for-ai, milk-survey-compact]
+  see_also: [quarto-theme-hsos, minto-pyramid, text-for-ai, milk-survey-compact]
 status: published
 updated: 2026-12-15
 ---
@@ -54,9 +54,9 @@ Inline-R aus denselben Daten. Es gibt also eine Analyse und zwei Ausgaben.
 Der Unterschied zeigt sich, sobald sich etwas ändert. In der
 Beispielpräsentation unten ist für 66 % der Befragten ein Liter Milch
 spätestens bei zwei Euro zu teuer. Wer statt der Antworten bis fünf Euro nur
-die bis vier Euro auswertet, kommt auf 68 %. Der neu gerenderte Bericht sagt
-dann 68 %, eine Folie mit abgetippter Zahl sagt weiter 66 %, und eine Folie,
-die selbst rechnet, sagt nach dem nächsten Rendern ebenfalls 68 %.
+die bis vier Euro auswertet, kommt auf 67 %. Der neu gerenderte Bericht sagt
+dann 67 %, eine Folie mit abgetippter Zahl sagt weiter 66 %, und eine Folie,
+die selbst rechnet, sagt nach dem nächsten Rendern ebenfalls 67 %.
 
 ## Folien als Text
 
@@ -102,7 +102,6 @@ milch-praesentation/
     presentation.qmd      die Präsentation
     hsos.scss             das Theme der Hochschule
     hsos-logo.png
-    hsos-icon.png
 ```
 
 Entpacke ihn, öffne `milch-praesentation` als Ordner in Positron und rendere
@@ -128,7 +127,6 @@ lang: de
 format:
   revealjs:
     theme: [default, hsos.scss]
-    logo: hsos-icon.png
     footer: "Praxis der Markt- und Gesellschaftsforschung · WiSe 2026/27"
     slide-number: true
     embed-resources: true
@@ -149,7 +147,10 @@ knitr:
 Das Theme der Hochschule steckt in der Zeile `theme: [default, hsos.scss]`:
 Quarto nimmt sein Standarddesign und legt Farben, Schrift und Abstände aus
 `hsos.scss` darüber, die neben der Präsentation liegt. Diese Datei musst du
-nicht anfassen. `embed-resources: true` packt Bilder, Schriften und Theme in
+nicht anfassen; woher sie kommt und wie du sie von Hand einbindest, steht in
+[[quarto-theme-hsos]]. Die vier Zeilen unter `title-slide-attributes` setzen
+das Logo der Hochschule oben rechts auf die Titelfolie, und nur dorthin.
+`embed-resources: true` packt Bilder, Schriften und Theme in
 eine einzige HTML-Datei, und `root.dir: "../.."` sorgt wie im Bericht dafür,
 dass der Code im Kursordner läuft und Datenpfade mit `data/` beginnen. Ändern
 musst du nur Titel, Untertitel und die Namen der Gruppe.
@@ -163,11 +164,7 @@ dieser Folie.
 ```markdown
 # Ergebnisse
 
-## Für zwei Drittel ist Milch ab zwei Euro zu teuer
-
-- Die häufigsten Antworten sind 2,00 und 1,99 Euro
-
-## Für alpro akzeptieren mehr Befragte einen höheren Preis
+## Für `r share_two` % ist ein Liter spätestens bei zwei Euro zu teuer
 ```
 
 Der Titel ist die wichtigste Zeile einer Folie. Er ist eine Aussage, also ein
@@ -222,42 +219,6 @@ welchen enthält. Jede der fünf Auszeichnungen kommt in der
 Beispielpräsentation einmal vor, dort kannst du nachsehen, wie sie
 geschrieben wird.
 
-## Abbildungen aus dem Bericht
-
-Eine Abbildung holst du mit `embed` aus dem Bericht. Dazu schreibst du den
-Namen des Berichts, ein `#` und die Marke des Codeblocks, der die Abbildung
-zeichnet:
-
-```markdown
-## Für `r share_two` % ist ein Liter spätestens bei zwei Euro zu teuer
-
-{{< embed paper.qmd#fig-threshold >}}
-```
-
-Im Bericht steht der Block mit genau dieser Marke:
-
-````markdown
-```{r}
-#| label: fig-threshold
-#| fig-cap: "Preis, ab dem ein Liter Milch zu teuer ist (Antworten bis 5 Euro)"
-prices |>
-  ggplot() +
-  aes(x = price_too_expensive) +
-  geom_histogram(binwidth = 0.25, boundary = 0) +
-  geom_vline(xintercept = 2, linetype = "dashed") +
-  labs(x = "Preis in Euro", y = "Anzahl Befragte")
-```
-````
-
-Jede Abbildung und Tabelle in deinem Bericht hat schon eine solche Marke,
-weil der Bericht sie für den Querverweis braucht. `embed` funktioniert auch,
-wenn der Ergebnisteil wie in der Vorlage in `sections/_results.qmd` steht und
-mit `include` eingebunden ist; die Marke genügt. Beim Rendern rechnet Quarto
-den Bericht durch und übernimmt die Abbildung samt Beschriftung. Gibt es die
-Marke nicht, bricht das Rendern mit einer Meldung wie
-`ERROR: The cell fig-brands does not exist in notebook` ab, und du siehst im
-Bericht nach, wie die Marke wirklich heißt.
-
 ## Zahlen per Inline-R
 
 Eine Zahl auf einer Folie tippst du nie ab, sondern berechnest sie wie im
@@ -286,36 +247,63 @@ deshalb dieselben sein wie im Bericht, am einfachsten, indem du die Zeilen
 aus dessen Setup-Block übernimmst. Weil `echo: false` im Kopf steht,
 erscheint kein Code auf den Folien, sondern nur das Ergebnis.
 
-## Abbildungen für die letzte Reihe
+## Abbildungen aus einem R-Chunk
 
-Eine Abbildung, die du per `embed` übernimmst, behält Größe und Schrift aus
-dem Bericht. Auf einer Seite ist das richtig, auf dem Beamer sind die
-Beschriftungen für die hinteren Reihen aber oft zu klein. Für eine
-Abbildung, die ein Argument trägt, baust du dann in der Präsentation eine
-eigene Fassung mit demselben Code und größerer Schrift. In der Vorlage ist
-dafür `theme_minimal(base_size = 20)` schon eingestellt, und mit `fig-width`
-und `fig-height` passt du die Abbildung an das breite Format der Folie an:
+Der übliche Weg zu einer Abbildung auf einer Folie ist ein R-Chunk in der
+Präsentation selbst. Er enthält denselben ggplot-Code wie der Chunk im
+Bericht; du übernimmst ihn von dort und passt ihn nur für die Folie an:
 
 ````markdown
-## Je jünger, desto eher darf Milch mehr als zwei Euro kosten
+# Ergebnisse
+
+## Für `r share_two` % ist ein Liter spätestens bei zwei Euro zu teuer
 
 ```{r}
 #| fig-width: 10
 #| fig-height: 5
 prices |>
-  group_by(age_group) |>
-  summarize(share = mean(above_two)) |>
   ggplot() +
-  aes(x = age_group, y = share) +
-  geom_col(fill = "#009ee3") +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Alter", y = "über 2 Euro")
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0, fill = "#009ee3") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Preis in Euro", y = "Befragte")
 ```
 ````
 
-Auch diese Fassung ist keine Kopie, denn sie wird bei jedem Rendern aus den
-Daten neu gezeichnet und ändert nur die Größe. Weniger Elemente helfen
-zusätzlich, und die Aussage steht im Folientitel, nicht in der Legende.
+Zwei Einstellungen machen die Abbildung aus der letzten Reihe lesbar. Im
+Setup-Block vergrößert `theme_set(theme_minimal(base_size = 20))` alle
+Schrift in jeder Abbildung der Präsentation, und `fig-width` und `fig-height`
+passen die Abbildung an das breite Format der Folie an. Eine Kopie ist das
+nicht: Die Abbildung wird bei jedem Rendern aus den Daten neu gezeichnet,
+genau wie die im Bericht. Weniger Elemente helfen zusätzlich, und die Aussage
+steht im Folientitel, nicht in der Legende.
+
+## Abbildungen aus dem Bericht per embed
+
+`embed` holt eine Abbildung aus dem Bericht, ohne dass auf der Folie Code
+steht. Dazu schreibst du den Namen des Berichts, ein `#` und die Marke des
+Chunks, der die Abbildung zeichnet:
+
+```markdown
+## Für alpro akzeptieren `r share_alpro` % mehr als zwei Euro, für Weihenstephan `r share_weihenstephan` %
+
+{{< embed paper.qmd#fig-brand >}}
+```
+
+Jede Abbildung und Tabelle in deinem Bericht hat schon eine solche Marke,
+weil der Bericht sie für den Querverweis braucht. `embed` funktioniert auch,
+wenn der Ergebnisteil wie in der Vorlage in `sections/_results.qmd` steht und
+mit `include` eingebunden ist; die Marke genügt. Beim Rendern rechnet Quarto
+den Bericht durch und übernimmt die Abbildung samt Beschriftung. Gibt es die
+Marke nicht, bricht das Rendern mit einer Meldung wie
+`ERROR: The cell fig-brands does not exist in notebook` ab, und du siehst im
+Bericht nach, wie die Marke wirklich heißt.
+
+Die Abbildung behält Größe und Schrift aus dem Bericht. Auf einer Seite ist
+das richtig, auf dem Beamer sind die Beschriftungen für die hinteren Reihen
+aber oft zu klein. Nimm `embed` für eine Abbildung, die ohnehin gut lesbar
+ist, oder für eine schnelle erste Fassung, und zeichne eine Abbildung, die ein
+Argument trägt, in einem eigenen Chunk.
 
 ## Vortragen und abgeben
 
@@ -339,6 +327,24 @@ ein paar Metern lesbar? Hat jede Folie eine Notiz? Rendert die Präsentation
 ohne Warnung? Und liegt neben der HTML-Datei ein PDF für alle, die
 ausdrucken wollen?
 
+## In der Quarto-Dokumentation
+
+Was hier steht, ist ein kleiner Teil dessen, was Quarto mit Folien kann. Die
+offizielle Dokumentation (auf Englisch) erklärt jedes Thema ausführlich:
+
+- [Revealjs](https://quarto.org/docs/presentations/revealjs/): Folien,
+  Spalten, schrittweise Listen und Notizen.
+- [Presenting Slides](https://quarto.org/docs/presentations/revealjs/presenting.html):
+  Sprecheransicht, Übersicht und Drucken als PDF.
+- [Advanced Reveal](https://quarto.org/docs/presentations/revealjs/advanced.html):
+  Fragmente, Übergänge und Hintergründe.
+- [Reveal Themes](https://quarto.org/docs/presentations/revealjs/themes.html):
+  Themes und eigenes SCSS, wie in [[quarto-theme-hsos]].
+- [Embedding from Other Documents](https://quarto.org/docs/authoring/notebook-embed.html):
+  `embed` im Detail.
+- [Revealjs Options](https://quarto.org/docs/reference/formats/presentations/revealjs.html):
+  jede Option, die du im Kopf setzen kannst.
+
 ## Zum Mitnehmen
 
 - Bericht und Präsentation kommen aus demselben Projekt, und beim Rendern
@@ -349,15 +355,14 @@ ausdrucken wollen?
   Aussage ist.
 - Pausen, schrittweise Listen, Spalten, Notizen und kleinere Schrift sind
   fünf kurze Auszeichnungen.
-- `{{< embed paper.qmd#fig-… >}}` holt eine Abbildung aus dem Bericht, und
-  `` `r …` `` berechnet eine Zahl.
-- Ist eine übernommene Abbildung zu klein, baust du in der Präsentation eine
-  eigene Fassung mit größerer Schrift.
+- `` `r …` `` berechnet eine Zahl, und ein R-Chunk auf der Folie zeichnet eine
+  Abbildung, die man auch aus der letzten Reihe lesen kann.
+- `{{< embed paper.qmd#fig-… >}}` holt eine Abbildung aus dem Bericht, in der
+  Größe des Berichts.
 - **S** öffnet die Sprecheransicht und **E** die Druckansicht, und abgegeben
   wird eine einzige HTML-Datei mit einem PDF daneben.
 
 ## Quellen
 
 - Garner, J. K. & Alley, M. (2013). How the design of presentation slides affects audience comprehension: A case for the assertion–evidence approach. *International Journal of Engineering Education, 29*(6), 1564–1579.
-- Quarto: [Revealjs](https://quarto.org/docs/presentations/revealjs/), die Dokumentation zu Präsentationen.
-- Quarto: [Embedding from Other Documents](https://quarto.org/docs/authoring/notebook-embed.html), die Dokumentation zu `embed`.
+- Quarto: [Presentations](https://quarto.org/docs/presentations/), die Dokumentation zu Präsentationen, mit den oben genannten Seiten.

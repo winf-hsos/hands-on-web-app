@@ -1,8 +1,8 @@
 ---
 # Example presentation on the milk survey, set up with /slides from the
-# template of the course folder. Figures come from paper.qmd with
-# {{< embed >}}, numbers are computed with inline R. Render it in Positron
-# with "Preview".
+# template of the course folder. Figures are drawn for the slide in R
+# chunks or taken from paper.qmd with {{< embed >}}, numbers are computed
+# with inline R. Render it in Positron with "Preview".
 title: "From two euros on, milk is too expensive"
 subtitle: "Price thresholds in an online survey"
 author:
@@ -15,7 +15,6 @@ format:
   revealjs:
     # Theme of Hochschule Osnabrück; you do not need to change hsos.scss.
     theme: [default, hsos.scss]
-    logo: hsos-icon.png
     footer: "Practice of Market and Social Research · Winter 2026/27"
     slide-number: true
     # One single HTML file, to send by e-mail or carry on a USB stick.
@@ -140,12 +139,25 @@ Why you can trust us, in two columns: the data on the left, the procedure on
 the right. R computes the numbers in the title and the list while rendering.
 :::
 
+# Results
+
 ## For `r share_two` %, a litre is too expensive at two euros at the latest
 
-{{< embed paper.qmd#fig-threshold >}}
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+# Drawn for the slide from the same data as fig-threshold in the report
+prices |>
+  ggplot() +
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0, fill = "#009ee3") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Price in euros", y = "Respondents")
+```
 
 ::: notes
-Evidence from the report, figure in the results section. The most frequent
+The same histogram as in the results section of the report, drawn here
+for the slide with a large font. The most frequent
 answers are 2.00 and 1.99 euros, a round mark in people's heads. The median
 is `r median(prices$price_too_expensive)` euros.
 :::
@@ -155,6 +167,7 @@ is `r median(prices$price_too_expensive)` euros.
 {{< embed paper.qmd#fig-brand >}}
 
 ::: notes
+This figure comes from the report with embed, at the size of the report.
 The brand was assigned at random, so the difference goes back to the brand
 and not to the people who saw it.
 :::

@@ -4,7 +4,7 @@ The example mirrors the course folder that /paper and /slides create:
 
     <name>/data/milk_survey_compact.csv
     <name>/my-code/paper/paper.qmd, sections/, references.bib
-    <name>/my-code/paper/presentation.qmd, hsos.scss, hsos-logo.png, hsos-icon.png
+    <name>/my-code/paper/presentation.qmd, hsos.scss, hsos-logo.png
 
 so that `root.dir: "../.."` and `{{< embed paper.qmd#fig-… >}}` work exactly
 as in the students' own folder. For each language the script renders the

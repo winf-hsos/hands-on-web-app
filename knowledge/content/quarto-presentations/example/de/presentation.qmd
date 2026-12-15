@@ -1,7 +1,8 @@
 ---
 # Beispielpräsentation zur Milch-Umfrage, angelegt mit /slides aus der
-# Vorlage des Kursordners. Abbildungen kommen mit {{< embed >}} aus
-# paper.qmd, Zahlen rechnet Inline-R. In Positron mit "Preview" rendern.
+# Vorlage des Kursordners. Abbildungen zeichnen R-Chunks für die Folie
+# oder kommen mit {{< embed >}} aus paper.qmd, Zahlen rechnet Inline-R.
+# In Positron mit "Preview" rendern.
 title: "Ab zwei Euro wird Milch zu teuer"
 subtitle: "Preisschwellen in einer Online-Befragung"
 author:
@@ -14,7 +15,6 @@ format:
   revealjs:
     # Theme of Hochschule Osnabrück; you do not need to change hsos.scss.
     theme: [default, hsos.scss]
-    logo: hsos-icon.png
     footer: "Praxis der Markt- und Gesellschaftsforschung · WiSe 2026/27"
     slide-number: true
     # One single HTML file, to send by e-mail or carry on a USB stick.
@@ -141,12 +141,25 @@ Warum man uns glauben kann, in zwei Spalten: links die Daten, rechts das
 Vorgehen. Die Zahlen im Titel und in der Liste rechnet R beim Rendern.
 :::
 
+# Ergebnisse
+
 ## Für `r share_two` % ist ein Liter spätestens bei zwei Euro zu teuer
 
-{{< embed paper.qmd#fig-threshold >}}
+```{r}
+#| fig-width: 10
+#| fig-height: 5
+# Drawn for the slide from the same data as fig-threshold in the report
+prices |>
+  ggplot() +
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0, fill = "#009ee3") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Preis in Euro", y = "Befragte")
+```
 
 ::: notes
-Beleg aus dem Bericht, Abbildung im Abschnitt Ergebnisse. Die häufigsten
+Dasselbe Histogramm wie im Ergebnisteil des Berichts, hier für die Folie
+mit großer Schrift gezeichnet. Die häufigsten
 Antworten sind 2,00 und 1,99 Euro, eine runde Marke im Kopf. Der Median
 liegt bei `r format(median(prices$price_too_expensive), decimal.mark = ",")` Euro.
 :::
@@ -156,6 +169,7 @@ liegt bei `r format(median(prices$price_too_expensive), decimal.mark = ",")` Eur
 {{< embed paper.qmd#fig-brand >}}
 
 ::: notes
+Diese Abbildung kommt mit embed aus dem Bericht, in der Größe des Berichts.
 Die Marke hat der Zufall zugeteilt, also geht der Unterschied auf die Marke
 zurück und nicht auf die Menschen, die sie gesehen haben.
 :::

@@ -12,8 +12,8 @@ objectives:
     - "read and adapt the header of a presentation with the revealjs format and the university theme"
     - "structure slides with # and ## and write slide titles as statements"
     - "use pauses, incremental lists, columns, speaker notes and smaller text on slides"
-    - "take figures from the report via embed and compute numbers via inline R"
-    - "build a version of a figure of its own that is readable from the back row"
+    - "draw figures for the slides in R chunks, take figures from the report via embed and compute numbers via inline R"
+    - "make a figure readable from the back row with a larger font and the size of the slide"
     - "give a presentation with the speaker view, print it as a PDF and hand it in as one file"
 translation_of: de
 based_on: 2026-12-15
@@ -43,9 +43,9 @@ from the same data. So there is one analysis and two outputs.
 The difference shows as soon as something changes. In the example
 presentation below, a litre of milk is too expensive at two euros at the
 latest for 66 % of the respondents. If you evaluate only the answers up to
-four euros instead of five, you get 68 %. The report rendered again then says
-68 %, a slide with a typed number still says 66 %, and a slide that computes
-its number also says 68 % after the next rendering.
+four euros instead of five, you get 67 %. The report rendered again then says
+67 %, a slide with a typed number still says 66 %, and a slide that computes
+its number also says 67 % after the next rendering.
 
 ## Slides as text
 
@@ -89,7 +89,6 @@ milk-presentation/
     presentation.qmd      the presentation
     hsos.scss             the university theme
     hsos-logo.png
-    hsos-icon.png
 ```
 
 Unzip it, open `milk-presentation` as a folder in Positron, and render
@@ -115,7 +114,6 @@ lang: en
 format:
   revealjs:
     theme: [default, hsos.scss]
-    logo: hsos-icon.png
     footer: "Practice of Market and Social Research · Winter 2026/27"
     slide-number: true
     embed-resources: true
@@ -136,7 +134,10 @@ knitr:
 The university theme lives in the line `theme: [default, hsos.scss]`: Quarto
 takes its default design and puts the colors, font and spacing from
 `hsos.scss`, which lies next to the presentation, on top. You do not need to
-touch this file. `embed-resources: true` packs images, fonts and theme into a
+touch this file; where it comes from and how to add it by hand is explained
+in [[quarto-theme-hsos]]. The four lines under `title-slide-attributes` put
+the university logo at the top right of the title slide, and only there.
+`embed-resources: true` packs images, fonts and theme into a
 single HTML file, and `root.dir: "../.."` makes the code run in the course
 folder, as in the report, so that data paths start with `data/`. All you
 change are the title, the subtitle and the names of the group.
@@ -149,11 +150,7 @@ new slide, and everything up to the next heading is on that slide.
 ```markdown
 # Results
 
-## For two thirds, milk is too expensive from two euros on
-
-- The most frequent answers are 2.00 and 1.99 euros
-
-## For alpro, more respondents accept a higher price
+## For `r share_two` %, a litre is too expensive at two euros at the latest
 ```
 
 The title is the most important line of a slide. It is a statement, a full
@@ -207,41 +204,6 @@ the outside you use four, so that it stays clear which block contains which.
 Each of the five pieces of markup appears once in the example presentation,
 where you can look up how it is written.
 
-## Figures from the report
-
-You take a figure from the report with `embed`. You write the name of the
-report, a `#` and the label of the code chunk that draws the figure:
-
-```markdown
-## For `r share_two` %, a litre is too expensive at two euros at the latest
-
-{{< embed paper.qmd#fig-threshold >}}
-```
-
-In the report, the chunk carries exactly this label:
-
-````markdown
-```{r}
-#| label: fig-threshold
-#| fig-cap: "Price from which a litre of milk is too expensive (answers up to 5 euros)"
-prices |>
-  ggplot() +
-  aes(x = price_too_expensive) +
-  geom_histogram(binwidth = 0.25, boundary = 0) +
-  geom_vline(xintercept = 2, linetype = "dashed") +
-  labs(x = "Price in euros", y = "Number of respondents")
-```
-````
-
-Every figure and table in your report already has such a label, because the
-report needs it for the cross-reference. `embed` also works when the results
-section lives in `sections/_results.qmd`, as in the template, and is pulled
-in with `include`; the label is enough. When rendering, Quarto runs the
-report and takes the figure along with its caption. If the label does not
-exist, rendering stops with a message such as
-`ERROR: The cell fig-brands does not exist in notebook`, and you look up in
-the report what the label is really called.
-
 ## Numbers via inline R
 
 You never type a number on a slide; you compute it with `` `r …` `` as in the
@@ -269,36 +231,61 @@ therefore be the same as in the report, most easily by taking over the lines
 from its setup chunk. Because `echo: false` is in the header, no code appears
 on the slides, only the result.
 
-## Figures for the back row
+## Figures from an R chunk
 
-A figure that you take over via `embed` keeps the size and font from the
-report. On a page that is right, but on the projector the labels are often
-too small for the back rows. For a figure that carries an argument, you then
-build a version of its own in the presentation, with the same code and a
-larger font. The template already sets `theme_minimal(base_size = 20)` for
-this, and with `fig-width` and `fig-height` you fit the figure to the wide
-format of the slide:
+The usual way to put a figure on a slide is an R chunk in the presentation
+itself. It contains the same ggplot code as the chunk in the report, which
+you copy from there and only adjust for the slide:
 
 ````markdown
-## The younger, the more likely milk may cost more than two euros
+# Results
+
+## For `r share_two` %, a litre is too expensive at two euros at the latest
 
 ```{r}
 #| fig-width: 10
 #| fig-height: 5
 prices |>
-  group_by(age_group) |>
-  summarize(share = mean(above_two)) |>
   ggplot() +
-  aes(x = age_group, y = share) +
-  geom_col(fill = "#009ee3") +
-  scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Age", y = "Above 2 euros")
+  aes(x = price_too_expensive) +
+  geom_histogram(binwidth = 0.25, boundary = 0, fill = "#009ee3") +
+  geom_vline(xintercept = 2, linetype = "dashed") +
+  labs(x = "Price in euros", y = "Respondents")
 ```
 ````
 
-This version is not a copy either, because it is drawn anew from the data at
-every rendering and only changes the size. Fewer elements help as well, and
-the statement goes in the slide title, not in the legend.
+Two settings make the figure readable from the back row. In the setup chunk,
+`theme_set(theme_minimal(base_size = 20))` enlarges all text in every figure
+of the presentation, and `fig-width` and `fig-height` fit the figure to the
+wide format of the slide. The figure is not a copy: it is drawn anew from the
+data at every rendering, just like the one in the report. Fewer elements help
+as well, and the statement goes in the slide title, not in the legend.
+
+## Figures from the report with embed
+
+`embed` takes a figure from the report without any code on the slide. You
+write the name of the report, a `#` and the label of the chunk that draws the
+figure:
+
+```markdown
+## For alpro, `r share_alpro` % accept more than two euros, for Weihenstephan `r share_weihenstephan` %
+
+{{< embed paper.qmd#fig-brand >}}
+```
+
+Every figure and table in your report already has such a label, because the
+report needs it for the cross-reference. `embed` also works when the results
+section lives in `sections/_results.qmd`, as in the template, and is pulled
+in with `include`; the label is enough. When rendering, Quarto runs the
+report and takes the figure along with its caption. If the label does not
+exist, rendering stops with a message such as
+`ERROR: The cell fig-brands does not exist in notebook`, and you look up in
+the report what the label is really called.
+
+The figure keeps the size and font of the report. On a page that is right,
+but on the projector the labels are often too small for the back rows. Use
+`embed` for a figure that is readable anyway, or for a quick first version,
+and draw a figure that carries an argument in a chunk of its own.
 
 ## Presenting and handing in
 
@@ -322,6 +309,24 @@ from a few meters away? Does every slide have a note? Does the presentation
 render without a warning? And is there a PDF next to the HTML file for anyone
 who wants to print?
 
+## In the Quarto documentation
+
+Everything here is a small part of what Quarto can do with slides. The
+official documentation explains each topic in detail:
+
+- [Revealjs](https://quarto.org/docs/presentations/revealjs/): slides,
+  columns, incremental lists and notes.
+- [Presenting Slides](https://quarto.org/docs/presentations/revealjs/presenting.html):
+  speaker view, overview and printing to PDF.
+- [Advanced Reveal](https://quarto.org/docs/presentations/revealjs/advanced.html):
+  fragments, transitions and backgrounds.
+- [Reveal Themes](https://quarto.org/docs/presentations/revealjs/themes.html):
+  themes and your own SCSS, as in [[quarto-theme-hsos]].
+- [Embedding from Other Documents](https://quarto.org/docs/authoring/notebook-embed.html):
+  `embed` in detail.
+- [Revealjs Options](https://quarto.org/docs/reference/formats/presentations/revealjs.html):
+  every option you can set in the header.
+
 ## Takeaways
 
 - Report and presentation come from the same project, and when you render,
@@ -331,15 +336,14 @@ who wants to print?
 - `#` makes a section slide and `##` a slide whose title is a statement.
 - Pauses, incremental lists, columns, notes and smaller text are five short
   pieces of markup.
-- `{{< embed paper.qmd#fig-… >}}` takes a figure from the report, and
-  `` `r …` `` computes a number.
-- If a figure taken over is too small, you build a version of its own in the
-  presentation with a larger font.
+- `` `r …` `` computes a number, and an R chunk on the slide draws a figure
+  that is readable from the back row.
+- `{{< embed paper.qmd#fig-… >}}` takes a figure from the report, at the
+  size of the report.
 - **S** opens the speaker view and **E** the print view, and what you hand in
   is a single HTML file with a PDF next to it.
 
 ## Sources
 
 - Garner, J. K., & Alley, M. (2013). How the design of presentation slides affects audience comprehension: A case for the assertion–evidence approach. *International Journal of Engineering Education, 29*(6), 1564–1579.
-- Quarto: [Revealjs](https://quarto.org/docs/presentations/revealjs/), the documentation on presentations.
-- Quarto: [Embedding from Other Documents](https://quarto.org/docs/authoring/notebook-embed.html), the documentation on `embed`.
+- Quarto: [Presentations](https://quarto.org/docs/presentations/), the documentation on presentations, with the pages listed above.

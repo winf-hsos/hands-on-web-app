@@ -1,7 +1,9 @@
 /*-- scss:defaults --*/
 
 // Theme in the corporate design of Hochschule Osnabrück for Quarto
-// revealjs presentations. Students do not need to touch this file.
+// revealjs presentations. Students do not need to touch this file. The
+// logo appears once, on the title slide (title-slide-attributes in the
+// header of presentation.qmd).
 
 $hsos-blue: #009ee3;
 $hsos-blue-dark: #0077ab;
@@ -77,15 +79,10 @@ $selection-bg: $hsos-blue;
   padding: 0.5em 0.7em;
 }
 
-// Footer, logo, slide number
+// Footer and slide number
 .reveal .footer {
   color: $hsos-gray;
   font-size: 0.45em;
-}
-.reveal .slide-logo {
-  max-height: 1.5em !important;
-  bottom: 0.4em !important;
-  right: 3.2em !important;
 }
 .reveal .slide-number {
   color: $hsos-gray;
