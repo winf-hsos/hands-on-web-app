@@ -4,15 +4,15 @@ code: 3849
 title: "Übung: Die Präsentation aus dem eigenen Bericht"
 summary: >-
   Der Kursassistent legt mit /slides die Präsentation neben euren Bericht; ihr
-  setzt die Folientitel aus eurer Pyramide ein, holt Abbildungen per embed aus
-  dem Bericht, schreibt Notizen, rendert, probiert die Sprecheransicht aus und
+  setzt die Folientitel aus eurer Pyramide ein, zeichnet Abbildungen in
+  R-Chunks mit dem Code aus dem Bericht, schreibt Notizen, rendert, probiert die Sprecheransicht aus und
   druckt ein PDF.
 objectives:
   intro: "In dieser Übung legt ihr als Gruppe die Präsentation an, die ihr bis zum Referat weiterbaut, und könnt danach:"
   goals:
     - "mit dem Kursassistenten die Vorlage der Präsentation neben dem Bericht anlegen und rendern"
     - "die Folientitel aus eurer Pyramide als Aussagen in die Präsentation übernehmen"
-    - "eine Abbildung per embed aus dem Bericht auf eine Folie holen und eine Zahl per Inline-R berechnen"
+    - "eine Abbildung in einem R-Chunk mit dem Code aus dem Bericht auf eine Folie bringen und eine Zahl per Inline-R berechnen"
     - "Sprechernotizen schreiben und in der Sprecheransicht nutzen"
     - "die Präsentation als PDF drucken und als eine HTML-Datei weitergeben"
 level: 1
@@ -44,8 +44,8 @@ Ordnung.
    fragt, ob ihr eure Pyramide schon habt: Antwortet mit ja und schickt ihm
    eure Kernaussage, die Aussagen darunter und eure Liste der Folientitel.
 2. Lest mit, was er tut. Er legt neben `paper.qmd` die Dateien
-   `presentation.qmd`, `hsos.scss` und zwei Logos an, liest euren Bericht und
-   füllt die Folien. Schaut nach, dass die vier Dateien wirklich in
+   `presentation.qmd`, `hsos.scss` und das Logo `hsos-logo.png` an, liest
+   euren Bericht und füllt die Folien. Schaut nach, dass die drei Dateien wirklich in
    `my-code/paper/` liegen.
 3. Öffnet `presentation.qmd` in Positron und rendert sie mit **Preview**. Seht
    euch die Folien einmal von vorn bis hinten an.
@@ -56,10 +56,10 @@ Ordnung.
    genau euer Satz? Wo der Assistent einen Titel selbst formuliert hat, steht
    in der Notiz der Folie „Vorschlag des Assistenten, bitte prüfen“: Prüft
    ihn gegen euren Bericht und ersetzt ihn, wenn er nicht stimmt.
-5. Prüft auf jeder Argumentfolie die Zeile mit `embed`. Die Marke hinter dem
-   `#` muss es in `sections/_results.qmd` geben, und die Abbildung muss genau
-   das belegen, was im Titel steht. Mindestens eine Folie holt so eine
-   Abbildung aus eurem Bericht.
+5. Prüft auf jeder Argumentfolie den R-Chunk der Abbildung. Er zeichnet mit
+   demselben Code wie der passende Chunk in `sections/_results.qmd`, und die
+   Abbildung muss genau das belegen, was im Titel steht. Eine Tabelle kommt
+   per `embed` aus dem Bericht; die Marke hinter dem `#` muss es dort geben.
 6. Sucht euch eine Zahl, die in einem Titel oder Stichpunkt steht, und seht
    nach, ob sie mit `` `r …` `` berechnet ist. Steht sie als Ziffer da,
    lasst sie vom Assistenten durch Inline-R ersetzen und vergleicht nach dem
@@ -73,9 +73,9 @@ Ordnung.
 8. Schreibt für eure Kernaussagefolie und für eine Argumentfolie eine Notiz
    in `::: notes`, in ganzen Sätzen, so wie ihr es dem Publikum sagen wollt.
 9. Schaltet mit **F** auf Vollbild und tretet ein paar Schritte zurück. Ist
-   eine Abbildung aus dem Bericht zu klein, schreibt euch die Folie auf; eine
-   eigene Fassung mit größerer Schrift baut ihr später, wie es die Lektion im
-   Abschnitt „Abbildungen für die letzte Reihe“ zeigt.
+   eine Abbildung zu klein, schreibt euch die Folie auf; größer wird sie über
+   `fig-width` und `fig-height` im Chunk oder mit weniger Elementen, wie es
+   die Lektion im Abschnitt „Abbildungen aus einem R-Chunk“ zeigt.
 
 ## Teil 4: Rendern, vortragen, drucken (10 Minuten)
 
@@ -88,7 +88,7 @@ Ordnung.
 12. Drückt im Browser **E** für die Druckansicht und speichert über „Drucken“
     und „Als PDF speichern“ ein PDF. Blättert es durch: Ist jede Folie
     vollständig auf einer Seite?
-13. Gebt `presentation.qmd`, `hsos.scss` und die beiden Logos an die anderen
+13. Gebt `presentation.qmd`, `hsos.scss` und das Logo an die anderen
     in der Gruppe weiter, damit sie sie in ihr eigenes `my-code/paper/`
     kopieren. Sprecht ab, wer welche Folien weiterbaut.
 
@@ -106,9 +106,9 @@ nennt statt einer Aussage. Ändere nichts an der Datei.
 
 1. eine Präsentation `presentation.qmd` neben eurem Bericht, deren Titel eure
    Pyramide erzählen,
-2. mindestens eine Abbildung, die per `embed` aus dem Bericht kommt, und eine
-   Zahl, die Inline-R berechnet,
+2. mindestens eine Abbildung, die ein R-Chunk mit dem Code aus dem Bericht
+   zeichnet, und eine Zahl, die Inline-R berechnet,
 3. Notizen auf mindestens zwei Folien,
 4. eine gerenderte `presentation.html` und ein PDF daraus,
 5. eine Liste der Folien, deren Abbildungen ihr für die letzte Reihe noch
-   größer bauen wollt.
+   größer oder schlichter zeichnen wollt.

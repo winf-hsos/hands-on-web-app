@@ -2,15 +2,15 @@
 title: "Exercise: The presentation from your own report"
 summary: >-
   The course assistant puts the presentation next to your report with
-  /slides; you insert the slide titles from your pyramid, take figures from
-  the report via embed, write notes, render, try out the speaker view and
+  /slides; you insert the slide titles from your pyramid, draw figures in
+  R chunks with the code from the report, write notes, render, try out the speaker view and
   print a PDF.
 objectives:
   intro: "In this exercise your group creates the presentation that you keep building until the talk, and afterwards you can:"
   goals:
     - "create the presentation template next to the report with the course assistant and render it"
     - "take the slide titles from your pyramid into the presentation as statements"
-    - "take a figure from the report onto a slide via embed and compute a number via inline R"
+    - "put a figure on a slide in an R chunk with the code from the report and compute a number via inline R"
     - "write speaker notes and use them in the speaker view"
     - "print the presentation as a PDF and pass it on as one HTML file"
 translation_of: de
@@ -33,8 +33,8 @@ must render; if it does not, fix it with the course assistant first.
    asks whether you already have your pyramid: answer yes and send it your
    key message, the statements below it and your list of slide titles.
 2. Follow what it does. It creates the files `presentation.qmd`, `hsos.scss`
-   and two logos next to `paper.qmd`, reads your report and fills the
-   slides. Check that the four files really are in `my-code/paper/`.
+   and the logo `hsos-logo.png` next to `paper.qmd`, reads your report and
+   fills the slides. Check that the three files really are in `my-code/paper/`.
 3. Open `presentation.qmd` in Positron and render it with **Preview**. Look
    through the slides once from start to finish.
 
@@ -44,10 +44,10 @@ must render; if it does not, fix it with the course assistant first.
    your sentence? Where the assistant wrote a title itself, the slide's note
    marks it as its suggestion: check it against your report and replace it
    if it is wrong.
-5. Check the line with `embed` on every argument slide. The label after the
-   `#` must exist in `sections/_results.qmd`, and the figure must support
-   exactly what the title says. At least one slide takes a figure from your
-   report this way.
+5. Check the R chunk of the figure on every argument slide. It draws with
+   the same code as the matching chunk in `sections/_results.qmd`, and the
+   figure must support exactly what the title says. A table comes from the
+   report via `embed`; the label after the `#` must exist there.
 6. Pick a number that appears in a title or bullet point and check whether it
    is computed with `` `r …` ``. If it is typed as digits, have the assistant
    replace it with inline R and compare with the report after rendering.
@@ -59,9 +59,9 @@ must render; if it does not, fix it with the course assistant first.
 8. Write a note in `::: notes` for your key message slide and for one
    argument slide, in full sentences, as you want to say it to the audience.
 9. Switch to full screen with **F** and step back a few paces. If a figure
-   from the report is too small, write down the slide; you build a version of
-   its own with a larger font later, as the lesson shows in the section
-   "Figures for the back row".
+   is too small, write down the slide; it gets larger with `fig-width` and
+   `fig-height` in the chunk or with fewer elements, as the lesson shows in
+   the section "Figures from an R chunk".
 
 ## Part 4: Render, present, print (10 minutes)
 
@@ -73,7 +73,7 @@ must render; if it does not, fix it with the course assistant first.
     Do slide, note and what was said fit together?
 12. Press **E** in the browser for the print view and save a PDF via "Print"
     and "Save as PDF". Leaf through it: is every slide complete on one page?
-13. Pass `presentation.qmd`, `hsos.scss` and the two logos on to the others
+13. Pass `presentation.qmd`, `hsos.scss` and the logo on to the others
     in the group, so that they copy them into their own `my-code/paper/`.
     Agree on who keeps building which slides.
 
@@ -91,9 +91,9 @@ statement. Do not change the file.
 
 1. a presentation `presentation.qmd` next to your report whose titles tell
    your pyramid,
-2. at least one figure that comes from the report via `embed`, and one
-   number computed by inline R,
+2. at least one figure drawn by an R chunk with the code from the report,
+   and one number computed by inline R,
 3. notes on at least two slides,
 4. a rendered `presentation.html` and a PDF made from it,
-5. a list of the slides whose figures you still want to build larger for the
-   back row.
+5. a list of the slides whose figures you still want to draw larger or simpler
+   for the back row.
