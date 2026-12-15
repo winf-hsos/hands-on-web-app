@@ -15,7 +15,7 @@ small text file that lies next to your presentation, and one line in the
 header includes it. How the presentation itself is built is shown in
 [[quarto-presentations]].
 
-![The title slide of an example presentation: the title in the university blue on the left, below it subtitle, group, university and date in gray, the logo of Hochschule Osnabrück at the top right.](media/title-slide.png "The title slide with the theme and the logo at the top right.")
+![The title slide of an example presentation: the title in the university blue on the left, below it subtitle, group, university and date in gray, the logo of Hochschule Osnabrück at the top right.](media/title-slide.en.png "The title slide with the theme and the logo at the top right.")
 
 ## Download
 
@@ -95,13 +95,13 @@ From which price on is a litre of milk too expensive for shoppers, and what
 does this threshold depend on?
 ```
 
-![A slide titled Our research question, below it the question in italics in a light gray box with a blue bar on the left edge.](media/question-slide.png "The research question with {.question}.")
+![A slide titled Our research question, below it the question in italics in a light gray box with a blue bar on the left edge.](media/question-slide.en.png "The research question with {.question}.")
 
 `{.key-message}` shows the first paragraph large and bold with a blue bar,
 intended for the key message; the points below are the arguments:
 
 ```markdown
-## For most, milk is too expensive from two euros on {.key-message}
+## For most, milk is too expensive from two euros on, but brand and age shift the line {.key-message}
 
 For most, milk is too expensive from two euros on, but brand and age shift
 the line.
@@ -111,7 +111,7 @@ the line.
 - The younger, the more likely milk may cost more than two euros
 ```
 
-![A slide with the key message large and bold, a blue bar on the left, below it three bullet points.](media/key-message-slide.png "The key message with {.key-message}.")
+![A slide with the key message large and bold, a blue bar on the left, below it three bullet points.](media/key-message-slide.en.png "The key message with {.key-message}.")
 
 `{.source}` sets a source note small and gray below a figure:
 
@@ -122,7 +122,7 @@ the line.
 This is what an argument slide looks like with the theme, the title as a
 statement and the figure below in the university blue:
 
-![A slide titled For 66 %, a litre is too expensive at two euros at the latest with a blue rule underneath, below it a histogram in the university blue with a dashed line at two euros.](media/argument-slide.png "An argument slide with the theme.")
+![A slide titled For 66 %, a litre is too expensive at two euros at the latest with a blue rule underneath, below it a histogram in the university blue with a dashed line at two euros.](media/argument-slide.en.png "An argument slide with the theme.")
 
 ## Adjusting it
 

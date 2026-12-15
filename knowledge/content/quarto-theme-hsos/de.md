@@ -24,7 +24,7 @@ kleine Textdatei, die neben deiner Präsentation liegt, und eine Zeile im Kopf
 bindet sie ein. Wie die Präsentation selbst aufgebaut ist, zeigt
 [[quarto-presentations]].
 
-![Die Titelfolie einer Beispielpräsentation: der Titel in Hochschulblau links, darunter Untertitel, Gruppe, Hochschule und Datum in Grau, oben rechts das Logo der Hochschule Osnabrück.](media/title-slide.png "Die Titelfolie mit dem Theme und dem Logo oben rechts.")
+![Die Titelfolie einer Beispielpräsentation: der Titel in Hochschulblau links, darunter Untertitel, Gruppe, Hochschule und Datum in Grau, oben rechts das Logo der Hochschule Osnabrück.](media/title-slide.de.png "Die Titelfolie mit dem Theme und dem Logo oben rechts.")
 
 ## Herunterladen
 
@@ -101,27 +101,27 @@ Forschungsfrage in einen grauen Kasten mit blauem Balken:
 ```markdown
 ## Unsere Forschungsfrage {.question}
 
-Ab welchem Preis ist ein Liter Milch für Kundinnen und Kunden zu teuer, und
-wovon hängt diese Schwelle ab?
+Ab welchem Preis ist ein Liter Milch für Käuferinnen und Käufer zu teuer,
+und wovon hängt diese Schwelle ab?
 ```
 
-![Eine Folie mit dem Titel Our research question, darunter die Frage kursiv in einem hellgrauen Kasten mit blauem Balken am linken Rand.](media/question-slide.png "Die Forschungsfrage mit {.question}.")
+![Eine Folie mit dem Titel Unsere Forschungsfrage, darunter die Frage kursiv in einem hellgrauen Kasten mit blauem Balken am linken Rand.](media/question-slide.de.png "Die Forschungsfrage mit {.question}.")
 
 `{.key-message}` stellt den ersten Absatz groß und fett mit blauem Balken
 heraus, gedacht für die Kernaussage; die Punkte darunter sind die Argumente:
 
 ```markdown
-## Für die meisten ist Milch ab zwei Euro zu teuer {.key-message}
+## Für die meisten ist Milch ab zwei Euro zu teuer, aber Marke und Alter verschieben die Grenze {.key-message}
 
 Für die meisten ist Milch ab zwei Euro zu teuer, aber Marke und Alter
 verschieben die Grenze.
 
 - Zwei Euro sind für zwei Drittel die Grenze
-- Für die pflanzliche Marke alpro akzeptieren mehr einen höheren Preis
+- Für die Pflanzenmarke alpro akzeptieren mehr einen höheren Preis
 - Je jünger, desto eher darf Milch mehr als zwei Euro kosten
 ```
 
-![Eine Folie mit der Kernaussage groß und fett, links ein blauer Balken, darunter drei Stichpunkte.](media/key-message-slide.png "Die Kernaussage mit {.key-message}.")
+![Eine Folie mit der Kernaussage groß und fett, links ein blauer Balken, darunter drei Stichpunkte.](media/key-message-slide.de.png "Die Kernaussage mit {.key-message}.")
 
 `{.source}` setzt eine Quellenangabe klein und grau unter eine Abbildung:
 
@@ -132,7 +132,7 @@ verschieben die Grenze.
 So sieht eine Argumentfolie mit dem Theme aus, der Titel als Aussage und die
 Abbildung darunter in Hochschulblau:
 
-![Eine Folie mit dem Titel For 66 %, a litre is too expensive at two euros at the latest und einer blauen Linie darunter, darunter ein Histogramm in Hochschulblau mit einer gestrichelten Linie bei zwei Euro.](media/argument-slide.png "Eine Argumentfolie mit dem Theme.")
+![Eine Folie mit dem Titel Für 66 % ist ein Liter spätestens bei zwei Euro zu teuer und einer blauen Linie darunter, darunter ein Histogramm in Hochschulblau mit einer gestrichelten Linie bei zwei Euro.](media/argument-slide.de.png "Eine Argumentfolie mit dem Theme.")
 
 ## Anpassen
 
