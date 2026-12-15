@@ -78,7 +78,15 @@ the statements grouped below it; the statements in a group are of the same
 kind; and they stand in a logical order. Whether a group is of the same kind
 shows in a single plural noun (p. 16): if the group can be named as reasons,
 steps, problems or differences, it holds together. If no such word fits, at
-least one statement belongs in another group.
+least one statement belongs in another group: next to "organic shoppers are
+more eco-conscious" and "organic shoppers eat less meat", "we surveyed 2,798
+people online" is not a difference but a step of the method.
+
+For the logical order there must be a reason why the second statement comes
+second. Minto knows only four orders: deductive, in time, by structure and by
+rank (p. 16). In the example below, rank decides: first the attitude with the
+largest difference (34 percentage points), then the diet (23), last the person
+(at most 7).
 
 ### Vertically: a dialogue of question and answer
 
@@ -90,7 +98,9 @@ less meat than the rest" is answered by three statements: half of the organic
 shoppers eat little or no meat, compared with a quarter of the rest; one in
 ten is vegetarian or vegan, compared with only one in twenty-five of the rest;
 and only half of them love meals with meat, compared with two thirds of the
-rest. For a **recommendation**, the question is "How?": below "Target organic
+rest. Each of these answers raises the question "How do you know?" again,
+and the evidence answers it: the shares in both groups, as a number or a
+figure. For a **recommendation**, the question is "How?": below "Target organic
 advertising at environmentally conscious people" the steps that put it into
 practice answer.
 
@@ -196,7 +206,9 @@ audience to the question and gives the answer right away (p. 25–29):
 | Answer | the key message | In attitude and diet, but hardly in gender, age or place of residence. |
 
 Minto calls the problem the "complication"; for research, "problem" or
-"research gap" fits better. After four sentences the audience knows what it is
+"research gap" fits better. The first letters make a bridge to remember the
+order: SPQA. The introduction thus sits on top of the pyramid: situation,
+problem and question lead to its apex, and the answer is the key message. After four sentences the audience knows what it is
 about and what came out, and wants to know whether it holds.
 
 ## From report to presentation

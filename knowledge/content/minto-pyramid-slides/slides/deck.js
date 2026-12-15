@@ -26,39 +26,106 @@
   // a box in the small size; its text keeps the theme's white unless a color is given
   const card = (x, y, w, h, text, o = {}) => d.box(x, y, w, h, text, { size: 32, ...o });
 
+  /* A real pyramid: a triangle with its apex at (cx, top) and a base of half
+   * width hw at y = base, cut into three tiers at y1 and y2. The middle tier is
+   * split into three parts, the lowest into nine. Every tier is drawn in its own
+   * color, so that the tier that is talked about can be yellow. */
+  function pyramid(cx, top, base, hw, y1, y2) {
+    const c = C();
+    const half = (y) => hw * (y - top) / (base - top);
+    const poly = (pts, col) =>
+      `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    const split = (ya, yb, n, col) => {
+      const out = [];
+      for (let k = 1; k < n; k++) {
+        out.push(d.line(cx - half(ya) + 2 * half(ya) * k / n, ya, cx - half(yb) + 2 * half(yb) * k / n, yb, { color: col }));
+      }
+      return out;
+    };
+    // centers of the parts of a tier at height y
+    const centers = (y, n) => Array.from({ length: n }, (_, k) => cx - half(y) + half(y) * (2 * k + 1) / n);
+    return {
+      half, centers,
+      top: (col = c.white) => poly([[cx, top], [cx + half(y1), y1], [cx - half(y1), y1]], col),
+      mid: (col = c.white) => [poly([[cx - half(y1), y1], [cx + half(y1), y1], [cx + half(y2), y2], [cx - half(y2), y2]], col),
+                               ...split(y1, y2, 3, col)].join(""),
+      low: (col = c.white) => [poly([[cx - half(y2), y2], [cx + half(y2), y2], [cx + hw, base], [cx - hw, base]], col),
+                               ...split(y2, base, 9, col)].join(""),
+    };
+  }
+
   /* The pyramid as a schema, 1 - 3 - 9: motivation points at the top (step 1),
-   * ability at the structure below it (step 2). The level that is talked about
-   * is yellow. */
+   * ability at the structure below it (step 2). The tier that is talked about
+   * is yellow and drawn last, so that its edges lie on top. */
   window.showFrame = function (slide, step) {
     const c = C();
-    const wires = [], boxes = [], labels = [];
-    const top = { x: 540, y: 10, w: 320, h: 90 };          // "key message": 11 x 19.2 + 40 = 251
-    const args = [200, 550, 900].map((x) => ({ x, y: 190, w: 300, h: 90 }));
+    const cx = 700, p = pyramid(cx, 4, 500, 600, 160, 330);
     const topCol = step === 1 ? c.yellow : c.white;
     const lowCol = step === 2 ? c.yellow : c.white;
-    boxes.push(card(top.x, top.y, top.w, top.h, "key message", { border: topCol }));
-    args.forEach((a) => {
-      wires.push(d.line(top.x + top.w / 2, top.y + top.h, a.x + a.w / 2, a.y, { color: c.gray }));
-      boxes.push(card(a.x, a.y, a.w, a.h, "argument", { border: lowCol }));
-      for (let j = 0; j < 3; j++) {
-        const x = a.x + j * 105;                              // three boxes of 90 with gaps of 15 fill the 300
-        wires.push(d.line(a.x + a.w / 2, a.y + a.h, x + 45, 370, { color: c.gray }));
-        boxes.push(card(x, 370, 90, 80, "", { border: lowCol }));
-      }
-    });
-    labels.push(d.label(20, 0, "evidence", { centerY: 410, color: c.gray }));
+    const tiers = step === 1 ? [p.mid(lowCol), p.low(lowCol), p.top(topCol)] : [p.top(topCol), p.mid(lowCol), p.low(lowCol)];
+    const labels = [d.label(cx, 0, "key message", { anchor: "middle", centerY: 118 })];   // 11 x 17.6 = 194 in 276
+    p.centers(250, 3).forEach((x) => labels.push(d.label(x, 0, "argument", { anchor: "middle", centerY: 250 })));
+    labels.push(d.label(20, 0, "evidence", { centerY: 415, color: c.gray }));
     if (step >= 1) {
       const col = step === 1 ? c.yellow : c.white;
-      labels.push(d.arrow(1160, 55, 864, 55, { color: col }));
-      labels.push(d.label(1180, 0, "motivation:\ndo I want to know?", { centerY: 55, color: col, keepCase: true }));
+      labels.push(d.arrow(1160, 110, cx + p.half(110) + 14, 110, { color: col }));
+      labels.push(d.label(1180, 0, "motivation:\ndo I want to know?", { centerY: 110, color: col, keepCase: true }));
     }
     if (step >= 2) {
-      labels.push(d.line(1240, 190, 1240, 450, { color: c.yellow }),
-        d.line(1222, 190, 1240, 190, { color: c.yellow }), d.line(1222, 450, 1240, 450, { color: c.yellow }));
-      labels.push(d.label(1270, 0, "ability:\ncan I follow?", { centerY: 320, color: c.yellow, keepCase: true }));
+      labels.push(d.line(1330, 160, 1330, 500, { color: c.yellow }),
+        d.line(1312, 160, 1330, 160, { color: c.yellow }), d.line(1312, 500, 1330, 500, { color: c.yellow }));
+      labels.push(d.label(1360, 0, "ability:\ncan I follow?", { centerY: 330, color: c.yellow, keepCase: true }));
     }
-    put("fig-frame", d.svg(1680, 460, ...d.layers(wires, boxes, labels)));
+    put("fig-frame", d.svg(1680, 506, ...tiers, ...labels));
   };
+
+  /* Rule 2: one plural noun names the group. Four statements, of which three
+   * are differences (step 1); the fourth is a step of the method and moves
+   * away (step 2). */
+  (function sameKind() {
+    if (!$("fig-kind")) return;
+    const c = C();
+    const texts = [
+      "organic shoppers\nare more\neco-conscious.",
+      "organic shoppers\neat noticeably\nless meat.",
+      "they hardly differ\nin gender, age\nand residence.",       // 18 x 19.2 + 40 = 386 in 400
+      "we surveyed\n2,798 people\nonline.",
+    ];
+    const boxes = texts.map((t, i) => d.g("kind-" + i, card(2 + i * 425, 150, 400, 150, t)));
+    const noun = d.g("noun",
+      d.line(2, 120, 1252, 120, { color: c.yellow }), d.line(2, 120, 2, 140, { color: c.yellow }), d.line(1252, 120, 1252, 140, { color: c.yellow }),
+      d.label(627, 0, "differences", { anchor: "middle", centerY: 70, size: 48, color: c.yellow }));
+    const odd = d.g("odd", d.label(1240, 0, "not a difference,\nit belongs to the method", { anchor: "end", centerY: 420, color: c.gray }));
+    put("fig-kind", d.svg(1680, 500, ...boxes, noun, odd));
+    const a = d.anim("fig-kind");
+    a.step(a.show("noun"), a.color("kind-3", "gray"));
+    a.step(a.par(a.moveTo("kind-3", 1477, 420, { dur: 1000 }), a.color("kind-3", "gray", { part: "text" })), a.show("odd"));
+  })();
+
+  /* Rule 3: a logical order. The three arguments of the example, each with the
+   * largest difference in its group; first in no order, then sorted from the
+   * largest difference to the smallest (step 1). */
+  (function logicalOrder() {
+    if (!$("fig-rank")) return;
+    const c = C();
+    const rows = [   // [statement, largest difference in percentage points, place after sorting]
+      ["in gender, age and residence they\nhardly differ from the rest.", 7, 2],      // 34 x 19.2 + 40 = 693 in 780
+      ["organic shoppers are more\neco-conscious and enjoy cooking more.", 34, 0],   // 37 x 19.2 + 40 = 750
+      ["organic shoppers eat noticeably\nless meat than the rest.", 23, 1],
+    ];
+    const Y = (r) => 110 + r * 160;
+    const groups = rows.map(([text, gap], i) => {
+      const y = Y(i), w = gap * 18;
+      return d.g("rank-" + i,
+        card(2, y - 65, 780, 130, text),
+        `<rect x="830" y="${y - 25}" width="${w}" height="50" fill="${c.light}"/>`,
+        d.label(846 + w, 0, gap + " points", { centerY: y }));
+    });
+    const head = d.label(830, 0, "largest difference in the group, in percentage points", { centerY: 22, size: 20, color: c.gray });
+    put("fig-rank", d.svg(1680, 510, head, ...groups));
+    const a = d.anim("fig-rank");
+    a.step(a.par(...rows.map(([, , to], i) => a.move("rank-" + i, 0, Y(to) - Y(i), { dur: 1200 }))));
+  })();
 
   /* Minto's shopping list: nine items in the order they were called out, then
    * sorted into the three aisles of the supermarket. The items move, because
@@ -90,28 +157,45 @@
 
   /* Vertical logic: a finding raises "why? how do you know?" (step 1), and the
    * three answers below it appear one by one (steps 2 to 4), each a statement
-   * of its own. The answer added last is yellow. */
+   * of its own. Each answer raises the question again (step 5), and the
+   * evidence answers it: the share in both groups, organic shoppers in blue as
+   * in the chart later on (step 6). The part added last is yellow. */
   window.showDialogue = function (slide, step) {
     const c = C();
-    const wires = [], boxes = [];
+    const wires = [], boxes = [], marks = [];
     // 57 characters: 57 x 19.2 + 40 = 1134
-    boxes.push(card(240, 10, 1200, 90, "organic shoppers eat noticeably less meat than the rest."));
+    boxes.push(card(240, 2, 1200, 80, "organic shoppers eat noticeably less meat than the rest."));
     if (step >= 1) {
       // 21 characters: 21 x 19.2 + 40 = 443
-      boxes.push(card(615, 150, 450, 70, "why? how do you know?", { border: c.yellow, color: c.yellow, dashed: true }));
+      boxes.push(card(615, 112, 450, 60, "why? how do you know?", { border: c.yellow, color: c.yellow, dashed: true }));
     }
     const answers = [
-      "half of organic shoppers\neat little or no meat,\na quarter of the rest.",
-      "one in ten is vegetarian\nor vegan, but only one in\ntwenty-five of the rest.",
-      "only half of them love\nmeals with meat, but two\nthirds of the rest do.",
+      ["half of organic shoppers\neat little or no meat,\na quarter of the rest.", 49, 26],
+      ["one in ten is vegetarian\nor vegan, but only one in\ntwenty-five of the rest.", 10, 4],
+      ["only half of them love\nmeals with meat, but two\nthirds of the rest do.", 51, 64],
     ];
-    answers.forEach((text, i) => {
+    answers.forEach(([text, organic, rest], i) => {
       if (step < i + 2) return;
       const x = 20 + i * 560;                                 // longest line 25 x 19.2 + 40 = 520
-      wires.push(d.line(840, 100, x + 260, 300, { color: c.gray }));
-      boxes.push(card(x, 300, 520, 180, text, { border: step === i + 2 ? c.yellow : c.white }));
+      wires.push(d.line(840, 82, x + 260, 220, { color: c.gray }));
+      boxes.push(card(x, 220, 520, 150, text, { border: step === i + 2 ? c.yellow : c.white }));
+      if (step >= 5) {
+        wires.push(d.line(x + 260, 370, x + 260, 410, { color: c.gray }));
+        // 16 characters: 16 x 19.2 + 40 = 347
+        boxes.push(card(x + 75, 410, 370, 56, "how do you know?", { border: c.yellow, color: c.yellow, dashed: true }));
+      }
+      if (step >= 6) {
+        wires.push(d.line(x + 260, 466, x + 260, 500, { color: c.gray }));
+        boxes.push(card(x, 500, 520, 150, "", { border: c.yellow }));
+        [["organic shoppers", organic, c.blue], ["the rest", rest, c.gray]].forEach(([name, v, col], r) => {
+          const y = 545 + r * 60, w = v * 3.5;                 // 64 % ends at x + 414, its value at x + 480
+          marks.push(d.label(x + 20, 0, name, { centerY: y, size: 20, color: col }));
+          marks.push(`<rect x="${x + 190}" y="${y - 18}" width="${w}" height="36" fill="${col}"/>`);
+          marks.push(d.label(x + 200 + w, 0, v + " %", { centerY: y, size: 20, color: col }));
+        });
+      }
     });
-    put("fig-dialogue", d.svg(1680, 490, ...d.layers(wires, boxes)));
+    put("fig-dialogue", d.svg(1680, 652, ...d.layers(wires, boxes, marks)));
   };
 
   /* Horizontal logic: an inductive group of independent reasons on top, and
@@ -178,26 +262,68 @@
     a.step(a.par(a.show("key"), a.show("to-statements"), a.color("statements", "white")));
   })();
 
-  /* The introduction: the usual polite phrase, then situation, problem,
-   * question and answer, one per step. The part added last is yellow. */
+  /* The introduction: situation, problem, question and answer, one per step,
+   * each with its letter in blue, so that SPQA can be read from top to bottom.
+   * The part added last is yellow. */
   window.showIntro = function (slide, step) {
     const c = C();
-    const parts = [d.label(0, 0, "\"hello, we are happy to present our results to you today.\nfirst we will show you how we went about it …\"",
-      { centerY: 60, color: c.gray })];
+    const parts = [];
     const rows = [
-      ["situation", "organic products are sold in almost every supermarket today."],
-      ["problem", "38 % of respondents prefer organic food when shopping,\nbut how they differ from the rest is open."],
-      ["question", "how do people who prefer organic food differ from the rest?"],
-      ["answer", "they differ from the rest in attitude and diet,\nbut hardly in gender, age or place of residence."],
+      ["S", "situation", "organic products are sold in almost every supermarket today."],
+      ["P", "problem", "38 % of respondents prefer organic food when shopping,\nbut how they differ from the rest is open."],
+      ["Q", "question", "how do people who prefer organic food differ from the rest?"],
+      ["A", "answer", "they differ from the rest in attitude and diet,\nbut hardly in gender, age or place of residence."],
     ];
-    rows.forEach(([tag, text], i) => {
+    rows.forEach(([letter, tag, text], i) => {
       if (step < i + 1) return;
-      const y = 170 + i * 125;
-      parts.push(card(2, y, 240, 100, tag, { border: step === i + 1 ? c.yellow : c.white }));
-      parts.push(d.label(290, 0, text, { centerY: y + 50 }));
+      const y = 10 + i * 140;
+      parts.push(d.label(40, 0, letter, { anchor: "middle", centerY: y + 50, size: 80, color: c.blue, keepCase: true }));
+      parts.push(card(110, y, 240, 100, tag, { border: step === i + 1 ? c.yellow : c.white }));
+      parts.push(d.label(400, 0, text, { centerY: y + 50 }));
     });
-    put("fig-intro", d.svg(1680, 680, ...parts));
+    put("fig-intro", d.svg(1680, 560, ...parts));
   };
+
+  /* SPQA as a path (step 1): situation, problem, question and answer, one after
+   * the other. Then the path folds into the pyramid (step 2): situation, problem
+   * and question stand small above it, the answer becomes the key message at
+   * its top, and below it the tiers of arguments and evidence draw themselves. */
+  (function introOnTop() {
+    if (!$("fig-spqa")) return;
+    const c = C();
+    const X = [240, 640, 1040, 1440], Y = 330;
+    const words = ["situation", "problem", "question", "answer"];
+    const steps = words.map((w, i) => d.g("path-" + i, card(X[i] - 150, Y - 50, 300, 100, w, { border: i === 3 ? c.yellow : c.white })));
+    const letters = ["S", "P", "Q", "A"].map((l, i) =>
+      d.g("letter-" + i, d.label(X[i], 0, l, { anchor: "middle", centerY: Y - 110, size: 80, color: c.blue, keepCase: true })));
+    const arrows = [0, 1, 2].map((i) => d.g("arrow-" + i, d.arrow(X[i] + 160, Y, X[i + 1] - 160, Y, { color: c.white })));
+    const cx = 840, p = pyramid(cx, 290, 790, 620, 470, 630);
+    const tiers = d.g("tiers", p.top(c.yellow), p.mid(), p.low());
+    const tierText = d.g("tier-text",
+      ...p.centers(550, 3).map((x) => d.label(x, 0, "argument", { anchor: "middle", centerY: 550 })),
+      d.label(cx - p.half(710) - 30, 0, "evidence", { anchor: "end", centerY: 710, color: c.gray }),
+      d.label(cx - 150, 0, "introduction", { anchor: "end", centerY: 120, color: c.gray }));
+    const key = d.g("key", d.label(cx, 0, "key message", { anchor: "middle", centerY: 430, color: c.yellow }));   // 194 in 2 x 161
+    const lead = d.g("lead", d.arrow(cx, 240, cx, 284, { color: c.gray }));
+    put("fig-spqa", d.svg(1680, 800, tiers, tierText, lead, ...arrows, ...letters, ...steps, key));
+
+    const a = d.anim("fig-spqa");
+    a.set("tiers", { draw: 0 });
+    ["tier-text", "key", "lead", "arrow-0", "arrow-1", "arrow-2", "path-1", "path-2", "path-3",
+     "letter-1", "letter-2", "letter-3"].forEach((t) => a.set(t, { opacity: 0 }));
+    const next = (i) => a.par(a.show("path-" + i, { dur: 400 }), a.show("letter-" + i, { dur: 400 }));
+    a.step(
+      a.draw("arrow-0", { dur: 500 }), next(1),
+      a.draw("arrow-1", { dur: 500 }), next(2),
+      a.draw("arrow-2", { dur: 500 }), next(3));
+    // situation, problem and question shrink to 210 x 70 and stack 80 apart above the apex
+    a.step(
+      a.par(a.hide("arrow-0"), a.hide("arrow-1"), a.hide("arrow-2"), ...[0, 1, 2, 3].map((i) => a.hide("letter-" + i)),
+        ...[0, 1, 2].map((i) => a.par(a.scale("path-" + i, 0.7, { dur: 1200 }), a.moveTo("path-" + i, cx, 40 + i * 80, { dur: 1200 }))),
+        a.par(a.scale("path-3", 0.7, { dur: 1200 }), a.moveTo("path-3", cx, 430, { dur: 1200 }))),
+      a.par(a.draw("tiers", { dur: 1400 }), a.show("lead")),
+      a.par(a.swap("path-3", "key"), a.show("tier-text")));
+  })();
 
   /* The presentation as a strip of eight slides: introduction with the key
    * message (step 0), the method (step 1), arguments and limits (step 2). */

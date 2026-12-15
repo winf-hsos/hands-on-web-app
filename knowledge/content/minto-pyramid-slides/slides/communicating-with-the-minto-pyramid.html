@@ -15,7 +15,7 @@
     .mail .header { color: var(--gray); margin-bottom: 24px; }
     .mail .body { font-size: var(--small); line-height: 1.4; text-transform: none; }
     .mail .body p { margin: 0 0 28px 0; }
-    .mail .lead { color: var(--yellow); }
+    .mail .lead { color: var(--green); }   /* the request that belongs first */
     /* the figure and its sentence side by side instead of one below the other */
     .slide.number.side .content { flex-direction: row; align-items: center; gap: 80px; }
     .slide.number.side .number-text { max-width: 52%; }
@@ -108,16 +108,31 @@
       <li data-checked>the statements in a group stand in a logical order</li>
     </ul>
     <div class="footnote"><span class="keep-case">Minto</span> (1995), p. 15–16.</div>
-    <aside class="notes">Minto's three rules. First: every statement summarizes the statements grouped below it, so the key message is the summary of the arguments, and every argument the summary of its evidence. Second: the statements in a group are of the same kind. Minto's test for this is simple: you must be able to name the group with one plural noun, for instance reasons, steps, problems, or, in your case, differences between groups. If you cannot find the noun, something in the group does not belong. Third: the statements in a group stand in a logical order, for instance from the largest difference to the smallest. The next slide shows the first rule from top to bottom; the slide after it shows the two ways in which statements of the same kind stand side by side, and with them the logical order.</aside>
+    <aside class="notes">Minto's three rules. First: every statement summarizes the statements grouped below it, so the key message is the summary of the arguments, and every argument the summary of its evidence. Second: the statements in a group are of the same kind. Minto's test for this is simple: you must be able to name the group with one plural noun, for instance reasons, steps, problems, or, in your case, differences between groups. If you cannot find the noun, something in the group does not belong. Third: the statements in a group stand in a logical order, for instance from the largest difference to the smallest. The next two slides show the second and the third rule with an example, and after that what the first rule means from top to bottom.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>a group holds together when one plural noun names every statement in it</h2>
+    <div class="figure" id="fig-kind"></div>
+    <div class="footnote">rule 2 in <span class="keep-case">Minto</span> (1995), p. 15–16. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025).</div>
+    <aside class="notes">The second rule with an example. Four statements from a group's results slide: organic shoppers are more eco-conscious, they eat noticeably less meat, they hardly differ in gender, age and residence, and we surveyed 2,798 people online. Does this group hold together? Minto's test: find one plural noun for all of them. [next] The first three are differences between organic shoppers and the rest. The fourth is not a difference at all. [next] It is a step of the method, and it belongs on the method slide. Whenever you cannot find the noun, one statement is in the wrong group.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>a group stands in a logical order, here from the largest difference to the smallest</h2>
+    <div class="figure" id="fig-rank"></div>
+    <div class="punch" data-step="1">the order says something too: the largest difference comes first.</div>
+    <div class="footnote">rule 3 in <span class="keep-case">Minto</span> (1995), p. 16: groups are ordered deductively, in time, by structure or by rank. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025).</div>
+    <aside class="notes">The third rule: there must be a reason why the second statement comes second. Minto names only four possible orders: a deductive argument, time, a structure such as the parts of a whole, or a ranking by importance. Here are the three arguments of our example, as they came out of the analysis, in no order. The bars show the largest difference within each group, in percentage points: seven for gender, age and residence, thirty-four for the attitude, twenty-three for the diet. [next] Sorted by rank, the attitude comes first, then the diet, and last the person, where the groups hardly differ. Now the order itself tells the audience what matters most, and the key message follows the same order.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="showDialogue" data-on-step="showDialogue">
     <h2>each level answers the question the level above raises</h2>
     <div class="figure" id="fig-dialogue"></div>
-    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
-    <div class="punch" data-step="4">every answer is itself a statement that raises the next question, until the evidence answers it.</div>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span><span data-step="5"></span><span data-step="6"></span>
+    <div class="punch" data-step="6">every answer is itself a statement that raises the next question, until the evidence answers it.</div>
     <div class="footnote">organic shoppers: respondents who prefer organic products when shopping, compared with all others. <span class="keep-case">Minto</span> (1995), p. 19–21. data: survey on milk and chocolate (<span class="keep-case">Enneking</span> 2025).</div>
-    <aside class="notes">Minto describes the vertical direction as a dialogue with the audience. You make a statement that tells the audience something it does not yet know, here: organic shoppers eat noticeably less meat than the rest. [next] This raises a question in the audience's mind, for a finding it is "why?" or "how do you know?". [next] The level below answers exactly this question, and each answer is again a full statement: half of the organic shoppers eat little or no meat, compared with a quarter of the rest. [next] One in ten is vegetarian or vegan, compared with one in twenty-five of the rest. [next] And only half of them love meals with meat, compared with two thirds of the rest. Each of these answers raises the next question, how do you know, and below it the evidence answers, a table or a figure from your analysis. For a recommendation the question would be "how?", and the level below would name the steps. If something below a statement answers no question about it, it belongs elsewhere or not in the presentation at all.</aside>
+    <aside class="notes">Minto describes the vertical direction as a dialogue with the audience. You make a statement that tells the audience something it does not yet know, here: organic shoppers eat noticeably less meat than the rest. [next] This raises a question in the audience's mind, for a finding it is "why?" or "how do you know?". [next] The level below answers exactly this question, and each answer is again a full statement: half of the organic shoppers eat little or no meat, compared with a quarter of the rest. [next] One in ten is vegetarian or vegan, compared with one in twenty-five of the rest. [next] And only half of them love meals with meat, compared with two thirds of the rest. [next] Each of these answers is a statement again, and so it raises the next question: how do you know? [next] Here the evidence answers, the shares in both groups, organic shoppers in blue and the rest in gray, a figure or a table from your analysis. Below the evidence nobody asks any more. For a recommendation the question would be "how?", and the level below would name the steps. If something below a statement answers no question about it, it belongs elsewhere or not in the presentation at all.</aside>
   </section>
 
   <section class="slide has-punch" data-on-show="showLogic" data-on-step="showLogic">
@@ -163,12 +178,27 @@
     <aside class="notes">The pyramid stands. Now it becomes a presentation: with an introduction that leads to the question, with titles that are assertions, and with a clear place for method and limitations.</aside>
   </section>
 
-  <section class="slide" data-on-show="showIntro" data-on-step="showIntro">
+  <section class="slide">
+    <img class="photo side" src="img/bored-audience.jpg" alt="Seen from the front of a dark seminar room: students at their desks, one asleep with his head on his arms, one asleep leaning back with his mouth open, one yawning, one resting her head on her hand, one looking at a phone">
+    <div class="photo-text side">"hello, we are happy to present our results to you today. first we will show you how we went about it …"</div>
+    <div class="footnote">image: ai-generated (gpt-image-2.5-flare)</div>
+    <aside class="notes">This is how many presentations begin: the speakers are pleased to present their results, and first they want to show how they went about it. That costs the first minute, when the audience pays most attention, and it says nothing about what came out. The audience has no question in mind yet, so it has no reason to listen, and you can see the result.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="showIntro" data-on-step="showIntro">
     <h2>the introduction leads to the question and gives the answer right away</h2>
     <div class="figure" id="fig-intro"></div>
     <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
+    <div class="punch" data-step="4">read from top to bottom: <span class="keep-case">SPQA</span>, situation, problem, question and answer.</div>
     <div class="footnote">after situation, complication, question and answer in <span class="keep-case">Minto</span> (1995), p. 25–29.</div>
-    <aside class="notes">This is how many presentations begin: the speakers are pleased, excited, and announce what is coming. That costs the first minute, when the audience pays most attention, and says nothing. Minto proposes an introduction that tells a short story in four parts. [next] The situation is what everyone already knows or readily believes: organic products are sold in almost every supermarket today. [next] The problem, which Minto calls the complication, is what is open or difficult in this situation; in scientific work that is the research gap. [next] From it follows the question, your research question. [next] And right after it comes the answer, your key message. After four sentences the audience knows what it is about and what came out, and wants to know whether it holds.</aside>
+    <aside class="notes">Minto proposes an introduction instead that tells a short story in four parts. [next] The situation is what everyone already knows or readily believes: organic products are sold in almost every supermarket today. [next] The problem, which Minto calls the complication, is what is open or difficult in this situation; in scientific work that is the research gap. [next] From it follows the question, your research question. [next] And right after it comes the answer, your key message. After four sentences the audience knows what it is about and what came out, and wants to know whether it holds. The first letters make a bridge to remember it: SPQA.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>the introduction sits on top of the pyramid, and its answer is the key message</h2>
+    <div class="figure" id="fig-spqa"></div>
+    <div class="footnote">introduction and pyramid after <span class="keep-case">Minto</span> (1995), p. 25–29.</div>
+    <aside class="notes">In the introduction, SPQA is a path: [next] from the situation to the problem, from the problem to the question, and from the question to the answer. [next] And this path fits onto the pyramid. Situation, problem and question stand small on top, they only lead the audience to the question. The answer is the key message at the top of the pyramid, and below it follow the arguments and their evidence. That is the whole presentation in one picture: a short story that ends in a question, and a pyramid that answers it.</aside>
   </section>
 
   <section class="slide" data-on-show="showStrip" data-on-step="showStrip">
@@ -249,7 +279,7 @@
 </div>
 <script src="../../stagekit/draw.js?v=0.19.0-a775a9"></script>
 <script src="../../stagekit/anim.js?v=0.19.0-a775a9"></script>
-<script src="deck.js?v=4"></script>
+<script src="deck.js?v=6"></script>
 <script src="../../stagekit/stagekit.js?v=0.19.0-a775a9"></script>
 </body>
 </html>

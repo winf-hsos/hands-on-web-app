@@ -39,8 +39,8 @@ can be a single item or a whole group, which is why grouping works. For the
 pyramid this gives a rule of thumb: three, at most four statements directly
 below the key message.
 
-**A reason to listen and a structure to follow (frames 10 to 12).** The pyramid
-in its schematic form has one key message at the top, three arguments below it
+**A reason to listen and a structure to follow (frames 10 to 12).** The pyramid,
+drawn as a triangle in three tiers, has one key message at the top, three arguments below it
 and nine pieces of evidence at the bottom. Whether an audience scrutinizes
 arguments or only goes by surface cues depends on two things (Petty and
 Cacioppo 1986): the motivation to engage with the matter and the ability to
@@ -56,7 +56,20 @@ logical order (p. 15). Whether a group is of the same kind can be tested with
 one plural noun: if the group can be named as reasons, steps, problems or
 differences, it holds together (p. 16).
 
-**Each level answers the question the level above raises (frames 15 to 19).**
+**One plural noun (frames 15 to 17).** Four statements from a results slide:
+organic shoppers are more eco-conscious, they eat noticeably less meat, they
+hardly differ in gender, age and residence, and we surveyed 2,798 people
+online. The first three are differences between the groups; the fourth is not
+a difference but a step of the method, and it belongs on the method slide.
+
+**A logical order (frames 18 and 19).** There must be a reason why the second
+statement comes second. Minto names four possible orders: deductive, in time,
+by structure and by rank (p. 16). The three arguments of the example are
+ranked by the largest difference in their group: 34 percentage points for the
+attitude, 23 for the diet and 7 for the person. Sorted this way, the order
+itself tells the audience what matters most.
+
+**Each level answers the question the level above raises (frames 20 to 26).**
 A statement that tells the audience something new raises a question, for a
 finding "why?" or "how do you know?", for a recommendation "how?" (p. 19–21).
 The level below answers exactly this question. In the example the statement
@@ -65,9 +78,10 @@ statements of its own: half of the organic shoppers eat little or no meat,
 compared with a quarter of the rest; one in ten is vegetarian or vegan,
 compared with one in twenty-five of the rest; and only half of them love meals
 with meat, compared with two thirds of the rest. Each answer raises the next
-question, and the evidence below it answers.
+question, how do you know, and the evidence below it answers: the share in
+both groups, 49 against 26 %, 10 against 4 % and 51 against 64 %.
 
-**Independent reasons or a chain of reasoning (frames 20 to 23).** In an
+**Independent reasons or a chain of reasoning (frames 27 to 30).** In an
 inductive group every reason holds on its own: the rehearsal is on Thursday
 because everyone has time, because the room is free and because a day of
 buffer remains. In a deductive chain each statement follows from the one
@@ -78,7 +92,7 @@ results the inductive group fits. In research methods, inductive and deductive
 mean something else; in Minto's sense the words only describe how statements
 stand side by side.
 
-**MECE (frame 24).** Consultants put the rule of the same kind into four
+**MECE (frame 31).** Consultants put the rule of the same kind into four
 letters: mutually exclusive and collectively exhaustive. Every finding belongs
 to exactly one group, and together the groups cover everything the question
 asks. An overlap makes the audience wonder why something comes up twice, and a
@@ -86,11 +100,11 @@ gap is what it asks about in the discussion.
 
 ## Part 3: Building from the bottom
 
-**The question (frame 26).** How do people who prefer organic food differ from
+**The question (frame 33).** How do people who prefer organic food differ from
 the rest? The comparison covers attitudes, diet and the person: gender, age and
 place of residence.
 
-**Collect, group, summarize (frames 27 to 30).** Every result becomes a card
+**Collect, group, summarize (frames 34 to 37).** Every result becomes a card
 with one sentence and its number, still without order: 74 % of organic shoppers
 call themselves eco-conscious, 40 % of the rest; 28 % fully agree, 8 % of the
 rest; 61 % love cooking or baking, 46 % of the rest; 49 % eat little or no meat,
@@ -110,47 +124,57 @@ comparison comes with a test of whether the difference could be due to chance.
 
 ## Part 4: The presentation
 
-**The introduction (frames 32 to 36).** Instead of announcing what is coming,
+**The usual first minute (frame 39).** "Hello, we are happy to present our
+results to you today. First we will show you how we went about it …" The
+audience has no question in mind yet and therefore no reason to listen.
+
+**The introduction (frames 40 to 44).** Instead of announcing what is coming,
 the introduction tells a short story: the situation everyone knows (organic
 products are sold in almost every supermarket), the problem, which Minto calls
 the complication (38 % of respondents prefer organic food, but how they differ
 from the rest is open), the question that follows from it, and right after it
 the answer (p. 25–29). In scientific work the problem is the research gap and
-the question the research question.
+the question the research question. The first letters make a bridge to
+remember the order: SPQA.
 
-**Eight slides (frames 37 to 39).** Situation, problem and research question,
+**The introduction sits on top of the pyramid (frames 45 to 47).** As a path,
+SPQA leads from the situation to the answer. Folded onto the pyramid,
+situation, problem and question stand small above it, the answer is the key
+message at its top, and arguments and evidence follow below (p. 25–29).
+
+**Eight slides (frames 48 to 50).** Situation, problem and research question,
 key message; then the method, as the answer to "why should we believe you?";
 then one slide per argument and finally the limitations. The `/slides` command
 in the course folder sets up the presentation in Quarto in this order.
 
-**Titles are assertions (frames 40 and 41).** Topic titles such as "method" or
+**Titles are assertions (frames 51 and 52).** Topic titles such as "method" or
 "result 1: attitude" only say what was talked about. Assertion titles say what
 came out. The title test: whoever reads only the titles one after another must
 find the whole story there.
 
-**An argument slide (frames 42 and 43).** The title is a full sentence, here
+**An argument slide (frames 53 and 54).** The title is a full sentence, here
 "three in four organic shoppers call themselves environmentally conscious, two
 in five of the rest", and the space below belongs to the evidence. Slides with a
 sentence as title and a figure as evidence led to better understanding and
 fewer misconceptions than topic titles with bullet points (Garner and Alley
 2013); Mayer calls the underlying idea the signaling principle.
 
-**Result, interpretation and recommendation (frames 44 and 45).** The result is
+**Result, interpretation and recommendation (frames 55 and 56).** The result is
 what the data show, the interpretation what one reads into it, the
 recommendation what someone should do. All three may appear, but the audience
 must recognize which one it is dealing with. The limitations are stated openly:
 self-reports from an online survey, associations and not causes.
 
-**The key message is already in the report (frames 46 and 47).** A good
+**The key message is already in the report (frames 57 and 58).** A good
 discussion opens with the answer to the research question, and that sentence
 becomes the key message; further back the limitations become the last slide.
 
-**Report and presentation (frame 48).** The report follows introduction,
+**Report and presentation (frame 59).** The report follows introduction,
 method, results and discussion, and the answer comes at the end. In the
 presentation the answer moves to the front, the method follows briefly and the
 results become arguments. Nothing new has to be worked out, only reordered.
 
-**Your pyramid in five steps (frame 49).** Collect the results as sentences with
+**Your pyramid in five steps (frame 60).** Collect the results as sentences with
 a number, sort them into three, at most four groups without overlap, write one
 statement per group and the key message above them, write situation, problem and
 question for the introduction, and do the title test. The result is a list of

@@ -90,7 +90,15 @@ sind von derselben Art; und sie stehen in einer logischen Reihenfolge. Ob eine
 Gruppe von derselben Art ist, zeigt ein einziges Substantiv im Plural (S. 16):
 Lässt sich die Gruppe als Gründe, Schritte, Probleme oder Unterschiede
 benennen, hält sie zusammen. Passt kein solches Wort, gehört mindestens eine
-Aussage in eine andere Gruppe.
+Aussage in eine andere Gruppe: Neben „Bio-Käufer sind umweltbewusster“ und
+„Bio-Käufer essen weniger Fleisch“ ist „Wir haben 2.798 Menschen online
+befragt“ kein Unterschied, sondern ein Schritt der Methode.
+
+Für die logische Reihenfolge muss es einen Grund geben, warum die zweite
+Aussage an zweiter Stelle steht. Minto kennt nur vier Ordnungen: deduktiv, in
+der Zeit, nach einer Struktur und nach Rang (S. 16). Im Beispiel unten ordnet
+der Rang: zuerst die Haltung mit dem größten Unterschied (34 Prozentpunkte),
+dann die Ernährung (23), zuletzt die Person (höchstens 7).
 
 ### Senkrecht: ein Dialog aus Frage und Antwort
 
@@ -102,7 +110,9 @@ weniger Fleisch als die übrigen“ antworten drei Aussagen: Die Hälfte der
 Bio-Käufer isst wenig oder kein Fleisch, von den übrigen ein Viertel; jeder
 Zehnte lebt vegetarisch oder vegan, von den übrigen nur jeder Fünfundzwanzigste;
 und nur die Hälfte isst Fleischgerichte besonders gern, von den übrigen zwei
-Drittel. Bei einer **Empfehlung** lautet die Frage „Wie?“: Auf „Bio-Werbung an
+Drittel. Jede dieser Antworten weckt wieder die Frage „Woher wisst ihr das?“,
+und darauf antworten die Belege: die Anteile in beiden Gruppen, als Zahl oder
+Abbildung. Bei einer **Empfehlung** lautet die Frage „Wie?“: Auf „Bio-Werbung an
 Umweltbewusste richten“ antworten die Schritte, die das umsetzen.
 
 Jedes Argument ist damit selbst wieder eine Kernaussage im Kleinen: ein ganzer
@@ -208,7 +218,10 @@ das Publikum zur Frage führt und gleich die Antwort gibt (S. 25–29):
 | Antwort | die Kernaussage | In Haltung und Ernährung, aber kaum in Geschlecht, Alter oder Wohnort. |
 
 Minto nennt das Problem „Komplikation“; für eine Forschungsarbeit passt
-„Problem“ oder „Forschungslücke“ besser. Nach vier Sätzen weiß das Publikum,
+„Problem“ oder „Forschungslücke“ besser. Als Eselsbrücke dienen die
+Anfangsbuchstaben der englischen Wörter: SPQA. Die Einleitung sitzt damit auf
+der Pyramide: Situation, Problem und Frage führen zur Spitze, und die Antwort
+ist die Kernaussage. Nach vier Sätzen weiß das Publikum,
 worum es geht und was herausgekommen ist, und will wissen, ob es stimmt.
 
 ## Vom Bericht zur Präsentation
