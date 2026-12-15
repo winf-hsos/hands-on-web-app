@@ -666,14 +666,29 @@ select {
   display: none;
 }
 
-.trail .row + .row::after {
+/* each row draws the connector through its own full height, behind the
+   step circle, so a row that wraps onto two lines stays connected; the
+   first row starts and the last row ends at the centre of its circle */
+.trail .row::after {
   content: '';
   position: absolute;
   left: calc(1rem - 1px);
-  bottom: calc(50% + 1rem);
-  height: calc(100% - 2rem);
+  top: 0;
+  bottom: 0;
   width: 2px;
   background: color-mix(in srgb, var(--quiet) 45%, transparent);
+}
+
+.trail .row:first-child::after {
+  top: 50%;
+}
+
+.trail .row:last-child::after {
+  bottom: 50%;
+}
+
+.trail .row:only-child::after {
+  content: none;
 }
 
 .trail .row.is-done .row-step {
