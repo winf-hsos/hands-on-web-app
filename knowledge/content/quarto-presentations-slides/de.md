@@ -14,6 +14,6 @@ duration: 20
 topics: [communicating-results, reproducible-work]
 modules: [pmg]
 areas: [ds]
-status: draft
+status: published
 updated: 2026-12-15
 ---

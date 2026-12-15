@@ -25,7 +25,7 @@ areas: [ds]
 relations:
   requires: [quarto-first-steps]
   see_also: [minto-pyramid, text-for-ai, milk-survey-compact]
-status: draft
+status: published
 updated: 2026-12-15
 ---
 

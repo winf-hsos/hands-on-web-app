@@ -23,7 +23,7 @@ areas: [ds]
 relations:
   requires: [quarto-presentations, minto-pyramid-exercise]
   see_also: [opencode-course-assistant, quarto-paper-exercise]
-status: draft
+status: published
 updated: 2026-12-15
 ---
 

@@ -24,7 +24,7 @@ modules: [pmg]
 areas: [ds]
 relations:
   see_also: [paper-structure, milk-chocolate-survey, minto-pyramid-exercise]
-status: draft
+status: published
 updated: 2026-12-15
 ---
 

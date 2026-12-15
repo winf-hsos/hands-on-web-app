@@ -23,7 +23,7 @@ areas: [ds]
 relations:
   requires: [minto-pyramid]
   see_also: [paper-structure, opencode-course-assistant]
-status: draft
+status: published
 updated: 2026-12-15
 ---
 
