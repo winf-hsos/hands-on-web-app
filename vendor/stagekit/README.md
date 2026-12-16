@@ -2,7 +2,7 @@
 
 The browser runtime of stagekit (MIT, Nicolas Meseth), needed to show slide
 decks of type `slides`. Copied from the stagekit repository at commit
-4e360c5 (v0.19.0, 2026-12-13). The build publishes this
+1dccf6b (v0.20.0, 2026-12-16). The build publishes this
 folder as `/stagekit/`, so a deck at `/decks/<id>/index.html` finds it under
 `../../stagekit/`, exactly as in the folders where decks are made.
 
