@@ -11,7 +11,7 @@ topics: [ai-agents-as-tools, reproducible-work]
 modules: [pmg]
 areas: [ds]
 status: published
-updated: 2026-11-11
+updated: 2026-12-16
 ---
 
 [OpenCode](https://opencode.ai) ist ein KI-Agent, der auf deinem Laptop in
@@ -26,7 +26,7 @@ daneben und hilft dir dabei.
 
 Die ganze Einrichtung steht auch im Kursordner in
 `course/material/software.md`. Hast du sie schon erledigt, springst du zu
-„Den Kursschlüssel hinterlegen“.
+„Deinen GWDG-Schlüssel hinterlegen“.
 
 ### 1. OpenCode installieren
 
@@ -67,25 +67,24 @@ Vor jeder Installation sagt er, was er vorhat, und wartet auf dein OK.
 Danach öffnest du **denselben Ordner** in Positron über *File → Open
 Folder*. Im Explorer siehst du dann `my-code`, `data` und `course`.
 
-### Den Kursschlüssel hinterlegen
+### Deinen GWDG-Schlüssel hinterlegen
 
-Ohne Schlüssel arbeitet OpenCode mit einem freien Modell, das der Kursordner
-voreingestellt hat. Für die Arbeit an der Ausarbeitung bekommt ihr einen
-Kursschlüssel für ein stärkeres Modell; er wird im Teams-Kanal des Moduls
-geteilt und steht nirgends sonst.
+Unter dem Eingabefeld steht das Modell, das der Kursordner voreingestellt
+hat: **Qwen3 Coder Next (Kursmodell)** von der GWDG, dem Rechenzentrum der
+Hochschulen in Niedersachsen. Es braucht einen Schlüssel, den du dir selbst
+und kostenlos mit deiner Hochschulkennung erzeugst; einen gemeinsamen
+Kursschlüssel gibt es nicht mehr. Wie du ihn erzeugst und in OpenCode unter
+**Settings**, **Providers**, **GWDG SAIA** einträgst, zeigt die Anleitung
+[[opencode-gwdg-key]] Schritt für Schritt.
 
-1. In OpenCode unter der Projektliste auf **Settings**, dann links auf
-   **Providers**.
-2. Beim Anbieter, für den der Schlüssel gilt, auf **+ Connect** klicken.
-   Steht er nicht in der Liste, zuerst *Show more providers*.
-3. **API key** wählen und den Schlüssel einfügen.
-4. Unter dem Eingabefeld das Modell auswählen.
+Bis der Schlüssel eingetragen ist, wählst du unter dem Eingabefeld eines der
+freien Modelle von OpenCode, zu erkennen an *free* im Namen.
 
 > [!IMPORTANT]
-> Der Schlüssel ist wie ein Passwort, und jede Antwort kostet damit Geld.
-> Schick ihn niemandem, leg ihn in keine Datei im Kursordner und kopiere
-> ihn in keinen Chat, auch nicht in den mit OpenCode. Er gehört nur in das
-> Feld unter *Providers*.
+> Der Schlüssel ist wie ein Passwort: Wer ihn hat, arbeitet unter deinem
+> Namen und verbraucht deine Limits. Schick ihn niemandem, leg ihn in keine
+> Datei im Kursordner und kopiere ihn in keinen Chat, auch nicht in den mit
+> OpenCode. Er gehört nur in das Feld unter *Providers*.
 
 ## Was der Agent über den Kurs weiß
 
@@ -97,7 +96,7 @@ Start liest. Deshalb musst du ihm den Kurs nicht erklären:
 | `.opencode/course-assistant.md` | die Regeln, nach denen er arbeitet |
 | `course/modules/praxis-mgf/NOW.md` | wo das Semester gerade steht und was noch nicht dran ist |
 | `course/datasets/mds12-schoko-milch-codebook.md` | das Codebuch: zu jeder Frage der Umfrage Fragetext, Filter, Codes und die tatsächlich vorkommenden Werte |
-| `course/material/` | Konventionen für R-Code, Fehlermeldungen, Software |
+| `course/material/` | Konventionen für R-Code, Fehlermeldungen, Software, dazu die Vorlagen für Abbildungen im Design der Mustergrafiken |
 | `my-code/about-me.md` | was er sich über dich merkt: Modul, Betriebssystem, R-Erfahrung, Thema deiner Gruppe |
 
 Er schreibt nur in `my-code/`, fragt, bevor er eine Datei ändert oder einen
@@ -116,6 +115,8 @@ Ein Befehl beginnt mit einem Schrägstrich und startet einen festen Ablauf.
 | `/paper` | legt die Vorlage für eure Ausarbeitung an: fragt nach Titel, Thema, Forschungsfrage und Autoren, legt ein Quarto-Dokument in `my-code/paper/` an und rendert es einmal als PDF |
 | `/research-question` | Rückmeldung zu eurer Forschungsfrage nach der Lektion [Was ist eine Forschungsfrage?](/ds/de/items/research-questions/): Einordnung, Prüfung, die Spalten im Codebuch und ein Urteil, bei Bedarf mit zwei geschärften Fassungen |
 | `/paper-feedback` | Rückmeldung zum Aufbau eures Berichts nach der Lektion [Aufbau eines wissenschaftlichen Papers](/ds/de/items/paper-structure/), für den ganzen Bericht oder nur einen Abschnitt |
+| `/chart` | baut eine Abbildung zu einem Befund aus der Umfrage im Design der Mustergrafiken von Herrn Enneking: fragt, was sie zeigen soll, prüft am Codebuch, ob der gewünschte Grafiktyp zu den Daten passt, und setzt sie in euren Bericht |
+| `/slides` | legt neben dem Bericht eure Präsentation an, nach der [Minto-Pyramide](/ds/de/items/minto-pyramid/) und im Theme der Hochschule; Abbildungen kommen mit dem Code aus dem Bericht, siehe [Präsentationen mit Quarto](/ds/de/items/quarto-presentations/) |
 | `/self-study` | begleitet das Selbststudium in R: Stand feststellen, nächstes Kapitel, Hilfe in Stufen |
 | `/final-check` | die Abnahme des Selbststudiums: Selbsttest ausführen und ein kurzes Gespräch über deinen Code |
 
@@ -179,9 +180,32 @@ der eine nächste Schritt. Besonders achtet er auf Deutungen im Ergebnisteil,
 etwa ein „wahrscheinlich, weil“, das in die Diskussion gehört. Er schreibt
 nur um, wenn ihr darum bittet, und er gibt keine Note.
 
+### Abbildungen und Präsentation
+
+**`/chart`** nehmt ihr für jede Abbildung im Bericht. Sagt dazu, was man
+sehen soll und welche Fragen der Umfrage dazugehören:
+
+```text
+/chart Frauen essen seltener Fleisch als Männer, Fragen V041 und Q004
+```
+
+Der Agent schlägt jede Spalte im Codebuch nach und prüft, ob Aussage,
+Grafiktyp und Daten zusammenpassen. Wünscht ihr etwas, das die Daten nicht
+hergeben, etwa einen Boxplot aus Altersgruppen, sagt er, warum es nicht
+geht, und schlägt vor, was passt. Danach baut er die Abbildung aus einer
+Vorlage im Design der Mustergrafiken, mit Signifikanzsternen nur dort, wo
+die Vorlage einen Test vorsieht, setzt sie in den Ergebnisteil und rendert
+den Bericht. Den Text dazu schreibt ihr selbst; welcher Test zu eurer Frage
+passt, klärt ihr mit Herrn Enneking.
+
+**`/slides`** legt eure Präsentation als `my-code/paper/presentation.qmd`
+neben den Bericht. Die Abbildungen zeichnet sie mit demselben Code wie der
+Bericht, sodass eine Zahl, die sich ändert, an beiden Stellen stimmt.
+
 ## Wenn etwas nicht läuft
 
 Frag zuerst den Agenten: Kopier die Fehlermeldung hinein oder zieh ein
-Bildschirmfoto ins Eingabefeld. Antwortet das voreingestellte freie Modell
-nicht, wähl unter dem Eingabefeld ein anderes freies Modell. Lässt sich
+Bildschirmfoto ins Eingabefeld. Antwortet das Kursmodell nicht, etwa weil
+der Schlüssel fehlt oder dein Limit für heute erreicht ist, wähl unter dem
+Eingabefeld eines der freien Modelle von OpenCode. Lässt sich
 etwas nicht lösen, zeig es in der Sitzung.

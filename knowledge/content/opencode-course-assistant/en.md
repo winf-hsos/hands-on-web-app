@@ -4,7 +4,7 @@ summary: >-
   What OpenCode is, how you set it up with the course folder, what it knows
   about the course, how you work with it and which commands it knows.
 translation_of: de
-based_on: 2026-11-10
+based_on: 2026-12-16
 ---
 
 [OpenCode](https://opencode.ai) is an AI agent that works in a folder on
@@ -19,7 +19,7 @@ you.
 
 The whole setup is also described in the course folder in
 `course/material/software.md`. If you have already done it, skip to
-"Adding the course key".
+"Adding your GWDG key".
 
 ### 1. Install OpenCode
 
@@ -62,24 +62,23 @@ and waits for your OK.
 Afterwards you open **the same folder** in Positron via *File → Open
 Folder*. In the Explorer you then see `my-code`, `data` and `course`.
 
-### Adding the course key
+### Adding your GWDG key
 
-Without a key, OpenCode works with a free model preset by the course
-folder. For working on your paper you get a course key for a stronger
-model; it is shared in the module's Teams channel and nowhere else.
+Below the input field you see the model the course folder presets:
+**Qwen3 Coder Next (course model)** from the GWDG, the computing center of
+the universities in Lower Saxony. It needs a key that you create yourself,
+free of charge, with your university account; there is no shared course key
+anymore. The guide [[opencode-gwdg-key]] shows step by step how to create it
+and add it in OpenCode under **Settings**, **Providers**, **GWDG SAIA**.
 
-1. In OpenCode click **Settings** below the project list, then **Providers**
-   on the left.
-2. Click **+ Connect** next to the provider the key is for. If it is not in
-   the list, click *Show more providers* first.
-3. Choose **API key** and paste the key.
-4. Select the model below the input field.
+Until the key is in place, choose one of OpenCode's free models below the
+input field; they have *free* in their name.
 
 > [!IMPORTANT]
-> The key is like a password, and every answer costs money with it. Send it
-> to nobody, put it in no file in the course folder and paste it into no
-> chat, not even the one with OpenCode. It belongs only in the field under
-> *Providers*.
+> The key is like a password: whoever has it works under your name and uses
+> up your limits. Send it to nobody, put it in no file in the course folder
+> and paste it into no chat, not even the one with OpenCode. It belongs only
+> in the field under *Providers*.
 
 ## What the agent knows about the course
 
@@ -91,7 +90,7 @@ time it starts. That is why you do not have to explain the course to it:
 | `.opencode/course-assistant.md` | the rules it works by |
 | `course/modules/praxis-mgf/NOW.md` | where the semester stands and what is not covered yet |
 | `course/datasets/mds12-schoko-milch-codebook.md` | the codebook: for every question of the survey the wording, filter, codes and the values that actually occur |
-| `course/material/` | conventions for R code, error messages, software |
+| `course/material/` | conventions for R code, error messages, software, plus the templates for figures in the design of the pattern charts |
 | `my-code/about-me.md` | what it remembers about you: module, operating system, R experience, your group's topic |
 
 It only writes in `my-code/`, asks before it changes a file or runs a
@@ -110,6 +109,8 @@ A command starts with a slash and runs a fixed procedure.
 | `/paper` | creates the template for your paper: asks for title, topic, research question and authors, creates a Quarto document in `my-code/paper/` and renders it once as a PDF |
 | `/research-question` | feedback on your research question after the lesson [What is a research question?](/ds/en/items/research-questions/): classification, check, the columns in the codebook and a verdict, with two sharpened versions where needed |
 | `/paper-feedback` | feedback on the structure of your paper after the lesson [How a scientific paper is built](/ds/en/items/paper-structure/), for the whole paper or only one section |
+| `/chart` | builds a figure for a finding from the survey in the design of Mr Enneking's pattern charts: asks what it should show, checks against the codebook whether the chart type you want fits the data, and puts it into your paper |
+| `/slides` | creates your presentation next to the paper, following the [Minto pyramid](/ds/en/items/minto-pyramid/) and in the university's theme; figures come with the code from the paper, see [Presentations with Quarto](/ds/en/items/quarto-presentations/) |
 | `/self-study` | accompanies the self-study in R: find out where you stand, next chapter, help in stages |
 | `/final-check` | the sign-off of the self-study: run the self-test and a short conversation about your code |
 
@@ -172,9 +173,32 @@ one next step. It looks especially for interpretations in the results, such
 as a "probably because" that belongs in the discussion. It only rewrites
 when you ask, and it gives no grade.
 
+### Figures and presentation
+
+**`/chart`** is for every figure in your paper. Say what it should show and
+which questions of the survey belong to it:
+
+```text
+/chart Women eat meat less often than men, questions V041 and Q004
+```
+
+The agent looks up every column in the codebook and checks whether
+statement, chart type and data fit together. If you ask for something the
+data cannot give, such as a boxplot of age groups, it says why not and
+suggests what fits. Then it builds the figure from a template in the design
+of the pattern charts, with significance stars only where the template
+includes a test, puts it into the results section and renders the paper.
+You write the text yourselves; which test suits your question you clarify
+with Mr Enneking.
+
+**`/slides`** creates your presentation as `my-code/paper/presentation.qmd`
+next to the paper. It draws the figures with the same code as the paper, so
+a number that changes is right in both places.
+
 ## If something does not work
 
 Ask the agent first: paste the error message or drag a screenshot into the
-input field. If the preset free model does not answer, choose another free
-model below the input field. If something cannot be solved, show it in the
+input field. If the course model does not answer, for example because the
+key is missing or you have reached your limit for the day, choose one of
+OpenCode's free models below the input field. If something cannot be solved, show it in the
 session.
