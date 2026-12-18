@@ -1,0 +1,54 @@
+// Export the published modules and materials for the teaching planner in
+// hands-on-server. Usage: node scripts/planner-catalog.mjs [--out file.json]
+// Without --out the catalogue goes to standard output.
+import { renameSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadKnowledge } from '../src/build/load.mjs';
+import { validate } from '../src/build/validate.mjs';
+import { withoutDrafts } from '../src/build/drafts.mjs';
+import { createSite } from '../src/build/site.mjs';
+import { typesOf } from '../src/build/types.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+// Match the public build. Teaching plans never add dates to the Markdown source.
+export function plannerCatalog(knowledgeRoot = join(root, 'knowledge')) {
+  const knowledge = loadKnowledge(knowledgeRoot);
+  const { errors } = validate(knowledge);
+  if (errors.length) throw new Error(errors.join('\n'));
+  for (const [section, docs] of Object.entries(knowledge.sections)) {
+    knowledge.sections[section] = docs.filter((d) => d.lead.status !== 'archived');
+  }
+  const site = createSite(withoutDrafts(knowledge), null);
+  const resource = (doc, lang) => ({ id: doc.id, title: site.localize(doc, lang).title, url: site.url(doc, lang) });
+  const modules = (lang) =>
+    site.courses.map((course) => {
+      const required = new Set(site.requiredItems(course));
+      const ids = new Set(site.courseSteps(course).map((s) => s.id));
+      const materials = [...ids].map((id) => {
+        const item = site.item.get(id);
+        return {
+          ...resource(item, lang),
+          types: typesOf(item.lead),
+          minutes: item.lead.duration ?? null,
+          optional: !required.has(id),
+          status: 'published',
+        };
+      });
+      return { ...resource(course, lang), materials };
+    });
+  return { version: 2, de: modules('de'), en: modules('en') };
+}
+
+if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
+  const text = JSON.stringify(plannerCatalog(), null, 2) + '\n';
+  const at = process.argv.indexOf('--out');
+  if (at > 0 && process.argv[at + 1]) {
+    const target = resolve(process.argv[at + 1]);
+    const temporary = target + '.' + process.pid + '.tmp';
+    writeFileSync(temporary, text, { flag: 'wx' });
+    renameSync(temporary, target);
+    console.error('Wrote the planner catalogue to ' + target);
+  } else process.stdout.write(text);
+}
