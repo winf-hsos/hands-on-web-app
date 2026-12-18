@@ -9,6 +9,10 @@ translation_of: en
 based_on: 2026-12-02
 ---
 
+> [!NOTE]
+> Die Schlüssel der GWDG laufen Ende 2026 aus. Wie du auf das KI-Gateway der
+> Hochschule umstellst, steht auf der Seite [[hsos-ai-gateway]].
+
 [[opencode|OpenCode]] bringt kein eigenes Sprachmodell mit und braucht deshalb
 einen Anbieter. Die GWDG, ein Rechenzentrum für die Wissenschaft in Göttingen,
 betreibt offene Sprachmodelle auf eigenen Servern, und mit deiner

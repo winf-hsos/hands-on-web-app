@@ -18,6 +18,10 @@ status: published
 updated: 2026-12-02
 ---
 
+> [!NOTE]
+> The GWDG keys expire at the end of 2026. How to switch to the university's
+> AI gateway is described on the page [[hsos-ai-gateway]].
+
 [[opencode|OpenCode]] brings no language model of its own, so it needs a
 provider. The GWDG, a computing center for science in Göttingen, runs open
 language models on its own servers, and with your university account you can

@@ -17,6 +17,10 @@ status: published
 updated: 2026-12-13
 ---
 
+> [!NOTE]
+> Die Schlüssel der GWDG laufen Ende 2026 aus. Wie du auf das KI-Gateway der
+> Hochschule umstellst, steht auf der Seite [[hsos-ai-gateway]].
+
 Posit Assistant, der KI-Assistent in [[positron|Positron]], braucht einen
 Anbieter, der das Sprachmodell stellt. Die Seite [[eda-software]] verbindet
 ihn mit GitHub Copilot. Hier verbindest du ihn stattdessen mit der GWDG, dem

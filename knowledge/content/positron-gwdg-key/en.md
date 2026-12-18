@@ -8,6 +8,10 @@ translation_of: de
 based_on: 2026-12-13
 ---
 
+> [!NOTE]
+> The GWDG keys expire at the end of 2026. How to switch to the university's
+> AI gateway is described on the page [[hsos-ai-gateway]].
+
 Posit Assistant, the AI assistant in [[positron|Positron]], needs a provider
 that supplies the language model. The page [[eda-software]] connects it to
 GitHub Copilot. Here you connect it to the GWDG instead, the computing center
