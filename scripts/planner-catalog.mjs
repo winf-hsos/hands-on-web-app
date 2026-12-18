@@ -1,5 +1,7 @@
-// Export the published modules and materials for the teaching planner in
-// hands-on-server. Usage: node scripts/planner-catalog.mjs [--out file.json]
+// Export the catalogue for the teaching planner in hands-on-server: the
+// university modules from vocabulary.yaml and the published collections with
+// their materials, each collection naming its module.
+// Usage: node scripts/planner-catalog.mjs [--out file.json]
 // Without --out the catalogue goes to standard output.
 import { renameSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -36,9 +38,16 @@ export function plannerCatalog(knowledgeRoot = join(root, 'knowledge')) {
           status: 'published',
         };
       });
-      return { ...resource(course, lang), materials };
+      return { ...resource(course, lang), module: course.lead.module ?? null, materials };
     });
-  return { version: 2, de: modules('de'), en: modules('en') };
+  // A university module, unlike a collection, has a number and a handbook entry.
+  const university = Object.entries(knowledge.vocabulary.modules ?? {}).map(([id, m]) => ({
+    id,
+    title: { de: m.de, en: m.en },
+    number: m.handbook?.match(/\/module\/([0-9a-z]+)\/?$/i)?.[1].toUpperCase() ?? null,
+    handbook: m.handbook ?? null,
+  }));
+  return { version: 3, modules: university, de: modules('de'), en: modules('en') };
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
