@@ -318,3 +318,18 @@ test('an earlier id of an item leads to it only while no entry uses it again', (
   const { errors } = check(({ find }) => (lead(find('content', 'command-line-navigating')).formerly = ['command-line-files']));
   assert.deepEqual(errors, ['content/command-line-navigating: formerly "command-line-files" is still the id of an entry']);
 });
+
+test('a guide asks the same questions in every language, and only a guide has them', () => {
+  const differ = check(({ find }) => {
+    const options = find('content', 'hsos-ai-gateway').files.en.data.choices[1].options;
+    options.macos = options.mac;
+    delete options.mac;
+  });
+  assert.ok(differ.errors.some((e) => e === 'content/hsos-ai-gateway/en.md: choices differ from the lead file in their ids or options'));
+  assert.ok(differ.errors.some((e) => e.startsWith('content/hsos-ai-gateway/en.md: condition "os=mac": question os has no option mac')));
+  const { errors } = check(({ find }) => {
+    const doc = find('content', 'command-line-navigating');
+    doc.files.de.body += '\n\n> [!WHEN os=mac]\n> Nur am Mac.\n';
+  });
+  assert.deepEqual(errors, ['content/command-line-navigating/de.md: {when …} and [!WHEN …] belong to a guide (type: guide)']);
+});

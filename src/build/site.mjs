@@ -91,13 +91,14 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
   };
 
   /** Markdown written in `textLang`, with links pointing to pages in `lang`. */
-  const markdown = (md, lang, textLang = lang, quiz = false, sourceMap = false, sourceOffset = 0, mediaBase = '') =>
+  const markdown = (md, lang, textLang = lang, quiz = false, sourceMap = false, sourceOffset = 0, mediaBase = '', guide = null) =>
     renderMarkdown(md, {
       lang: textLang,
       quiz,
       sourceMap,
       sourceOffset,
       mediaBase,
+      guide,
       resolve: (id) => {
         const target = byId.get(id);
         if (target) return { url: docUrl(target, lang), title: localize(target, lang).titleSource };
@@ -106,12 +107,15 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
       },
     });
 
+  /** The questions of a guide in the language its text is shown in (build/guide.mjs), or null. */
+  const guideOf = (doc, lang) => (hasType(doc.lead, 'guide') ? localize(doc, lang).data.choices ?? doc.lead.choices ?? null : null);
+
   const rendered = new Map();
   function body(doc, lang) {
     const text = localize(doc, lang);
     const key = `${doc.section}/${doc.id}/${text.lang}/${lang}`;
     // on the site with drafts the blocks carry their place in the source, for the editor
-    if (!rendered.has(key)) rendered.set(key, markdown(text.file.body, lang, text.lang, hasType(doc.lead, 'quiz'), base !== ''));
+    if (!rendered.has(key)) rendered.set(key, markdown(text.file.body, lang, text.lang, hasType(doc.lead, 'quiz'), base !== '', 0, '', guideOf(doc, lang)));
     return rendered.get(key);
   }
 
@@ -129,7 +133,7 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
       rendered.set(
         key,
         splitEmbeds(text.file.body)
-          .map((p) => (p.embed ? { embed: byId.get(p.embed) } : { html: markdown(p.md, lang, text.lang, quiz, base !== '', p.offset) }))
+          .map((p) => (p.embed ? { embed: byId.get(p.embed) } : { html: markdown(p.md, lang, text.lang, quiz, base !== '', p.offset, '', guideOf(doc, lang)) }))
           .filter((p) => p.html !== undefined || p.embed),
       );
     }
@@ -244,6 +248,7 @@ export function createSite({ vocabulary, sections, hidden = new Map() }, area, b
     lessonsOf,
     withEmbeds,
     markdown,
+    guideOf,
     script,
     datasetsOf,
     quizFiles,

@@ -2,7 +2,7 @@
 // layout; the build writes them out. Overview first, details on request:
 // what is not needed to choose or to read sits in a disclosure.
 import { html, raw, json } from '../build/html.mjs';
-import { t, count, formatDate, backLabels, testLabels } from '../build/i18n.mjs';
+import { t, count, formatDate, backLabels, testLabels, guideLabels } from '../build/i18n.mjs';
 import { liveQuizUrl } from '../build/quiz-json.mjs';
 import { itemRow, progressBar, more, facts, icons, typeIcon, typeLabel, viewSwitch, draftTag, editable } from './parts.mjs';
 import { typesOf, hasType, isReference } from '../build/types.mjs';
@@ -316,7 +316,10 @@ export function item(site, doc, lang) {
   const tocSource = parts
     .map((p) => (p.html !== undefined ? p.html : hasType(p.embed.lead, 'quiz') ? `<h2 id="${p.embed.id}">${t(lang, 'quiz_heading')}</h2>` : ''))
     .join('');
-  const toc = tocBlock(tocSource, lang);
+  // a guide shows one step at a time, with its own list of steps (client/guide.js)
+  const choices = site.guideOf(doc, lang);
+  const guide = choices && JSON.stringify({ choices, labels: guideLabels[lang], id: doc.id });
+  const toc = !guide && tocBlock(tocSource, lang);
   const lessons = site.lessonsOf(doc.id);
   const quizzes = embeds.filter((m) => hasType(m.lead, 'quiz'));
   const back = lead.project ? 'projects' : 'items';
@@ -325,11 +328,11 @@ export function item(site, doc, lang) {
     title: text.title,
     description: text.summary,
     // an item of one project is not in the list of items
-    scripts: [(isQuiz || quizzes.length > 0) && 'quiz', toc && 'toc', hasType(lead, 'video') && 'video', test && 'test', ...scriptsFor(body)].filter(Boolean),
+    scripts: [(isQuiz || quizzes.length > 0) && 'quiz', toc && 'toc', guide && 'guide', hasType(lead, 'video') && 'video', test && 'test', ...scriptsFor(body)].filter(Boolean),
     // the item's own drawings, next to its page (docs/figures.md)
     figures: body.includes('data-figure') && `figures.js?v=${figureFile(doc)?.hash}`,
     content: html`
-      <article class="page item" data-item-page="${doc.id}"${isReference(lead) && html` data-reference`}${rData && html` data-r-datasets="${rData}"`}${test && html` data-test="${test}" data-test-labels="${JSON.stringify(testLabels[lang])}"`}>
+      <article class="page item" data-item-page="${doc.id}"${isReference(lead) && html` data-reference`}${rData && html` data-r-datasets="${rData}"`}${test && html` data-test="${test}" data-test-labels="${JSON.stringify(testLabels[lang])}"`}${guide && html` data-guide="${guide}"`}>
         ${toc}
         <header class="page-head">
           <p class="kicker"${editable(site, 'kicker')}>${typeIcon(site, doc)}<span>${typeLabel(site, doc, lang)}</span>${lead.duration && html`<span>${lead.duration} ${t(lang, 'minutes')}</span>`}${backIcon(site, lang, back)}</p>

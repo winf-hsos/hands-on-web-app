@@ -9580,3 +9580,248 @@ details.callout[open] > summary::before {
     transition: none;
   }
 }
+
+/* --- guides (client/guide.js) --------------------------------------------- */
+
+/* without the script: every conditional part names whom it is for */
+.guide-when {
+  margin: 0 0 0.75rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.guide-part {
+  margin: 1.25rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--rule);
+}
+
+.guide-active .guide-when {
+  display: none;
+}
+
+/* with the script the answers have chosen already, so the part reads as text */
+.guide-active .guide-part {
+  margin: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+.guide-step[hidden],
+.guide-part[hidden],
+.guide-nav[hidden],
+.guide-pager[hidden],
+.guide-questions[hidden] {
+  display: none;
+}
+
+.guide-questions {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--paper-2);
+  border-radius: 0.75rem;
+}
+
+.guide-questions h2 {
+  margin-top: 0;
+}
+
+.guide-choice {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.guide-choice legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.guide-several {
+  margin-left: 0.6rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.guide-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guide-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease);
+}
+
+.guide-option:hover,
+.guide-option:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.guide-option input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.guide-start {
+  margin: 1.5rem 0 0;
+}
+
+.guide-warning {
+  margin: 0.75rem 0 0;
+  color: var(--error);
+}
+
+.guide-nav {
+  margin: 2rem 0 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.guide-progress {
+  margin: 0 0 0.5rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.guide-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+}
+
+.guide-steps li {
+  counter-increment: guide-step;
+}
+
+.guide-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.guide-steps button::before {
+  content: counter(guide-step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--rule);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.guide-steps button:hover {
+  color: var(--ink);
+}
+
+.guide-steps button.is-past::before {
+  border-color: var(--done);
+  color: var(--done);
+}
+
+.guide-steps button[aria-current='step'] {
+  background: var(--paper-2);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.guide-steps button[aria-current='step']::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.guide-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0.75rem 0 0;
+}
+
+.guide-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.guide-link:hover {
+  text-decoration: underline;
+}
+
+.guide-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 2.5rem 0 1rem;
+}
+
+.guide-pager .button:last-child {
+  margin-left: auto;
+}
+
+.guide-pager .button[hidden] {
+  display: none;
+}
+
+.guide-enter {
+  animation: guide-enter 0.25s var(--ease);
+}
+
+@keyframes guide-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media print {
+  .guide-nav,
+  .guide-pager,
+  .guide-questions {
+    display: none;
+  }
+}
+
+.guide-active .finish[hidden] {
+  display: none;
+}
+
+.guide-nav,
+.guide-questions {
+  scroll-margin-top: 5rem;
+}

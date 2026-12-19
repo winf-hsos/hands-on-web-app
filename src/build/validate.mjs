@@ -15,6 +15,7 @@ import { figureFile, figureRefs, figureRules, FIGURE_FILE } from './figures.mjs'
 import { shellScenario, galleryOf, galleryProblems, galleryFiles } from './remark-knowledge.mjs';
 import { scenarioProblems } from '../client/shell-model.js';
 import { embedsIn } from './embed.mjs';
+import { choicesProblems, choicesShape, conditionsIn, conditionProblems } from './guide.mjs';
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -59,6 +60,7 @@ const step = (v) =>
       ? id(v.item) ?? (v.optional === undefined ? null : bool(v.optional)) ??
         (Object.keys(v).every((k) => k === 'item' || k === 'optional') ? null : 'a step has only item and optional')
       : 'expected an id or { item, optional }';
+const guideChoices = (v) => choicesProblems(v)[0] ?? null;
 const label = (v) =>
   v && typeof v === 'object' && !text(v.de) && !text(v.en) ? null : 'expected { de: …, en: … }';
 
@@ -168,6 +170,8 @@ function shapes(vocabulary) {
           project: id,
           // earlier ids, such as the deck merged into a lesson; their addresses lead here (scripts/build.mjs)
           formerly: list(id),
+          // the questions a guide asks before its steps (build/guide.mjs)
+          choices: guideChoices,
           // a quiz's questions from the pools, in order (scripts/pool-to-quiz.mjs)
           questions: list(id, 1),
           // data sets the page works with beyond those its R boxes name, offered at its top (build/dataset.mjs)
@@ -193,7 +197,7 @@ function shapes(vocabulary) {
           }, 1),
         },
       },
-      translation: { required: translation.required, optional: { objectives } },
+      translation: { required: translation.required, optional: { objectives, choices: guideChoices } },
     },
     paths: {
       lead: {
@@ -726,10 +730,26 @@ export function validate({ vocabulary, sections, problems, media = [] }) {
       const inLesson = [...embedding.values()].some((ids) => ids.includes(doc.id));
       const embeds = embedding.get(doc.id) ?? [];
       const infoOnly = embeds.length > 0 && embeds.every((id) => items.has(id) && hasType(items.get(id).lead, 'info'));
-      if (file && doc.section === 'content' && !file.data.objectives && !inLesson && !infoOnly && !['info', 'quiz', 'slides', 'dataset'].some((type) => hasType(doc.lead, type)))
+      if (file && doc.section === 'content' && !file.data.objectives && !inLesson && !infoOnly && !['info', 'guide', 'quiz', 'slides', 'dataset'].some((type) => hasType(doc.lead, type)))
         warnings.push(`${file.path}: no objectives (what you learn)`);
       if (file?.data.objectives && inLesson && !['experiment', 'challenge', 'exercise'].some((type) => hasType(doc.lead, type)))
         warnings.push(`${file.path}: has objectives, but is material of a lesson, whose objectives count`);
+    }
+  }
+  // A guide asks the same questions in every language, and its conditions
+  // name only questions and answers it has (build/guide.mjs).
+  for (const item of content) {
+    const guide = hasType(item.lead, 'guide');
+    const shape = choicesShape(item.lead.choices);
+    for (const file of Object.values(item.files)) {
+      if (!guide) {
+        if (file.data.choices) errors.push(`${file.path}: choices belong to a guide (type: guide)`);
+        if (conditionsIn(file.body).length) errors.push(`${file.path}: {when …} and [!WHEN …] belong to a guide (type: guide)`);
+        continue;
+      }
+      if (!file.data.choices) errors.push(`${file.path}: a guide needs choices, the questions it asks first`);
+      else if (choicesShape(file.data.choices) !== shape) errors.push(`${file.path}: choices differ from the lead file in their ids or options`);
+      for (const problem of conditionProblems(file.body, file.data.choices)) errors.push(`${file.path}: ${problem}`);
     }
   }
   // A demo page says above the demonstrator what it is for and how to use it,

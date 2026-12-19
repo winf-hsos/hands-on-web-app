@@ -7,6 +7,7 @@
 types:
   lesson:     { de: Lektion,         en: Lesson,     icon: book-open }
   info:       { de: Info,            en: Info,       icon: info }
+  guide:      { de: Anleitung,       en: Guide,      icon: signpost }
   demo:       { de: Demo,            en: Demo,       icon: mouse-pointer-click }
   experiment: { de: Experiment,      en: Experiment, icon: flask-conical }
   term:       { de: Begriff,         en: Term,       icon: tag }

@@ -183,6 +183,7 @@ Type-specific fields:
 | `test` | `checks`, the tasks whose answers the page checks, see section 7b |
 | `challenge` | no `duration`; the task of one phase of a project, see section 9a |
 | `info` | none; a page that tells what to know or set up, such as the software for a project, without introducing a concept. A concept is a `lesson` (Nicolas, 2026-11-02) |
+| `guide` | `choices`, the questions it asks before its steps, in every language file; see section 7c |
 
 Fields deliberately **not** in an item:
 
@@ -785,6 +786,85 @@ The results live in the progress of the browser, one 1 or 0 per task, and a
 test counts as done once every task is right. `r_datasets` works on any page
 with R boxes: it maps an R name to a CSV in `media/datasets/`, so `survey`
 means the full survey there instead of the compact one.
+
+## 7c. Guides
+
+A guide (`type: guide`, "Anleitung") leads to a working setup, such as a tool
+connected to a service, and asks a few questions first so that a reader sees
+only the steps that fit (Nicolas, 2026-12-20). It is not a tutorial: it
+teaches nothing beyond the setup, and a concept is still a `lesson`. Like an
+`info` page it needs no `objectives`. Code: `src/build/guide.mjs`, rendering
+in `remark-knowledge.mjs`, the wizard in `src/client/guide.js` and
+`guide-model.js`, tests in `tests/guide.test.mjs`.
+
+**The questions** stand under `choices` in the lead file and in every
+translation, since they are text; ids and option keys must be the same in all
+of them, and the keys stay English (`windows`, `mac`):
+
+```yaml
+choices:
+  - id: tool
+    question: Womit arbeitest du?
+    multiple: true          # several answers may be ticked; default: one
+    options:
+      opencode: OpenCode
+      positron: Positron mit dem Posit Assistant
+  - id: os
+    question: Welches Betriebssystem hat dein Laptop?
+    options:
+      windows: Windows
+      mac: macOS
+```
+
+**The steps.** The text before the first `##` is the introduction: what the
+guide is for and what changes. Every `##` section is one step of the wizard.
+Headings carry no numbers, since the number of a step depends on the answers;
+the wizard counts them ("Schritt 2 von 5"), and the text refers to "the first
+step" or names the step.
+
+**Conditions.** A heading names its condition at its end and holds for its
+section, up to the next heading of the same or a higher level:
+
+```markdown
+## Positron umstellen {when tool=positron}
+### Nur unter Windows {when os=windows}
+```
+
+A shorter passage stands in a blockquote, also inside a list item:
+
+```markdown
+> [!WHEN os=mac]
+> Öffne die Datei im Terminal mit …
+
+1. > [!WHEN os=windows]
+   > Öffne die Befehlspalette mit **Strg+Umschalt+P** …
+
+   > [!WHEN os=mac]
+   > Öffne die Befehlspalette mit **Cmd+Umschalt+P** …
+```
+
+Several values are alternatives (`os=mac,windows`), several conditions must
+all hold (`tool=opencode os=mac`). A list item made only of passages for
+other answers disappears with them. The validator reports a condition that
+names an unknown question or answer, choices that differ between the
+languages, and conditions outside a guide.
+
+**On the page** the introduction comes first, then the questions with a
+button to start, then one step at a time with the list of the steps that fit
+above it and the way back and on below it; "Alle Schritte auf einer Seite"
+shows them one below the other. Passages for other answers are hidden, and
+"Als erledigt markieren" appears with the last step. The answers stay in the
+browser (`hocs.guide.answers`) and count for every guide, so a question about
+the operating system is answered ahead in the next guide. A link can answer
+ahead, as `…/items/hsos-ai-gateway/?tool=positron`, for a mail to a group
+that only uses Positron; the address of a step is its heading's id. Without
+the script, in print or in a feed, the whole text is visible, and each
+conditional part begins with a line naming whom it is for ("Nur für
+macOS").
+
+**Later** (Nicolas, 2026-12-20, not built): an AI assistant on the page that
+knows the guide and the answers given, run on the course server and for
+students behind an invite code.
 
 ## 8. Learning paths
 

@@ -3,11 +3,13 @@
 // EXPECTED fold away), Python and R code that runs in the browser, result tables to
 // fill in, and quiz questions.
 // Options: lang, quiz (boolean), resolve(id) -> { url, title } | null; a url of null keeps only the text;
-// sourceMap (boolean) marks where each block stands in the source.
+// sourceMap (boolean) marks where each block stands in the source; guide (the
+// choices of a guide, build/guide.mjs) turns the text into steps with conditions.
 import { visit, SKIP } from 'unist-util-visit';
 import yaml from 'js-yaml';
 import { tokenize } from '../client/highlight.js';
 import { iconShapes } from './icons.mjs';
+import { WHEN_HEADING, WHEN_QUOTE, parseWhen, whenLabel } from './guide.mjs';
 
 const CALLOUT = /^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION|HINT|SOLUTION|EXPECTED)\]\s*/;
 // EXPECTED is the result a step of an experiment should lead to, folded after
@@ -148,13 +150,14 @@ function galleries(tree, lang) {
   });
 }
 
-export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap = false, sourceOffset = 0, mediaBase = '' }) {
+export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap = false, sourceOffset = 0, mediaBase = '', guide = null }) {
   return (tree) => {
     // An embedded quiz or demo owns its media even on another item's page.
     if (mediaBase) visit(tree, ['image', 'link', 'definition'], (node) => {
       if (/^(?:\.\/)?media\//.test(node.url)) node.url = mediaBase + node.url.replace(/^\.\//, '');
     });
     wikiLinks(tree, resolve);
+    if (guide) guideConditions(tree, guide, lang); // before callouts, which would not know [!WHEN]
     callouts(tree, lang);
     galleries(tree, lang); // before runnable, which turns every other code block into code
     runnable(tree);
@@ -166,7 +169,75 @@ export function remarkKnowledge({ lang, quiz: isQuiz = false, resolve, sourceMap
     if (isQuiz) quiz(tree);
     else headingIds(tree);
     if (sourceMap) markSources(tree, sourceOffset);
+    if (guide) guideSteps(tree); // last: the blocks keep their ids and places in the source
   };
+}
+
+// A guide (build/guide.mjs): a heading that ends in {when …} keeps the
+// condition for guideSteps, a blockquote that starts with [!WHEN …] becomes a
+// passage with that condition. Each conditional part starts with a line
+// naming whom it is for, which the wizard hides; without it, on paper or with
+// the full text shown, the line says which parts one may skip.
+function guideConditions(tree, choices, lang) {
+  const label = (when) => ({
+    type: 'paragraph',
+    data: { hProperties: { className: ['guide-when'] } },
+    children: [{ type: 'text', value: `${GUIDE_ONLY[lang]} ${whenLabel(when, choices)}` }],
+  });
+  for (const node of tree.children) {
+    if (node.type !== 'heading') continue;
+    const tail = lastText(node);
+    const match = tail?.value.match(WHEN_HEADING);
+    const when = match && parseWhen(match[1]);
+    if (!when) continue;
+    tail.value = tail.value.slice(0, match.index);
+    node.data = { ...node.data, guideWhen: match[1].trim(), guideLabel: label(when) };
+  }
+  visit(tree, 'blockquote', (node) => {
+    const first = node.children[0];
+    const text = first?.type === 'paragraph' ? first.children[0] : undefined;
+    const match = text?.type === 'text' ? text.value.match(WHEN_QUOTE) : null;
+    const when = match && parseWhen(match[1]);
+    if (!when) return;
+    text.value = text.value.slice(match[0].length).replace(/^\r?\n/, '');
+    if (!text.value) first.children.shift();
+    if (!first.children.length) node.children.shift();
+    node.type = 'guidePart';
+    node.data = { hName: 'div', hProperties: { className: ['guide-part'], dataWhen: match[1].trim() } };
+    node.children.unshift(label(when));
+  });
+}
+const GUIDE_ONLY = { de: 'Nur für', en: 'Only for' };
+
+// Every ## section becomes one step of the wizard, the text before the first
+// its introduction. A heading with a condition opens a part with it that
+// lasts up to the next heading of the same or a higher level.
+function guideSteps(tree) {
+  const intro = { type: 'guideIntro', data: { hName: 'div', hProperties: { className: ['guide-intro'] } }, children: [] };
+  const out = [intro];
+  const open = []; // the step and the parts inside it, as { depth, node }
+  const into = () => (open.length ? open.at(-1).node.children : intro.children);
+  for (const node of tree.children) {
+    if (node.type !== 'heading' || node.depth < 2) {
+      into().push(node);
+      continue;
+    }
+    while (open.length && open.at(-1).depth >= node.depth) open.pop();
+    const when = node.data?.guideWhen;
+    if (node.depth === 2 || when) {
+      const part = {
+        type: node.depth === 2 ? 'guideStep' : 'guidePart',
+        data: { hName: node.depth === 2 ? 'section' : 'div', hProperties: { className: [node.depth === 2 ? 'guide-step' : 'guide-part'], ...(when && { dataWhen: when }) } },
+        children: [node, ...(when ? [node.data.guideLabel] : [])],
+      };
+      if (node.depth === 2) {
+        open.length = 0;
+        out.push(part);
+      } else into().push(part);
+      open.push({ depth: node.depth, node: part });
+    } else into().push(node);
+  }
+  tree.children = intro.children.length ? out : out.slice(1);
 }
 
 // Where each top-level block stands in the source, as data-src="start-end"

@@ -470,6 +470,36 @@ export const testLabels = {
   },
 };
 
+/** Labels of a guide's wizard (client/guide.js). */
+export const guideLabels = {
+  de: {
+    before: 'Bevor es losgeht',
+    several: 'Mehrere Antworten möglich',
+    start: 'Los geht’s',
+    unanswered: 'Beantworte zuerst jede Frage.',
+    steps: 'Deine Schritte',
+    step: 'Schritt {n} von {total}',
+    next: 'Weiter',
+    back: 'Zurück',
+    change: 'Antworten ändern',
+    all: 'Alle Schritte auf einer Seite',
+    one: 'Schritt für Schritt',
+  },
+  en: {
+    before: 'Before you start',
+    several: 'You may choose several',
+    start: 'Let’s go',
+    unanswered: 'Answer every question first.',
+    steps: 'Your steps',
+    step: 'Step {n} of {total}',
+    next: 'Next',
+    back: 'Back',
+    change: 'Change answers',
+    all: 'All steps on one page',
+    one: 'Step by step',
+  },
+};
+
 /** Labels of the code runner (client/runner.js), and a plain hint per kind of error. */
 export const runnerLabels = {
   de: {
