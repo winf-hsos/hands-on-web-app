@@ -225,7 +225,7 @@ beide ankommen, nehmt ihr euch den Ton vor.
 > Rechnet vorher aus, wie lange eine Datei braucht. Der Text mit 300 Byte sind 2.400 Bit, bei vier Farben also 1.200 Symbole, dazu 8 Symbole Längenfeld und eure Startmarke; bei 10 Symbolen pro Sekunde sind das gut zwei Minuten. Das Bild mit 151 Byte braucht bei denselben Werten gut eine Minute, der Ton mit 2.044 Byte fast eine Viertelstunde.
 
 > [!HINT]
-> Der Sensor braucht für jede Messung so lange, wie `INTEGRATION_TIME` sagt. Ist sie länger als ein Symbol, mittelt er über zwei Farben, egal wie genau ihr den Zeitpunkt trefft. Wer die Rate erhöht, muss die Integrationszeit mitnehmen und danach neu kalibrieren.
+> Der Sensor braucht für jede Messung so lange, wie `INTEGRATION_TIME` sagt. Reicht eine Messung über das Ende eines Symbols hinaus, mittelt er über zwei Farben, egal wie genau ihr den Zeitpunkt trefft, und das passiert schon, bevor sie so lang ist wie ein ganzes Symbol: Bei 5 Symbolen pro Sekunde, also 200 ms je Symbol, reichen 154 ms nicht mehr, 24 ms mit der Verstärkung 60 dagegen schon. Wer die Rate erhöht, muss die Integrationszeit mitnehmen und danach neu kalibrieren.
 
 > [!HINT]
 > Auf zwei Laptops gehen die Uhren nie ganz gleich. Bei einer Abweichung von 50 Millionstel, wie sie bei Laptops vorkommt, verschieben sich Sender und Empfänger über die rund 8.200 Symbole, die der Ton bei vier Farben braucht, um etwa 0,4 Symbol. Wer die Kür auf zwei Laptops angeht, misst deshalb vorher, wie weit seine Uhren auseinanderlaufen, etwa mit einem langen bekannten Muster, und liest so, dass die Verschiebung nicht aus der Mitte herausführt.

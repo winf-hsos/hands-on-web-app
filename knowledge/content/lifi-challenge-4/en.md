@@ -215,7 +215,7 @@ arrive do you take on the sound.
 > Work out beforehand how long a file takes. The text of 300 bytes is 2,400 bits, so 1,200 symbols with four colors, plus 8 symbols of length field and your start marker; at 10 symbols per second that is a little over two minutes. With the same values the picture of 151 bytes takes a little over a minute and the sound of 2,044 bytes almost a quarter of an hour.
 
 > [!HINT]
-> The sensor needs as long for each measurement as `INTEGRATION_TIME` says. If that is longer than one symbol, it averages over two colors, however precisely you hit the moment. Whoever raises the rate has to bring the integration time along and calibrate again afterwards.
+> The sensor needs as long for each measurement as `INTEGRATION_TIME` says. If a measurement reaches past the end of a symbol, it averages over two colors, however precisely you hit the moment, and that happens before it is as long as a whole symbol: at 5 symbols per second, so 200 ms per symbol, 154 ms are no longer enough, while 24 ms with gain 60 are. Whoever raises the rate has to bring the integration time along and calibrate again afterwards.
 
 > [!HINT]
 > On two laptops the clocks never run quite alike. At a deviation of 50 parts per million, which laptops do show, sender and receiver shift by about 0.4 symbol over the roughly 8,200 symbols the sound needs with four colors. If you take on the extra with two laptops, measure first how far your clocks drift apart, for example with a long known pattern, and read so that the shift does not lead you out of the middle.

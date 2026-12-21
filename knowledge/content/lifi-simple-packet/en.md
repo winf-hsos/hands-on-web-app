@@ -259,8 +259,8 @@ bits away again before the bytes begin.
 
 ## In the simulation
 
-1. Save the file as `simple_packet.py` in your course folder, in the same
-   folder as the template `packet.py`. That keeps `packet.py` free for your
+1. Save the file as `simple_packet.py` in `my-code/challenge-4/`, where
+   `/update-semester` also put the template `packet.py`. That keeps `packet.py` free for your
    own solution.
 2. Next to it, create a text file `notes.txt` that holds only `HELLO CLASS`,
    and start `python simple_packet.py` (on a Mac `python3`). With
@@ -346,10 +346,15 @@ bits away again before the bytes begin.
 > at their edge.
 
 > [!HINT]
-> The sensor measures for as long as `INTEGRATION_TIME` says. If that is
-> longer than one color, it mixes two colors, however precisely the moment is
-> hit. Whoever raises the rate lowers the integration time and calibrates
-> again; the allowed values are in [[lifi-hardware-reference]].
+> The sensor measures for as long as `INTEGRATION_TIME` says. If a
+> measurement reaches past the end of a color, it mixes two colors, however
+> precisely the moment is hit, and that happens well before the measurement
+> is as long as a whole color. With two devices on one laptop at rate 5, so
+> 200 ms per color, the given 154 ms already broke the length, while
+> `INTEGRATION_TIME = 24` with `GAIN = 60` got a file of 300 bytes across
+> unchanged. Whoever raises the rate therefore lowers the integration time,
+> makes up for the weaker signal with the gain and calibrates again; the
+> allowed values are in [[lifi-hardware-reference]].
 
 ## Your own start marker
 
