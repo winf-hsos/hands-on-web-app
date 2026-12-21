@@ -1,6 +1,9 @@
 // Export the catalogue for the teaching planner in hands-on-server: the
-// university modules from vocabulary.yaml and the published collections with
-// their materials, each collection naming its module.
+// university modules from vocabulary.yaml, every published content item with
+// its areas (the planner assigns them to modules), and the published
+// collections with their materials, each collection naming its module. The
+// collections serve the old logic, in which the website assigned content to
+// modules, until the planner takes it over.
 // Usage: node scripts/planner-catalog.mjs [--out file.json]
 // Without --out the catalogue goes to standard output.
 import { renameSync, writeFileSync } from 'node:fs';
@@ -9,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { loadKnowledge } from '../src/build/load.mjs';
 import { validate } from '../src/build/validate.mjs';
 import { withoutDrafts } from '../src/build/drafts.mjs';
-import { createSite } from '../src/build/site.mjs';
+import { areasOf, createSite } from '../src/build/site.mjs';
 import { typesOf } from '../src/build/types.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -40,6 +43,13 @@ export function plannerCatalog(knowledgeRoot = join(root, 'knowledge')) {
       });
       return { ...resource(course, lang), module: course.lead.module ?? null, materials };
     });
+  const library = (lang) =>
+    [...site.item.values()].map((item) => ({
+      ...resource(item, lang),
+      types: typesOf(item.lead),
+      minutes: item.lead.duration ?? null,
+      areas: areasOf(item),
+    }));
   // A university module, unlike a collection, has a number and a handbook entry.
   const university = Object.entries(knowledge.vocabulary.modules ?? {}).map(([id, m]) => ({
     id,
@@ -47,7 +57,13 @@ export function plannerCatalog(knowledgeRoot = join(root, 'knowledge')) {
     number: m.handbook?.match(/\/module\/([0-9a-z]+)\/?$/i)?.[1].toUpperCase() ?? null,
     handbook: m.handbook ?? null,
   }));
-  return { version: 3, modules: university, de: modules('de'), en: modules('en') };
+  return {
+    version: 4,
+    modules: university,
+    materials: { de: library('de'), en: library('en') },
+    de: modules('de'),
+    en: modules('en'),
+  };
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
