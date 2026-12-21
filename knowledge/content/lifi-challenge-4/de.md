@@ -29,10 +29,12 @@ viele davon in ein Symbol passen.
 
 **Ziel:** Drei vorgegebene Dateien kommen unverändert an. Pflicht sind ein
 **Text**, eine kurze Nachricht an die Klasse mit etwa 300 Byte, und ein
-**Bild** mit 16 × 16 Pixeln in vier Farben als PNG, etwa 140 Byte groß. Die
+**Bild** mit 16 × 16 Pixeln in vier Farben als PNG, 151 Byte groß. Die
 Kür ist ein **Ton**, ein kurzer Glockenton von etwa einer Viertelsekunde als
-WAV mit 8 kHz, 8 Bit und einem Kanal, höchstens 2 KiB groß. Wie lange die
-Übertragung dauert, spielt keine Rolle.
+WAV mit 8 kHz, 8 Bit und einem Kanal, 2.044 Byte groß. Die Dateien weichen in
+jedem Lauf ein wenig voneinander ab, sodass eine gespeicherte Kopie aus einem
+früheren Lauf nicht weiterhilft. Wie lange die Übertragung dauert, spielt
+keine Rolle.
 
 **Neu ist** dreierlei. Ihr übersetzt Bytes in Bits und Bits in Farben und
 zurück. Jede Datei bekommt einen festen Rahmen aus eurer Startmarke und einem
@@ -55,7 +57,9 @@ Startmarke übernehmt ihr, das Codebuch für Buchstaben fällt weg.
 |---|---|
 | `COLORS`, `GAIN`, `INTEGRATION_TIME`, `SYMBOL_RATE` | euer Alphabet, die Einstellungen des Sensors und eure Rate aus `listener.py` |
 | `calibrate`, `send_symbol`, `receive_symbol` | eure Funktionen aus Challenge 3 |
-| die Startmarke | eure Präambel aus Challenge 3 |
+| `START` | eure Präambel aus Challenge 3 als Liste von Farbnamen |
+| `BITS_PER_SYMBOL`, `BITS_TO_COLOR` | neu: wie viele Bits eine Farbe trägt und welche Farbe für welches Stück Bits steht, mit den Schlüsseln `"0"` und `"1"` oder `"00"` bis `"11"` |
+| `timing` | vorbereitet: `timing["next_read"]` hält fest, wann der Empfänger die nächste Farbe liest |
 | `bytes_to_bits`, `bits_to_bytes`, `number_to_bits`, `bits_to_number` | mitgegeben: machen aus Bytes und Zahlen Listen aus Nullen und Einsen und zurück; ihr ändert sie nicht |
 | `send_bits(bits)` | neu: sendet eine Liste aus Nullen und Einsen als Farben |
 | `receive_bits(count)` | neu: liest so viele Bits, wie verlangt, und gibt sie als Liste zurück |
@@ -81,8 +85,8 @@ die Startmarke, die jedes Team aus Challenge 3 mitbringt:
 | eure Präambel aus Challenge 3 | 16 Bit: die Zahl der Bytes der Datei | die Bytes der Datei, je 8 Bit |
 
 Mehr gehört nicht dazu: kein Feld für den Dateityp, keine Prüfsumme und keine
-Endmarke. Das Ende ergibt sich aus der Länge, denn wer weiß, dass 140 Byte
-kommen, liest 1.120 Bit und hört auf. Den Dateityp erkennt `run_test` beim
+Endmarke. Das Ende ergibt sich aus der Länge, denn wer weiß, dass 151 Byte
+kommen, liest 1.208 Bit und hört auf. Den Dateityp erkennt `run_test` beim
 Speichern selbst am Inhalt, und ob die Datei heil ankam, prüft es mit ihrem
 Fingerabdruck, ohne dafür ein einziges Bit über das Licht zu schicken.
 
@@ -112,8 +116,10 @@ for i, name in enumerate(names):
 ```
 
 Beim Empfangen gilt dasselbe ab dem Moment, in dem ihr die Startmarke erkannt
-habt: Das Symbol mit der Nummer `i` danach lest ihr zur Zeit
-`beginning + (i + 0.5) / SYMBOL_RATE`, also in seiner Mitte, wo die Farbe am
+habt: Dann setzt ihr `timing["next_read"]` auf die Mitte der ersten Farbe nach
+der Startmarke, und `receive_bits` wartet mit `wait_until` bis zu diesem
+Zeitpunkt, liest eine Farbe und schiebt `timing["next_read"]` um
+`1 / SYMBOL_RATE` weiter. So lest ihr jede Farbe in ihrer Mitte, wo sie am
 sichersten steht. Warum die Mitte zählt und was passiert, wenn zwei Uhren
 verschieden schnell laufen, erklärt die Lektion
 [[sampling-and-synchronization]].
@@ -125,19 +131,39 @@ python packet.py
 ```
 
 Auf dem Mac heißt der Befehl `python3`. Zu Beginn fragt das Kursmodul wie in
-Challenge 3, welches Gerät sendet. Nach der Kalibrierung ruft `run_test` auf
-der sendenden Seite euer `send_file` mit den Bytes einer Abnahmedatei auf und
-auf der empfangenden Seite euer `receive_file`. Was `receive_file`
-zurückgibt, speichert `run_test` als Datei, erkennt dabei am Inhalt, ob es ein
-PNG, ein WAV oder ein Text ist, und vergleicht den Fingerabdruck mit dem der
-gesendeten Datei: mit beiden Geräten an einem Laptop direkt, mit zwei Laptops
-über den Kursserver. Am Ende stehen das Ergebnis des Vergleichs und die Dauer
-der Übertragung da, und der Lauf erscheint in eurem
-[[lifi-cockpit|Team-Cockpit]].
+Challenge 3, welches Gerät sendet. Die letzte Zeile von `packet.py` lautet:
 
-Zum Üben dürft ihr auch eigene Dateien bis 2 KiB schicken. Solche Läufe zählen
-nie, und mit einer kurzen Textdatei, die ihr lesen könnt, seht ihr am
-schnellsten, ob ein Fehler am Anfang, in der Mitte oder am Ende steckt.
+```python
+run_test(send_file, receive_file, calibrate, symbols=COLORS, gain=GAIN,
+         integration_time=INTEGRATION_TIME, packet=True)
+```
+
+Ein Lauf beginnt mit der Kalibrierung und schickt dann Text und Bild vom
+Kursserver. Für jede Datei horcht zuerst euer `receive_file` auf der
+empfangenden Seite, und die sendende Seite ruft euer `send_file` nach einer
+Pause auf, die nur sie kennt, wie in Challenge 3: vor der ersten Datei 3 bis
+15 Sekunden, danach 2 bis 6. Ist `receive_file` 15 Sekunden nach dem Ende des
+Senders nicht fertig, endet der Lauf dort.
+
+Was `receive_file` zurückgibt, speichert `run_test` im Ordner `received` neben
+`packet.py` als `file-1.txt`, `file-2.png` und so weiter, erkennt den Typ also
+am Inhalt, und vergleicht den Fingerabdruck mit dem der gesendeten Datei: mit
+beiden Geräten an einem Laptop direkt, mit zwei Laptops über den Kursserver.
+Am Ende stehen das Ergebnis des Vergleichs und die Dauer der Übertragung da,
+und der Lauf erscheint in eurem [[lifi-cockpit|Team-Cockpit]].
+
+Den Ton schickt ihr mit `files="sound"` in derselben Zeile, alle drei Dateien
+mit `files=["text", "image", "sound"]`; auch diese Läufe zählen.
+
+Zum Üben gibt es zwei Wege, und beide zählen nie. Mit `files="notes.txt"`
+oder einer Liste von Pfaden schickt ihr eigene Dateien bis 2.048 Byte, die
+Pfade relativ zu dem Ordner, in dem ihr Python startet; das geht nur mit
+beiden Geräten an einem Laptop. Mit einer kurzen Textdatei, die ihr lesen
+könnt, seht ihr am schnellsten, ob ein Fehler am Anfang, in der Mitte oder am
+Ende steckt. Und mit `simulate=True` läuft der ganze Test ohne Gerät, mit
+einer simulierten LED vor einem simulierten Sensor: Er zeigt, ob eure Bits und
+euer Rahmen im Prinzip stimmen, aber nicht, wie sich eure echten Geräte
+verhalten.
 
 ## Der Fingerabdruck
 
@@ -162,7 +188,7 @@ Stück Bits.
 **Datei:** `packet.py`
 
 > [!HINT]
-> Legt fest, welche Farbe für welches Stück Bits steht, etwa bei vier Farben `00`, `01`, `10` und `11`, und schreibt es als Tabelle in die Datei, so wie früher das Codebuch. Sender und Empfänger brauchen dieselbe Tabelle.
+> Legt in `BITS_TO_COLOR` fest, welche Farbe für welches Stück Bits steht, etwa bei vier Farben für `"00"`, `"01"`, `"10"` und `"11"`, so wie früher im Codebuch. Sender und Empfänger brauchen dieselbe Tabelle. Sechs Farben ergeben keine ganze Zahl von Bits; dann nehmt ihr vier davon für die Daten und behaltet die übrigen, wenn ihr wollt, für die Startmarke.
 
 > [!HINT]
 > Geht die Zahl der Bits nicht in Stücken auf, etwa 2.400 Bit bei drei Bit je Symbol, füllt der Sender das letzte Stück mit Nullen auf, und der Empfänger wirft die überzähligen Bits weg. Er weiß ja, wie viele er lesen soll.
@@ -196,24 +222,28 @@ beide ankommen, nehmt ihr euch den Ton vor.
 **Datei:** `packet.py`
 
 > [!HINT]
-> Rechnet vorher aus, wie lange eine Datei braucht. Der Text mit 300 Byte sind 2.400 Bit, bei vier Farben also 1.200 Symbole, dazu 8 Symbole Längenfeld und eure Startmarke; bei 10 Symbolen pro Sekunde sind das gut zwei Minuten. Das Bild braucht bei denselben Werten knapp eine Minute, der Ton mit 2 KiB fast eine Viertelstunde.
+> Rechnet vorher aus, wie lange eine Datei braucht. Der Text mit 300 Byte sind 2.400 Bit, bei vier Farben also 1.200 Symbole, dazu 8 Symbole Längenfeld und eure Startmarke; bei 10 Symbolen pro Sekunde sind das gut zwei Minuten. Das Bild mit 151 Byte braucht bei denselben Werten gut eine Minute, der Ton mit 2.044 Byte fast eine Viertelstunde.
 
 > [!HINT]
 > Der Sensor braucht für jede Messung so lange, wie `INTEGRATION_TIME` sagt. Ist sie länger als ein Symbol, mittelt er über zwei Farben, egal wie genau ihr den Zeitpunkt trefft. Wer die Rate erhöht, muss die Integrationszeit mitnehmen und danach neu kalibrieren.
 
 > [!HINT]
-> Auf zwei Laptops gehen die Uhren nie ganz gleich. Bei einer Abweichung von 50 Millionstel, wie sie bei Laptops vorkommt, verschieben sich Sender und Empfänger über die 8.192 Symbole, die der Ton bei vier Farben braucht, um etwa 0,4 Symbol. Wer die Kür auf zwei Laptops angeht, misst deshalb vorher, wie weit seine Uhren auseinanderlaufen, etwa mit einem langen bekannten Muster, und liest so, dass die Verschiebung nicht aus der Mitte herausführt.
+> Auf zwei Laptops gehen die Uhren nie ganz gleich. Bei einer Abweichung von 50 Millionstel, wie sie bei Laptops vorkommt, verschieben sich Sender und Empfänger über die rund 8.200 Symbole, die der Ton bei vier Farben braucht, um etwa 0,4 Symbol. Wer die Kür auf zwei Laptops angeht, misst deshalb vorher, wie weit seine Uhren auseinanderlaufen, etwa mit einem langen bekannten Muster, und liest so, dass die Verschiebung nicht aus der Mitte herausführt.
 
 ## Abnahme
 
 Wie bisher lasst ihr den Test am eigenen Platz laufen, und Nicolas zeigt
-euren Lauf live am Beamer. **Bestanden** habt ihr, wenn Text und Bild
-unverändert ankommen, also beide Fingerabdrücke übereinstimmen, egal wie
-langsam. Der Ton ist die Kür. Abgenommen wird Challenge 4 nach Challenge 3.
+euren Lauf live am Beamer. **Bestanden** habt ihr, wenn Text und Bild in
+einem gewerteten Lauf unverändert ankommen, also beide Fingerabdrücke
+übereinstimmen, egal wie langsam. Der Ton ist die Kür. Die
+[Challenge-Tafel](https://lifi.hsos.uber.space/challenges) zeigt je Team,
+welche Dateien angekommen sind, und den Haken setzt Nicolas. Abgenommen wird
+Challenge 4 nach Challenge 3.
 
-Einen Wettbewerb gibt es diesmal nicht. Die Dauer steht nach jedem Lauf da,
-damit ihr seht, was eure Strecke schafft, sie wird aber nicht gewertet, und
-ein langsamer Lauf, der heil ankommt, zählt genauso wie ein schneller.
+Einen Wettbewerb gibt es diesmal nicht und auch keine Ligapunkte. Die Dauer
+steht nach jedem Lauf da, damit ihr seht, was eure Strecke schafft, sie wird
+aber nicht gewertet, und ein langsamer Lauf, der heil ankommt, zählt genauso
+wie ein schneller.
 
 ## Stolpersteine und mehr
 
@@ -221,7 +251,7 @@ ein langsamer Lauf, der heil ankommt, zählt genauso wie ein schneller.
 einem Byte scheitert, das kein Buchstabe ist. Ein Sender, der die Bits eines
 Bytes in anderer Reihenfolge sendet, als der Empfänger sie zusammensetzt;
 wer auf beiden Seiten die mitgegebenen Funktionen benutzt, entgeht dem. Ein
-Empfänger, der nach der Startmarke den Zeitpunkt `beginning` zu früh oder zu
+Empfänger, der nach der Startmarke `timing["next_read"]` zu früh oder zu
 spät setzt und dadurch an der Kante zwischen zwei Symbolen liest. Und ein
 Aufbau, der den Weg zum Testtisch nicht übersteht.
 

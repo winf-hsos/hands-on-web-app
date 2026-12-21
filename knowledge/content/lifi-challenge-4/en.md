@@ -22,9 +22,11 @@ your colors how many of them fit into one symbol.
 
 **Goal:** Three given files arrive unchanged. Required are a **text**, a short
 message to the class of about 300 bytes, and a **picture** of 16 × 16 pixels
-in four colors as a PNG, about 140 bytes. The extra is a **sound**, a short
+in four colors as a PNG, 151 bytes. The extra is a **sound**, a short
 bell of about a quarter of a second as a WAV with 8 kHz, 8 bits and one
-channel, at most 2 KiB. How long the transmission takes does not matter.
+channel, 2,044 bytes. The files differ a little in every run, so a copy saved
+from an earlier run does not help. How long the transmission takes does not
+matter.
 
 **What is new** comes in three parts. You turn bytes into bits and bits into
 colors and back. Every file gets a fixed frame of your start marker and a
@@ -47,7 +49,9 @@ and the codebook for letters goes away.
 |---|---|
 | `COLORS`, `GAIN`, `INTEGRATION_TIME`, `SYMBOL_RATE` | your alphabet, the sensor settings and your rate from `listener.py` |
 | `calibrate`, `send_symbol`, `receive_symbol` | your functions from challenge 3 |
-| the start marker | your preamble from challenge 3 |
+| `START` | your preamble from challenge 3 as a list of color names |
+| `BITS_PER_SYMBOL`, `BITS_TO_COLOR` | new: how many bits one color carries and which color stands for which piece of bits, with the keys `"0"` and `"1"` or `"00"` to `"11"` |
+| `timing` | prepared: `timing["next_read"]` keeps the moment at which the receiver reads the next color |
 | `bytes_to_bits`, `bits_to_bytes`, `number_to_bits`, `bits_to_number` | given: they turn bytes and numbers into lists of zeros and ones and back; you do not change them |
 | `send_bits(bits)` | new: sends a list of zeros and ones as colors |
 | `receive_bits(count)` | new: reads as many bits as asked for and returns them as a list |
@@ -73,8 +77,8 @@ for the start marker, which each team brings along from challenge 3:
 | your preamble from challenge 3 | 16 bits: the number of bytes in the file | the bytes of the file, 8 bits each |
 
 Nothing else belongs to it: no field for the file type, no checksum and no end
-marker. The end follows from the length, because whoever knows that 140 bytes
-are coming reads 1,120 bits and stops. `run_test` recognizes the file type by
+marker. The end follows from the length, because whoever knows that 151 bytes
+are coming reads 1,208 bits and stops. `run_test` recognizes the file type by
 itself from the content when it saves the file, and it checks with the file's
 fingerprint whether it arrived intact, without sending a single bit over the
 light for that.
@@ -105,9 +109,11 @@ for i, name in enumerate(names):
 ```
 
 When receiving, the same applies from the moment you recognized the start
-marker: you read symbol number `i` after it at the time
-`beginning + (i + 0.5) / SYMBOL_RATE`, that is in its middle, where the color
-is most stable. Why the middle matters and what happens when two clocks run at
+marker: you then set `timing["next_read"]` to the middle of the first color
+after the marker, and `receive_bits` waits with `wait_until` until that
+moment, reads one color and moves `timing["next_read"]` on by
+`1 / SYMBOL_RATE`. That way you read every color in its middle, where it is
+most stable. Why the middle matters and what happens when two clocks run at
 different speeds is explained in the lesson [[sampling-and-synchronization]].
 
 ## Running the test
@@ -117,19 +123,39 @@ python packet.py
 ```
 
 On a Mac the command is `python3`. At the start the course module asks, as in
-challenge 3, which device sends. After the calibration `run_test` calls your
-`send_file` with the bytes of an acceptance file on the sending side and your
-`receive_file` on the receiving side. Whatever `receive_file` returns,
-`run_test` saves as a file, recognizes from the content whether it is a PNG, a
-WAV or a text, and compares its fingerprint with that of the file that was
-sent: directly with both devices on one laptop, through the course server with
-two laptops. At the end you see the result of the comparison and the duration
-of the transmission, and the run appears in your
+challenge 3, which device sends. The last line of `packet.py` reads:
+
+```python
+run_test(send_file, receive_file, calibrate, symbols=COLORS, gain=GAIN,
+         integration_time=INTEGRATION_TIME, packet=True)
+```
+
+A run begins with the calibration and then sends the text and the picture
+from the course server. For each file your `receive_file` listens first on the
+receiving side, and the sending side calls your `send_file` after a pause that
+only it knows, as in challenge 3: 3 to 15 seconds before the first file, 2 to
+6 after that. If `receive_file` has not finished 15 seconds after the sender
+is done, the run ends there.
+
+Whatever `receive_file` returns, `run_test` saves in the folder `received`
+next to `packet.py` as `file-1.txt`, `file-2.png` and so on, so it recognizes
+the type from the content, and it compares the fingerprint with that of the
+file that was sent: directly with both devices on one laptop, through the
+course server with two laptops. At the end you see the result of the
+comparison and the duration of the transmission, and the run appears in your
 [[lifi-cockpit|team cockpit]].
 
-For practice you may also send files of your own up to 2 KiB. Such runs never
-count, and with a short text file you can read you see fastest whether an
-error sits at the beginning, in the middle or at the end.
+You send the sound with `files="sound"` in the same line, and all three files
+with `files=["text", "image", "sound"]`; these runs count as well.
+
+For practice there are two ways, and neither ever counts. With
+`files="notes.txt"` or a list of paths you send files of your own up to 2,048
+bytes, with the paths relative to the folder you start Python in; this works
+only with both devices on one laptop. With a short text file you can read you
+see fastest whether an error sits at the beginning, in the middle or at the
+end. And with `simulate=True` the whole test runs without a device, with a
+simulated LED in front of a simulated sensor: it shows whether your bits and
+your frame work in principle, but not how your real devices behave.
 
 ## The fingerprint
 
@@ -152,7 +178,7 @@ turns every color it reads back into its piece of bits.
 **File:** `packet.py`
 
 > [!HINT]
-> Decide which color stands for which piece of bits, for example `00`, `01`, `10` and `11` with four colors, and write it into the file as a table, just like the codebook before. Sender and receiver need the same table.
+> Decide in `BITS_TO_COLOR` which color stands for which piece of bits, for example for `"00"`, `"01"`, `"10"` and `"11"` with four colors, just like in the codebook before. Sender and receiver need the same table. Six colors do not give a whole number of bits; then you use four of them for the data and keep the others for the start marker if you like.
 
 > [!HINT]
 > If the number of bits does not divide into pieces, for example 2,400 bits at three bits per symbol, the sender fills the last piece with zeros and the receiver drops the extra bits. After all, it knows how many it is supposed to read.
@@ -186,22 +212,24 @@ arrive do you take on the sound.
 **File:** `packet.py`
 
 > [!HINT]
-> Work out beforehand how long a file takes. The text of 300 bytes is 2,400 bits, so 1,200 symbols with four colors, plus 8 symbols of length field and your start marker; at 10 symbols per second that is a little over two minutes. With the same values the picture takes just under a minute and the sound of 2 KiB almost a quarter of an hour.
+> Work out beforehand how long a file takes. The text of 300 bytes is 2,400 bits, so 1,200 symbols with four colors, plus 8 symbols of length field and your start marker; at 10 symbols per second that is a little over two minutes. With the same values the picture of 151 bytes takes a little over a minute and the sound of 2,044 bytes almost a quarter of an hour.
 
 > [!HINT]
 > The sensor needs as long for each measurement as `INTEGRATION_TIME` says. If that is longer than one symbol, it averages over two colors, however precisely you hit the moment. Whoever raises the rate has to bring the integration time along and calibrate again afterwards.
 
 > [!HINT]
-> On two laptops the clocks never run quite alike. At a deviation of 50 parts per million, which laptops do show, sender and receiver shift by about 0.4 symbol over the 8,192 symbols the sound needs with four colors. If you take on the extra with two laptops, measure first how far your clocks drift apart, for example with a long known pattern, and read so that the shift does not lead you out of the middle.
+> On two laptops the clocks never run quite alike. At a deviation of 50 parts per million, which laptops do show, sender and receiver shift by about 0.4 symbol over the roughly 8,200 symbols the sound needs with four colors. If you take on the extra with two laptops, measure first how far your clocks drift apart, for example with a long known pattern, and read so that the shift does not lead you out of the middle.
 
 ## The acceptance test
 
 As before, you run the test at your own place and Nicolas shows your run live
-on the projector. You **pass** when the text and the picture arrive unchanged,
-that is when both fingerprints match, however slowly. The sound is the extra.
+on the projector. You **pass** when the text and the picture arrive unchanged
+in one counted run, that is when both fingerprints match, however slowly. The
+sound is the extra. The [challenge board](https://lifi.hsos.uber.space/challenges)
+shows for each team which files arrived, and Nicolas sets the check mark.
 Challenge 4 is accepted after challenge 3.
 
-There is no competition this time. The duration is shown after every run so
+There is no competition this time and no league points. The duration is shown after every run so
 that you see what your link manages, but it is not ranked, and a slow run that
 arrives intact counts just as much as a fast one.
 
@@ -210,7 +238,7 @@ arrives intact counts just as much as a fast one.
 **Typical pitfalls:** code that silently expects text and fails on a byte that
 is not a letter. A sender that sends the bits of a byte in a different order
 than the receiver puts them together; using the given functions on both sides
-avoids that. A receiver that sets the moment `beginning` too early or too late
+avoids that. A receiver that sets `timing["next_read"]` too early or too late
 after the start marker and therefore reads at the edge between two symbols.
 And a setup that does not survive the trip to the test table.
 
