@@ -108,7 +108,7 @@ bis zu einem Zeitpunkt auf der Uhr `time.perf_counter()`, statt eine Dauer
 lang zu warten. Beim Senden rechnet ihr jeden Zeitpunkt vom Start aus, sodass
 eine Verspätung nie in das nächste Symbol hineinreicht:
 
-```python
+```python static
 start = time.perf_counter()
 for i, name in enumerate(names):
     send_symbol(name)
@@ -133,7 +133,7 @@ python packet.py
 Auf dem Mac heißt der Befehl `python3`. Zu Beginn fragt das Kursmodul wie in
 Challenge 3, welches Gerät sendet. Die letzte Zeile von `packet.py` lautet:
 
-```python
+```python static
 run_test(send_file, receive_file, calibrate, symbols=COLORS, gain=GAIN,
          integration_time=INTEGRATION_TIME, packet=True)
 ```

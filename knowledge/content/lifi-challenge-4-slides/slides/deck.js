@@ -83,7 +83,7 @@ window.drawBits = function (slide, step) {
   const real = { blue: c.blue, green: c.green, red: c.red, white: c.white };
   const parts = [];
   // bits: 8 cells of 64, pairs 128 wide with gaps of 56 -> 4 * 128 + 3 * 56 = 680
-  const cell = 64, pairGap = step >= 1 ? 56 : 24, x0 = 220, bitsY = 120;
+  const cell = 64, pairGap = 56, x0 = 220, bitsY = 120;
   parts.push(d.label(80, 0, "H", { size: 80, color: c.white, mono: true, keepCase: true, centerY: bitsY }));
   PAIRS.forEach((pair, p) => {
     const px = x0 + p * (2 * cell + pairGap);

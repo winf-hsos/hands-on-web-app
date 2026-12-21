@@ -101,7 +101,7 @@ waits until a point in time on the clock `time.perf_counter()` instead of
 waiting for a duration. When sending, you count every moment from the start,
 so that a delay never spills over into the next symbol:
 
-```python
+```python static
 start = time.perf_counter()
 for i, name in enumerate(names):
     send_symbol(name)
@@ -125,7 +125,7 @@ python packet.py
 On a Mac the command is `python3`. At the start the course module asks, as in
 challenge 3, which device sends. The last line of `packet.py` reads:
 
-```python
+```python static
 run_test(send_file, receive_file, calibrate, symbols=COLORS, gain=GAIN,
          integration_time=INTEGRATION_TIME, packet=True)
 ```
