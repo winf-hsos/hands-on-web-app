@@ -21,7 +21,7 @@ modules: [dup]
 project: lifi
 relations:
   see_also: [lifi-challenge-4, lifi-challenge-4-slides, sampling-and-synchronization]
-status: draft
+status: published
 updated: 2026-12-21
 ---
 
