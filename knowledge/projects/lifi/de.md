@@ -27,7 +27,7 @@ phases:
     items: [protocols, lifi-simple-protocol, logic-gates]
   - id: packet
     challenge: lifi-challenge-4
-    items: []
+    items: [lifi-challenge-4-slides, lifi-simple-packet]
 status: published
 updated: 2026-12-07
 ---

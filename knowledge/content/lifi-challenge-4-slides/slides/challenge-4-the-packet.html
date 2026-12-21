@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>challenge 4: the packet</title>
+  <link rel="stylesheet" href="theme.css?v=1">
+  <link rel="stylesheet" href="../../stagekit/stagekit.css?v=0.21.0-d72d16">
+  <style>
+    /* the two fingerprints: 79 characters of code in small size, one line each */
+    .slide .hash { font-family: var(--mono); font-size: var(--small); color: var(--gray-light); text-transform: none; }
+    .slide .hash.other { color: var(--white); }
+    .slide .lines .gap { margin-top: 60px; }
+  </style>
+</head>
+<body>
+<div class="deck" data-title="challenge 4: the packet"
+     data-subtitle="prof. dr. nicolas meseth"
+     data-parts='["the goal", "the frame", "the timing", "the test", "your start"]'>
+
+  <section class="slide title"></section>
+  <section class="slide agenda"></section>
+
+  <!-- ===== part 1: the goal ===== -->
+  <section class="slide part" data-part="the goal">
+    <aside class="notes">Worum es in Challenge 4 geht und was dafür neu ist.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawStairs">
+    <h2>the last step: a whole file</h2>
+    <div class="figure" id="fig-stairs"></div>
+    <aside class="notes">Die Treppe vom Anfang des Projekts. Ihr habt Licht an und aus geschaltet, Farben unterschieden, Buchstaben gesendet und in Challenge 3 eine Nachricht gefunden, ohne zu wissen, wann sie kommt. Challenge 4 ist die letzte Stufe und die, um die es im ganzen Projekt ging: eine Datei, die Byte für Byte unverändert über euer Licht kommt.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawFiles">
+    <h2>three files arrive unchanged</h2>
+    <div class="figure" id="fig-files"></div>
+    <div class="punch">a file can hold any of the 256 values of a byte, so a codebook of letters is no longer enough.</div>
+    <aside class="notes">Drei Dateien vom Kursserver. Pflicht sind der Text, eine kurze Nachricht an die Klasse mit rund 300 Byte, und das Bild, 16 mal 16 Pixel als PNG mit 151 Byte. Die Kür ist der Ton, eine Glocke als WAV mit 2.044 Byte. Die Dateien ändern sich in jedem Lauf ein wenig, eine gespeicherte Kopie hilft also nicht. Und eine Datei besteht nicht aus Großbuchstaben: Jedes Byte kann jeden der 256 Werte haben. Deshalb sendet ihr ab jetzt Bits statt Buchstaben.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawBits" data-on-step="drawBits">
+    <h2>bits into colors</h2>
+    <div class="figure" id="fig-bits"></div>
+    <span data-step="1"></span><span data-step="2"></span>
+    <div class="punch">with two colors a color carries one bit, with four colors two, and with eight colors three.</div>
+    <aside class="notes">Ein H ist das Byte 72, also die Bits 0100 1000. Schritt 1: Mit vier Farben trägt jede Farbe zwei Bits, also schneidet ihr die Bits in Paare. Welche Farbe für welches Paar steht, legt ihr in der Tabelle BITS_TO_COLOR fest, so wie früher im Codebuch. Schritt 2: Aus vier Paaren werden vier Farben, aus einem Byte also vier Symbole. Sender und Empfänger brauchen dieselbe Tabelle. Sechs Farben ergeben keine ganze Zahl von Bits; dann nehmt ihr vier für die Daten und die übrigen, wenn ihr wollt, für die Startmarke.</aside>
+  </section>
+
+  <!-- ===== part 2: the frame ===== -->
+  <section class="slide part" data-part="the frame">
+    <aside class="notes">Woran der Empfänger erkennt, wo eine Datei anfängt und wo sie aufhört.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawFrame" data-on-step="drawFrame">
+    <h2>every file travels in the same frame</h2>
+    <div class="figure" id="fig-frame"></div>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span>
+    <div class="punch" data-step="3">no end marker, no checksum and no file type: the length tells the receiver where the file ends.</div>
+    <aside class="notes">Zuerst eure Startmarke, die Präambel aus Challenge 3. Schritt 1: Dann die Länge der Datei in Bytes, immer als 16 Bit; beim Bild ist das 0000 0000 1001 0111, also 151. In 16 Bit passt jede Zahl bis 65.535, weit mehr als die 2.048 Byte des Tons. Schritt 2: Dann die Bytes selbst, je acht Bit. Schritt 3: Mehr gehört nicht dazu. Wer weiß, dass 151 Byte kommen, liest 1.208 Bit und hört auf. Und weil die Länge zwischen Startmarke und Daten steht, sucht der Empfänger nach dem Start nicht mehr weiter; eine Startmarke mitten in den Daten stört nicht.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawLayers" data-on-step="drawLayers">
+    <h2>four new functions in two layers</h2>
+    <div class="figure" id="fig-layers"></div>
+    <span data-step="1"></span><span data-step="2"></span>
+    <aside class="notes">Ihr arbeitet wieder in einer Datei, packet.py, eurem listener.py eine Ebene höher. Unten liegt, was ihr habt: eine Farbe senden und eine Farbe lesen. Schritt 1: Darüber kommen send_bits und receive_bits. Sie kennen nur Bits und Farben, keine Dateien. Schritt 2: Ganz oben send_file und receive_file. Sie kennen nur den Rahmen und rufen für alles andere die Schicht darunter auf. Haltet die Schichten auseinander, dann könnt ihr jede für sich testen. Mitgegeben sind vier Helfer, die Bytes und Zahlen in Bits verwandeln und zurück; die ändert ihr nicht.</aside>
+  </section>
+
+  <!-- ===== part 3: the timing ===== -->
+  <section class="slide part" data-part="the timing">
+    <aside class="notes">Warum eine Datei andere Regeln für das Warten braucht als ein Wort.</aside>
+  </section>
+
+  <section class="slide number">
+    <div class="number-value">958 ms</div>
+    <div class="number-text">late after 1,200 colors when the sender sleeps after every color</div>
+    <div class="footnote">measured on a windows laptop at 20 colors per second; with fixed moments the same sender was 0.1 ms off</div>
+    <aside class="notes">Eine Datei ist Hunderte bis Tausende Farben lang. Wer nach jeder Farbe time.sleep aufruft, wartet jedes Mal ein wenig zu lange, und das summiert sich. Gemessen: Bei 1.200 Farben mit 20 pro Sekunde kam der Sender fast eine Sekunde zu spät an, das sind 19 Farben. Der Empfänger liest dann längst an der falschen Stelle.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>wait until a fixed moment</h2>
+    <div class="content" style="top: 150px">
+      <div class="code" data-language="python" data-hide-language>start = time.perf_counter()
+for i, name in enumerate(names):
+    send_symbol(name)
+    <span class="hl">wait_until(start + (i + 1) / SYMBOL_RATE)</span></div>
+      <div class="sidenote">the receiver does the same: it reads every color in its middle, at <span class="keep-case" style="font-family: var(--mono)">timing["next_read"]</span>, and moves that moment on by one color</div>
+    </div>
+    <aside class="notes">Statt eine Dauer zu warten, wartet der Sender bis zu einem Zeitpunkt, gerechnet vom Start. wait_until kommt aus lifi_hardware. Kommt eine Farbe zu spät, wird das nächste Warten einfach kürzer, und der Sender läuft nie von seinem Plan weg. Der Empfänger setzt nach der Startmarke timing["next_read"] auf die Mitte der ersten Farbe, liest dort und schiebt den Zeitpunkt jedes Mal um eine Farbe weiter.</aside>
+  </section>
+
+  <!-- ===== part 4: the test ===== -->
+  <section class="slide part" data-part="the test">
+    <aside class="notes">Wie ein Lauf abläuft und wann ihr bestanden habt.</aside>
+  </section>
+
+  <section class="slide" data-on-show="drawRun" data-on-step="drawRun">
+    <h2>one file in a run</h2>
+    <div class="figure" id="fig-run"></div>
+    <span data-step="1"></span><span data-step="2"></span><span data-step="3"></span><span data-step="4"></span>
+    <aside class="notes">Wie in Challenge 3 horcht zuerst euer receive_file. Schritt 1: Der Sender wartet eine Pause, die nur er kennt, vor der ersten Datei 3 bis 15 Sekunden, danach 2 bis 6. Schritt 2: Dann ruft run_test euer send_file mit den Bytes der Datei auf. Schritt 3: Was receive_file zurückgibt, landet im Ordner received neben packet.py; den Typ erkennt run_test am Inhalt. Schritt 4: Zum Schluss vergleicht run_test die Fingerabdrücke. Ist receive_file 15 Sekunden nach dem Sender nicht fertig, endet der Lauf. Die letzte Zeile von packet.py ist run_test mit packet=True, die ändert ihr nicht.</aside>
+  </section>
+
+  <section class="slide has-punch">
+    <h2>the fingerprint proves it</h2>
+    <div class="content">
+      <div class="lines">
+        <div><span class="keep-case" style="font-family: var(--mono)">HELLO CLASS</span></div>
+        <div class="hash">9457 54d9 66f8 1bfe 2fac e282 aa4d 7276 df4b 7404 edb3 5653 dd34 f5e0 563a 3e0a</div>
+        <div class="gap" data-step="1"><span class="keep-case" style="font-family: var(--mono)">HELLN CLASS</span></div>
+        <div class="hash other" data-step="1">8c6b 2960 adcb f9ae fd35 f8d3 e2ce 7545 3448 b48c b03a 826d 46b7 1cb7 cb57 f0c3</div>
+      </div>
+    </div>
+    <div class="punch" data-step="1">one flipped bit gives a completely different fingerprint, so equal fingerprints mean an unchanged file.</div>
+    <aside class="notes">Ein Fingerabdruck nach SHA-256 sind 64 Hexadezimalziffern, berechnet aus allen Bits einer Datei. Schritt 1: Aus dem O wird ein N, das ist ein einziges gekipptes Bit, und der Fingerabdruck ist ein völlig anderer. Deshalb vergleicht run_test nur die beiden Fingerabdrücke, mit beiden Geräten an einem Laptop direkt, mit zwei Laptops über den Kursserver. Dafür geht kein einziges Bit zusätzlich über das Licht. Dass am Ende das Bild auf dem Bildschirm erscheint, ist die Show; der Beweis ist der Fingerabdruck.</aside>
+  </section>
+
+  <section class="slide">
+    <h2>how long a file takes</h2>
+    <div class="content">
+      <div class="lines">
+        <div>the text: 300 bytes are 2,400 bits</div>
+        <div data-step="1">with four colors: 1,200 colors</div>
+        <div data-step="2">plus 8 colors for the 16 bits of the length, and your start marker</div>
+        <div data-step="3">at 10 colors per second: a little over 2 minutes</div>
+      </div>
+      <div class="sidenote" data-step="4">the picture takes a little over a minute, and the sound almost a quarter of an hour</div>
+    </div>
+    <aside class="notes">Rechnet vorher aus, wie lange eine Datei braucht, dann wisst ihr, wann ihr unruhig werden müsst. Der Text hat rund 300 Byte, also 2.400 Bit. Schritt 1: Mit vier Farben trägt jede zwei Bit, das sind 1.200 Farben. Schritt 2: Dazu acht Farben für die 16 Bit der Länge und eure Startmarke. Schritt 3: Bei 10 Farben pro Sekunde sind das gut zwei Minuten. Schritt 4: Das Bild braucht gut eine Minute, der Ton fast eine Viertelstunde. Wer die Rate erhöht, muss die Integrationszeit des Sensors mitnehmen und neu kalibrieren.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>passed, and what else counts</h2>
+    <ul class="checks" data-mark="do" data-title="to pass">
+      <li>the text arrives unchanged</li>
+      <li>the picture arrives unchanged</li>
+      <li>both in one counted run, at any speed</li>
+    </ul>
+    <ul class="checks" data-mark="info" data-title="good to know" data-step="1">
+      <li>the sound is the extra</li>
+      <li>no competition and no league points</li>
+      <li>your own files and the simulation never count</li>
+    </ul>
+    <aside class="notes">Bestanden habt ihr, wenn Text und Bild in einem gewerteten Lauf unverändert ankommen, egal wie langsam. Ihr lasst den Test am eigenen Platz laufen, und ich zeige euren Lauf live am Beamer; den Haken setze ich. Schritt 1: Der Ton ist die Kür, mit files="sound" in der letzten Zeile. Einen Wettbewerb gibt es diesmal nicht, die Dauer steht da, wird aber nicht gewertet. Zum Üben schickt ihr mit files="notes.txt" eigene Dateien bis 2 KiB oder lasst alles mit simulate=True ohne Gerät laufen; beides zählt nie. Die Challenge-Tafel zeigt je Team, welche Dateien angekommen sind. Challenge 3 kommt vor Challenge 4.</aside>
+  </section>
+
+  <!-- ===== part 5: your start ===== -->
+  <section class="slide part" data-part="your start">
+    <aside class="notes">Wie ihr anfangt, ohne vor einer leeren Datei zu sitzen.</aside>
+  </section>
+
+  <section class="slide has-punch" data-on-show="drawSimple">
+    <h2>first a simple packet, one bit per color</h2>
+    <div class="figure" id="fig-simple"></div>
+    <div class="punch">the simple packet arrives, but slowly, and making it faster is your part.</div>
+    <aside class="notes">In der Übung „A simple packet“ bekommt ihr eine packet.py, die schon funktioniert: Grün ist die Startmarke, Blau eine 0, Weiß eine 1, also ein Bit je Farbe. Das ist die Datei „HE“: Startmarke, 16 Bit Länge für zwei Byte, dann H und E mit je acht Bit. Sie kommt an, braucht aber für den Text bei zwei Farben pro Sekunde rund 20 Minuten.</aside>
+  </section>
+
+  <section class="slide checklist">
+    <h2>your way from the simple packet to the acceptance</h2>
+    <ul class="checks">
+      <li>run <span class="keep-case" style="font-family: var(--mono)">simple_packet.py</span> in the simulation with a small file of your own</li>
+      <li>two bits per color: four data colors in <span class="keep-case" style="font-family: var(--mono)">BITS_TO_COLOR</span></li>
+      <li>on the devices, raising the rate step by step</li>
+      <li>your own start marker from challenge 3</li>
+      <li>the text and the picture in a counted run</li>
+    </ul>
+    <aside class="notes">Das ist die Reihenfolge der Übung. Zuerst läuft die fertige Datei in der Simulation mit einer kleinen eigenen Datei, etwa notes.txt mit HELLO CLASS. Dann stellt ihr auf zwei Bits je Farbe um; dafür ändert ihr nur COLORS, BITS_PER_SYMBOL und BITS_TO_COLOR, die Funktionen bleiben, wie sie sind. Dann auf die Geräte, und die Rate in kleinen Schritten hoch, bis die ersten Fehler kommen. Dann eure eigene Startmarke aus Challenge 3. Und erst dann der gewertete Lauf mit Text und Bild. Die Kästchen sind offen, im Vortrag kann ich sie anklicken.</aside>
+  </section>
+
+</div>
+<script src="../../stagekit/draw.js?v=0.21.0-d72d16"></script>
+<script src="deck.js?v=3"></script>
+<script src="../../stagekit/stagekit.js?v=0.21.0-d72d16"></script>
+</body>
+</html>
