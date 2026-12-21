@@ -3,109 +3,230 @@ type: challenge
 code: 3439
 title: "Challenge 4: Das Paket"
 summary: >-
-  Eine unbekannte Datei von höchstens 2 KiB kommt Byte für Byte unverändert an, und eine Prüfsumme beweist es.
+  Ein Text, ein kleines Bild und als Kür ein kurzer Ton kommen Byte für Byte unverändert über eure Lichtstrecke an, gerahmt von Startmarke und Längenfeld, und ihr Fingerabdruck beweist es.
 objectives:
-  intro: "Mit dieser Challenge überträgst du eine ganze Datei und kannst danach:"
+  intro: "Mit dieser Challenge überträgst du ganze Dateien und kannst danach:"
   goals:
-    - "Bytes statt Text über eure Strecke senden"
-    - "mit einer Prüfsumme zeigen, dass eine Datei unverändert angekommen ist"
-    - "ausrechnen, wie lange eine Übertragung bei eurer Bitrate dauert"
-    - "einen gemeinsamen Paketrahmen mit eigenen Entscheidungen verbinden"
+    - "Bytes in Bits und Bits in Farben übersetzen und auf der anderen Seite zurück"
+    - "eine Datei mit Startmarke und Längenfeld rahmen, sodass der Empfänger ihr Ende aus der Länge kennt"
+    - "nach festen Zeitpunkten senden und in der Mitte eines Symbols lesen, statt Pausen aneinanderzureihen"
+    - "ausrechnen, wie lange eine Datei bei eurem Alphabet und eurer Rate unterwegs ist"
+    - "an einem Fingerabdruck (SHA-256) zeigen, dass eine Datei unverändert angekommen ist"
 level: 1
 topics: [transferring-information, representing-information]
 modules: [dup]
 project: lifi
 status: draft
-updated: 2026-11-03
+updated: 2026-12-21
 ---
 
-Im Finale geht es nicht mehr um Text, sondern um Bytes: eine Datei, die ihr
-vorher nicht kennt, soll unverändert ankommen. Der gemeinsame Rahmen aus der
-Normungssitzung legt fest, wie ein Paket aussieht, alles andere entscheidet ihr
-selbst.
+Im Finale geht es nicht mehr um Text, sondern um Bytes. Euer Codebuch aus
+Challenge 2 kannte nur Großbuchstaben und das Leerzeichen, eine Datei dagegen
+kann jeden der 256 Werte eines [[byte|Bytes]] enthalten, und ein einziges
+falsches Bit macht aus einem Bild einen Haufen Datenmüll. Deshalb sendet ihr
+jetzt keine Zeichen mehr, sondern Bits, und überlasst es euren Farben, wie
+viele davon in ein Symbol passen.
 
-**Ziel:** Eine unbekannte Datei von höchstens 2 KiB (2048 Byte), etwa ein Text
-oder ein kleines Bild, wird Byte für Byte übertragen. Ob sie wirklich unverändert
-angekommen ist, zeigt ein Vergleich der Prüfsummen (SHA-256).
+**Ziel:** Drei vorgegebene Dateien kommen unverändert an. Pflicht sind ein
+**Text**, eine kurze Nachricht an die Klasse mit etwa 300 Byte, und ein
+**Bild** mit 16 × 16 Pixeln in vier Farben als PNG, etwa 140 Byte groß. Die
+Kür ist ein **Ton**, ein kurzer Glockenton von etwa einer Viertelsekunde als
+WAV mit 8 kHz, 8 Bit und einem Kanal, höchstens 2 KiB groß. Wie lange die
+Übertragung dauert, spielt keine Rolle.
 
-**Was feststeht und was frei ist:** Der Rahmen der Gruppe legt Präambel,
-Dateityp, Länge, Nutzdaten, Prüfsumme und Endmarke fest. Frei sind Alphabet,
-Farben, Sensoreinstellungen, Symbolrate, Kalibrierung, wie ihr mit
-auseinanderlaufenden Uhren umgeht und eure Optik. Erstmals dürft ihr auch den
-Rückweg nutzen: Dreht ihr eines der Geräte um, kann der Empfänger dem Sender
-antworten, etwa um ein kaputtes Stück neu anzufordern. Das ist erlaubt, aber
-nicht verlangt.
+**Neu ist** dreierlei. Ihr übersetzt Bytes in Bits und Bits in Farben und
+zurück. Jede Datei bekommt einen festen Rahmen aus eurer Startmarke und einem
+Längenfeld, sodass der Empfänger weiß, wann sie zu Ende ist. Und weil eine
+Datei Hunderte bis Tausende Symbole lang ist, sendet ihr nach festen
+Zeitpunkten, statt nach jedem Symbol eine Pause einzulegen, denn sonst laufen
+Sender und Empfänger auf dem Weg auseinander.
 
-**Drei Aufgaben:** Ihr baut eure unterste Schicht, die Bits sendet und
-empfängt, messt, wie weit eure Geräte über viele Symbole auseinanderlaufen, und
-übertragt damit eine ganze Datei. Zu jeder Aufgabe gibt es Tipps zum
-Aufklappen.
+**Drei Aufgaben:** Zuerst bringt ihr Bits über die Strecke, dann rahmt ihr
+eine ganze Datei, und zuletzt geht ihr mit festem Takt auf die Geräte und
+übertragt Text und Bild. Zu jeder Aufgabe gibt es Tipps zum Aufklappen.
 
-## Die Dateien
+## Eine Datei für alles
 
-Ihr schreibt nur noch zwei Funktionen in `device.py`. Den Rahmen übernimmt
-`frame.py`, und diese Datei ist für alle Teams gleich: Sie weiß nichts über
-Licht, sondern nur, wie aus einer Datei ein Bitstrom wird, und ruft dafür eure
-beiden Funktionen auf.
+Ihr arbeitet wieder in genau einer Datei, `packet.py`. Sie ist euer
+`listener.py` aus Challenge 3, eine Ebene höher: Alphabet, Sensor und
+Startmarke übernehmt ihr, das Codebuch für Buchstaben fällt weg.
 
-| Datei | Was hineinkommt |
+| Teil | Was hineinkommt |
 |---|---|
-| `device.py` | `send_bits(bits)` überträgt eine Liste aus Nullen und Einsen, `receive_bits()` gibt eine solche Liste zurück |
-| `frame.py` | Präambel, Dateityp, Länge, Prüfsumme und Endmarke; ihr ändert sie nicht |
+| `COLORS`, `GAIN`, `INTEGRATION_TIME`, `SYMBOL_RATE` | euer Alphabet, die Einstellungen des Sensors und eure Rate aus `listener.py` |
+| `calibrate`, `send_symbol`, `receive_symbol` | eure Funktionen aus Challenge 3 |
+| die Startmarke | eure Präambel aus Challenge 3 |
+| `bytes_to_bits`, `bits_to_bytes`, `number_to_bits`, `bits_to_number` | mitgegeben: machen aus Bytes und Zahlen Listen aus Nullen und Einsen und zurück; ihr ändert sie nicht |
+| `send_bits(bits)` | neu: sendet eine Liste aus Nullen und Einsen als Farben |
+| `receive_bits(count)` | neu: liest so viele Bits, wie verlangt, und gibt sie als Liste zurück |
+| `send_file(data)` | neu: sendet Startmarke, Längenfeld und die Bytes der Datei |
+| `receive_file()` | neu: wartet auf die Startmarke, liest die Länge und dann genau so viele Bytes und gibt sie zurück |
+| `run_test(...)` | die letzte Zeile; sie startet den Test, und ihr ändert sie nicht |
 
-## Aufgabe 1: Bits senden und empfangen
+`CODEBOOK`, `LENGTH`, `encode_letter`, `decode_letter`, `send_text`,
+`send_message` und `receive_message` braucht ihr nicht mehr. An ihre Stelle
+treten zwei Schichten: unten `send_bits` und `receive_bits`, die nur Bits und
+Farben kennen, und darüber `send_file` und `receive_file`, die nur Bits und
+den Rahmen kennen. Die Vorlage holt ihr wie die früheren mit
+`/update-semester` in euren Kursordner, und dieselbe Datei läuft mit beiden
+Geräten an einem Laptop oder mit je einem Gerät an zwei Laptops.
 
-Schreibt `send_bits(bits)` und `receive_bits()` so, dass eine Liste aus Nullen
-und Einsen unverändert auf der anderen Seite ankommt. Wie aus Bits Symbole und
-aus Symbolen Licht werden, entscheidet ihr allein.
+## Der Rahmen
 
-**Datei:** `device.py`
+Jede Datei reist im selben Rahmen, und der ist für alle Teams gleich bis auf
+die Startmarke, die jedes Team aus Challenge 3 mitbringt:
+
+| Startmarke | Länge | Nutzdaten |
+|---|---|---|
+| eure Präambel aus Challenge 3 | 16 Bit: die Zahl der Bytes der Datei | die Bytes der Datei, je 8 Bit |
+
+Mehr gehört nicht dazu: kein Feld für den Dateityp, keine Prüfsumme und keine
+Endmarke. Das Ende ergibt sich aus der Länge, denn wer weiß, dass 140 Byte
+kommen, liest 1.120 Bit und hört auf. Den Dateityp erkennt `run_test` beim
+Speichern selbst am Inhalt, und ob die Datei heil ankam, prüft es mit ihrem
+Fingerabdruck, ohne dafür ein einziges Bit über das Licht zu schicken.
+
+In 16 Bit passt jede Zahl von 0 bis 65.535, also weit mehr als die 2.048 Byte
+einer Datei von 2 KiB. Wie ein Längenfeld funktioniert und warum es eine
+Endmarke ersetzen kann, erklärt die Lektion [[protocols]].
+
+## Feste Zeitpunkte statt Pausen
+
+Bisher hat euer Sender nach jedem Symbol `time.sleep(1 / SYMBOL_RATE)`
+gewartet. Das geht bei einem Wort gut, bei einer Datei nicht mehr, weil jedes
+`sleep` ein wenig länger dauert als verlangt und sich die kleinen Verspätungen
+addieren. Gemessen auf einem Windows-Laptop kamen 1.200 Symbole bei 20 pro
+Sekunde mit `sleep` um 958 Millisekunden zu spät an, also 19 Symbole, während
+derselbe Sender mit festen Zeitpunkten nur 0,1 Millisekunden abwich.
+
+Dafür gibt es `wait_until(moment)` im Kursmodul [[lifi-hardware]]. Es wartet
+bis zu einem Zeitpunkt auf der Uhr `time.perf_counter()`, statt eine Dauer
+lang zu warten. Beim Senden rechnet ihr jeden Zeitpunkt vom Start aus, sodass
+eine Verspätung nie in das nächste Symbol hineinreicht:
+
+```python
+start = time.perf_counter()
+for i, name in enumerate(names):
+    send_symbol(name)
+    wait_until(start + (i + 1) / SYMBOL_RATE)
+```
+
+Beim Empfangen gilt dasselbe ab dem Moment, in dem ihr die Startmarke erkannt
+habt: Das Symbol mit der Nummer `i` danach lest ihr zur Zeit
+`beginning + (i + 0.5) / SYMBOL_RATE`, also in seiner Mitte, wo die Farbe am
+sichersten steht. Warum die Mitte zählt und was passiert, wenn zwei Uhren
+verschieden schnell laufen, erklärt die Lektion
+[[sampling-and-synchronization]].
+
+## Den Test starten
+
+```text
+python packet.py
+```
+
+Auf dem Mac heißt der Befehl `python3`. Zu Beginn fragt das Kursmodul wie in
+Challenge 3, welches Gerät sendet. Nach der Kalibrierung ruft `run_test` auf
+der sendenden Seite euer `send_file` mit den Bytes einer Abnahmedatei auf und
+auf der empfangenden Seite euer `receive_file`. Was `receive_file`
+zurückgibt, speichert `run_test` als Datei, erkennt dabei am Inhalt, ob es ein
+PNG, ein WAV oder ein Text ist, und vergleicht den Fingerabdruck mit dem der
+gesendeten Datei: mit beiden Geräten an einem Laptop direkt, mit zwei Laptops
+über den Kursserver. Am Ende stehen das Ergebnis des Vergleichs und die Dauer
+der Übertragung da, und der Lauf erscheint in eurem
+[[lifi-cockpit|Team-Cockpit]].
+
+Zum Üben dürft ihr auch eigene Dateien bis 2 KiB schicken. Solche Läufe zählen
+nie, und mit einer kurzen Textdatei, die ihr lesen könnt, seht ihr am
+schnellsten, ob ein Fehler am Anfang, in der Mitte oder am Ende steckt.
+
+## Der Fingerabdruck
+
+Ein Fingerabdruck, hier nach dem Verfahren SHA-256, ist eine Kette aus 64
+Hexadezimalziffern, die aus allen Bytes einer Datei berechnet wird. Zwei
+gleiche Dateien haben denselben Fingerabdruck, und schon ein einziges
+gekipptes Bit ergibt einen völlig anderen. Deshalb genügt es, die beiden
+Fingerabdrücke zu vergleichen, statt die Dateien Byte für Byte
+nebeneinanderzulegen, und das übernimmt `run_test`. Dass der Empfänger am Ende
+das Bild anzeigt, ist die Show, der Beweis ist der Fingerabdruck.
+
+## Aufgabe 1: Bits über die Strecke
+
+Schreibt `send_bits(bits)` und `receive_bits(count)` so, dass eine Liste aus
+Nullen und Einsen unverändert auf der anderen Seite ankommt. Wie viele Bits in
+ein Symbol passen, hängt von eurem Alphabet ab: Bei zwei Farben trägt jedes
+Symbol ein Bit, bei vier Farben zwei, bei acht Farben drei. `send_bits`
+schneidet die Liste also in Stücke dieser Größe und sendet für jedes Stück
+eine Farbe, und `receive_bits` macht aus jeder gelesenen Farbe wieder ihr
+Stück Bits.
+
+**Datei:** `packet.py`
 
 > [!HINT]
-> Im Rahmen steht nichts über Zeit. Wie schnell ihr sendet und wie der Empfänger eure Rate erfährt, gehört in eure eigene Schicht, denn eine Übertragung per Schall hätte dafür ganz andere Regeln.
+> Legt fest, welche Farbe für welches Stück Bits steht, etwa bei vier Farben `00`, `01`, `10` und `11`, und schreibt es als Tabelle in die Datei, so wie früher das Codebuch. Sender und Empfänger brauchen dieselbe Tabelle.
 
 > [!HINT]
-> Ein Symbol aus einem Alphabet mit vier Farben trägt zwei Bit, eines aus acht Farben drei. Rechnet mit eurer Alphabetgröße aus Challenge 1 aus, wie viele Symbole eine Datei braucht.
-
-## Aufgabe 2: Die Drift messen
-
-Messt, wie weit eure beiden Geräte über tausend Symbole auseinanderlaufen.
-Dann wisst ihr, wie groß euer Problem mit den Uhren ist, bevor ihr eine
-Lösung dafür baut.
-
-**Datei:** keine vorgegebene; die Messreihe kommt in eure Notizen.
+> Geht die Zahl der Bits nicht in Stücken auf, etwa 2.400 Bit bei drei Bit je Symbol, füllt der Sender das letzte Stück mit Nullen auf, und der Empfänger wirft die überzähligen Bits weg. Er weiß ja, wie viele er lesen soll.
 
 > [!HINT]
-> Sendet ein Muster, das der Empfänger kennt, und schaut, ab welchem Symbol er aus dem Tritt kommt. Wiederholt die Messung ein paarmal, denn eine einzelne Messreihe sagt wenig darüber, wie stark eure Uhren wirklich abweichen.
+> Prüft eure Übersetzung zuerst ohne Licht: Was `bytes_to_bits` aus einem Text macht, muss nach euren beiden Tabellen und `bits_to_bytes` wieder genau derselbe Text sein. Das testet ihr in Sekunden mit ein paar Zeilen Python, ohne Gerät.
 
-## Aufgabe 3: Die Datei übertragen
+## Aufgabe 2: Die Datei rahmen
 
-Übertragt eine Datei bis 2 KiB mit `run_test.py` aus der Vorlage. Der
-Empfänger schreibt die Datei, prüft die Prüfsumme und gibt den SHA-256 aus, und
-der Durchgang zählt nur, wenn er auf beiden Seiten gleich ist.
+Schreibt `send_file(data)` und `receive_file()`. Der Sender schickt die
+Startmarke, dann die Länge der Datei als 16 Bit und dann ihre Bytes, und der
+Empfänger wartet auf die Startmarke, liest 16 Bit, macht daraus mit
+`bits_to_number` die Länge und liest danach genau so viele Bytes. Für das
+Warten auf die Startmarke übernehmt ihr eure Logik aus `receive_message` von
+Challenge 3.
 
-**Datei:** `device.py`; `frame.py` und `run_test.py` bleiben, wie sie sind.
+**Datei:** `packet.py`
 
 > [!HINT]
-> Eure Strecke schafft grob 10 bis 50 Bit pro Sekunde. Rechnet aus, wie lange 2048 Byte, also 16.384 Bit, bei eurer Rate dauern, und plant das Tempo danach.
+> In Challenge 3 musstet ihr fürchten, dass eure Startmarke mitten in einer Nachricht auftaucht. Hier nicht mehr: Hat der Empfänger die Startmarke gefunden, sucht er nicht weiter, sondern liest so viele Bits, wie die Länge sagt, und was in den Daten steht, kann ihn nicht mehr verwirren.
 
 > [!HINT]
-> Übt zuerst mit einer kleinen Textdatei, die ihr lesen könnt, und erst danach mit einem kleinen Bild.
+> Das Längenfeld ist die empfindlichste Stelle des Rahmens. Liest der Empfänger dort ein Bit falsch, erwartet er viel zu viele Bytes und wartet vergeblich, oder er hört zu früh auf. Gebt die gelesene Länge zum Testen aus, dann seht ihr sofort, ob es am Rahmen oder an den Daten liegt.
+
+## Aufgabe 3: Im Takt auf die Geräte
+
+Stellt `send_bits` und `receive_bits` auf feste Zeitpunkte mit `wait_until`
+um, wie oben gezeigt, und übertragt zuerst den Text, dann das Bild. Erst wenn
+beide ankommen, nehmt ihr euch den Ton vor.
+
+**Datei:** `packet.py`
+
+> [!HINT]
+> Rechnet vorher aus, wie lange eine Datei braucht. Der Text mit 300 Byte sind 2.400 Bit, bei vier Farben also 1.200 Symbole, dazu 8 Symbole Längenfeld und eure Startmarke; bei 10 Symbolen pro Sekunde sind das gut zwei Minuten. Das Bild braucht bei denselben Werten knapp eine Minute, der Ton mit 2 KiB fast eine Viertelstunde.
+
+> [!HINT]
+> Der Sensor braucht für jede Messung so lange, wie `INTEGRATION_TIME` sagt. Ist sie länger als ein Symbol, mittelt er über zwei Farben, egal wie genau ihr den Zeitpunkt trefft. Wer die Rate erhöht, muss die Integrationszeit mitnehmen und danach neu kalibrieren.
+
+> [!HINT]
+> Auf zwei Laptops gehen die Uhren nie ganz gleich. Bei einer Abweichung von 50 Millionstel, wie sie bei Laptops vorkommt, verschieben sich Sender und Empfänger über die 8.192 Symbole, die der Ton bei vier Farben braucht, um etwa 0,4 Symbol. Wer die Kür auf zwei Laptops angeht, misst deshalb vorher, wie weit seine Uhren auseinanderlaufen, etwa mit einem langen bekannten Muster, und liest so, dass die Verschiebung nicht aus der Mitte herausführt.
 
 ## Abnahme
 
-**Gemessen wird** die Dauer, aber nur, wenn die Prüfsumme stimmt; eine
-Übertragung, die bei 90 Prozent abbricht, zählt nicht. Dass der Empfänger die
-Datei am Ende öffnet und anzeigt, ist die Show, nicht der Beweis.
+Wie bisher lasst ihr den Test am eigenen Platz laufen, und Nicolas zeigt
+euren Lauf live am Beamer. **Bestanden** habt ihr, wenn Text und Bild
+unverändert ankommen, also beide Fingerabdrücke übereinstimmen, egal wie
+langsam. Der Ton ist die Kür. Abgenommen wird Challenge 4 nach Challenge 3.
+
+Einen Wettbewerb gibt es diesmal nicht. Die Dauer steht nach jedem Lauf da,
+damit ihr seht, was eure Strecke schafft, sie wird aber nicht gewertet, und
+ein langsamer Lauf, der heil ankommt, zählt genauso wie ein schneller.
 
 ## Stolpersteine und mehr
 
-**Typische Stolpersteine:** Code, der stillschweigend Text erwartet, eine
-Präambel, die in beliebigen Daten auch vorkommen kann, ein zu ehrgeiziges
-Timing und ein Aufbau, der den Weg zum Testtisch nicht übersteht.
+**Typische Stolpersteine:** Code, der stillschweigend Text erwartet und an
+einem Byte scheitert, das kein Buchstabe ist. Ein Sender, der die Bits eines
+Bytes in anderer Reihenfolge sendet, als der Empfänger sie zusammensetzt;
+wer auf beiden Seiten die mitgegebenen Funktionen benutzt, entgeht dem. Ein
+Empfänger, der nach der Startmarke den Zeitpunkt `beginning` zu früh oder zu
+spät setzt und dadurch an der Kante zwischen zwei Symbolen liest. Und ein
+Aufbau, der den Weg zum Testtisch nicht übersteht.
 
-**Für Schnelle:** Verschlüsselt die Nutzdaten, denn Licht ist öffentlich, und
-jedes Nachbarteam kann seinen Sensor neben euren stellen. Oder ersetzt Licht
-durch Schall, mit einer zweiten Fassung von `device.py`, die Lautsprecher und
-Mikrofon statt LED und Sensor nutzt, während `frame.py` und `run_test.py`
-bleiben, wie sie sind.
+**Für Schnelle:** Übertragt den Ton, auf zwei Laptops, mit der Drift im
+Griff. Der Rückweg ist erlaubt: Dreht ihr eines der Geräte um, kann der
+Empfänger dem Sender antworten, etwa um ein kaputtes Stück neu anzufordern.
+Oder verschlüsselt die Nutzdaten, denn Licht ist öffentlich, und jedes
+Nachbarteam kann seinen Sensor neben euren stellen.
