@@ -75,6 +75,11 @@ the page with drafts. Whatever follows `?` or `#` is kept. The build writes
 these pages for every item, path, course and project
 (`src/build/short-links.mjs`); the code in the details of a page links to them.
 
+With `/play` behind the code, the link opens the thing itself without its page
+(`src/build/play.mjs`): `/5186/play` a deck in the whole window, also with
+`?slide=12`, and `/3356/play` a video. Only `slides` and `video` items have it.
+These are the links for the Teaching Planner, where one click has to be enough.
+
 ## 3. Two languages: lead file and translation
 
 Each item has a **lead file** and usually a **translation**. The lead file

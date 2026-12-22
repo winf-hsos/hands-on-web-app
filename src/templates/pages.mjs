@@ -10,6 +10,7 @@ import { iconSvg, iconShapes } from '../build/icons.mjs';
 import { deckFile, deckPdf } from '../build/deck.mjs';
 import { datasetInfo, datasetBytes, loadingCode, rdsFile } from '../build/dataset.mjs';
 import { youtubeId } from '../build/youtube.mjs';
+import { playUrl } from '../build/play.mjs';
 import { clipFile, clipStill } from '../build/clip.mjs';
 import { highlight } from '../client/highlight.js';
 import { areasOf } from '../build/site.mjs';
@@ -282,6 +283,9 @@ function tocBlock(body, lang) {
 /** The code of a page as its short link, to copy or to say aloud (build/short-links.mjs). */
 const shortLink = (site, code, lang) => html`<a href="${site.base}/${code}/" title="${t(lang, 'short_link')}"><code>${code}</code></a>`;
 
+/** The link that opens a deck or a video at once, without its page (build/play.mjs). */
+const playLink = (site, code, lang) => html`<a href="${site.base}/${code}/play/" title="${t(lang, 'play_link_title')}"><code>${code}/play</code></a>`;
+
 export function item(site, doc, lang) {
   const text = site.localize(doc, lang);
   const lead = doc.lead;
@@ -402,6 +406,7 @@ export function item(site, doc, lang) {
             ],
             inPaths.length > 0 && [t(lang, 'in_paths'), inPaths.map((p, i) => html`${i > 0 && ', '}<a href="${site.url(p, lang)}">${site.localize(p, lang).title}</a>`)],
             [t(lang, 'code'), shortLink(site, lead.code, lang)],
+            playUrl(doc, lang, '') && [t(lang, 'play_link'), playLink(site, lead.code, lang)],
             [t(lang, 'updated'), formatDate(lead.updated, lang)],
             [t(lang, 'status'), t(lang, lead.status)],
           ]),

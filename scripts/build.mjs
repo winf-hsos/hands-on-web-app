@@ -21,6 +21,7 @@ import * as pages from '../src/templates/pages.mjs';
 import { codeInHtml } from '../src/build/code-terms.mjs';
 import { withoutDrafts, DRAFTS_BASE } from '../src/build/drafts.mjs';
 import { shortLinks } from '../src/build/short-links.mjs';
+import { playUrl } from '../src/build/play.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Pages are written to a fresh folder that replaces dist/ only at the end,
@@ -376,11 +377,12 @@ function renderSite(knowledge, base, { write, asset }) {
     write(`${base}/${lang}/codes.json`, JSON.stringify(codes));
     count += 1;
   }
-  // /4821 and /de/4821 lead to the page with that code (build/short-links.mjs)
+  // /4821 and /de/4821 lead to the page with that code, /4821/play to its deck or video (build/short-links.mjs)
   const coded = ['items', 'courses', 'paths', 'projects'].flatMap((kind) => all[kind]).map((doc) => ({
     code: doc.lead.code,
     title: Object.fromEntries(LANGS.map((lang) => [lang, all.localize(doc, lang).title])),
     url: Object.fromEntries(LANGS.map((lang) => [lang, all.url(doc, lang)])),
+    play: playUrl(doc, LANGS[0], '') && Object.fromEntries(LANGS.map((lang) => [lang, playUrl(doc, lang, all.url(doc, lang))])),
   }));
   for (const [path, page] of shortLinks(coded, base)) write(path, page);
   return { count, entrances };
