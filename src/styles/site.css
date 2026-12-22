@@ -4786,7 +4786,18 @@ details.callout[open] > summary::before {
 }
 
 .verb-demo-frame {
+  display: grid;
+  justify-items: start;
+  align-items: start;
   overflow: auto hidden;
+}
+
+.verb-demo-frame > * {
+  grid-area: 1 / 1;
+}
+
+.verb-demo-place {
+  visibility: hidden;
 }
 
 .prose .verb-demo-table {

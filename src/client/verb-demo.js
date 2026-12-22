@@ -84,25 +84,29 @@ async function setup(box) {
 
   const code = el('pre', { className: 'code verb-demo-code' }, el('code', { textContent: 'survey' }));
   const table = el('table', { className: 'verb-demo-table' });
+  // The original table has the most rows; an invisible copy keeps its place, so
+  // that nothing below moves and full screen has nothing to fit again.
+  const place = el('table', { className: 'verb-demo-table verb-demo-place' });
+  place.setAttribute('aria-hidden', 'true');
   const chip = (text) => el('button', { type: 'button', className: 'chip-button', textContent: text });
   const reset = chip(L.original ?? 'Original');
   const buttons = VERBS.map((verb) => chip(verb.name));
   box.replaceChildren(
     el('div', { className: 'verb-demo-buttons' }, reset, ...buttons),
     code,
-    el('div', { className: 'verb-demo-frame' }, table),
+    el('div', { className: 'verb-demo-frame' }, place, table),
     el('p', { className: 'verb-demo-foot', textContent: L.hint ?? '' }),
   );
 
   let current = original;
   let busy = false;
 
-  function render(t) {
+  function render(t, into = table) {
     const head = el('tr', {}, ...t.columns.map((c) => el('th', { textContent: c, dataset: { col: c } })));
     const body = t.rows.map((r) =>
       el('tr', { dataset: { key: r.key } }, ...t.columns.map((c) => el('td', { textContent: r[c] ?? 'NA', dataset: { col: c }, className: r[c] === '' || r[c] == null ? 'na' : '' }))),
     );
-    table.replaceChildren(el('thead', {}, head), el('tbody', {}, ...body));
+    into.replaceChildren(el('thead', {}, head), el('tbody', {}, ...body));
   }
 
   async function show(next, line, active) {
@@ -126,15 +130,14 @@ async function setup(box) {
     await Promise.all(leaving.map((node) => node.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).finished));
     // 2. what stays glides to its new place, what is new fades in
     const before = new Map([...table.querySelectorAll('tbody tr')].map((tr) => [tr.dataset.key, tr.getBoundingClientRect()]));
+    // full screen zooms the demonstrator: distances on the screen are larger than in CSS
     const frame = table.parentElement;
-    const from = frame.getBoundingClientRect().height;
+    const zoom = frame.getBoundingClientRect().height / frame.offsetHeight || 1;
     render(next);
-    const to = frame.getBoundingClientRect().height;
-    frame.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 380, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
     for (const tr of table.querySelectorAll('tbody tr')) {
       const old = before.get(tr.dataset.key);
       if (old) {
-        const dy = old.top - tr.getBoundingClientRect().top;
+        const dy = (old.top - tr.getBoundingClientRect().top) / zoom;
         if (dy) tr.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
       } else tr.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 80, fill: 'backwards' });
     }
@@ -162,6 +165,7 @@ async function setup(box) {
       return true;
     },
   );
+  render(original, place);
   render(original);
 }
 
