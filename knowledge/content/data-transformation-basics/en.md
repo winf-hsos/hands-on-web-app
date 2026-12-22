@@ -13,7 +13,7 @@ objectives:
     - "plan a question about data as a sequence of basic operations before writing any code"
     - "match each operation to its verb in `dplyr`, such as `select()` or `filter()`, and to its counterpart in SQL, pandas and Excel"
 translation_of: de
-based_on: 2026-11-09
+based_on: 2026-12-22
 ---
 
 ![Slides: Data transformation with R and dplyr](item:data-transformation-slides)
@@ -78,6 +78,8 @@ On this platform we use **R with the package dplyr**. Its functions are named
 after the action they perform, which is why they are called the **verbs** of
 dplyr. Once you have understood them, you will quickly find your way around
 SQL or pandas as well, because the thinking is the same everywhere.
+
+![Video: Six verbs that reshape a table](item:six-table-verbs)
 
 ## Try it before you program
 

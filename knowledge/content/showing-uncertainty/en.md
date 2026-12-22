@@ -14,7 +14,7 @@ objectives:
     - "tell the standard deviation from the standard error and state what the lines of a chart show"
     - "explain why overlapping intervals do not prove equality and separate intervals do not replace a test"
 translation_of: de
-based_on: 2026-11-16
+based_on: 2026-12-22
 ---
 
 Every mean from a survey is an estimate, since other people answering would
@@ -94,6 +94,8 @@ built this way would include the mean you would get if you could ask
 everyone the sample stands for. It describes how precisely the mean is
 estimated, not where the single answers lie; for Oatly, not a single rating
 lies between 0.38 and 0.59, because the scale only has whole steps.
+
+![Video: Why averages vary](item:samples-and-averages)
 
 > [!NOTE]
 > Mean ± 2 standard errors is a simplified rule of thumb, not an exact test.

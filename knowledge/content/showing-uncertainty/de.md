@@ -24,7 +24,7 @@ areas: [ds]
 relations:
   requires: [data-visualisation-basics, dplyr-summarize]
 status: published
-updated: 2026-11-16
+updated: 2026-12-22
 ---
 
 Jeder Mittelwert aus einer Befragung ist eine Schätzung, denn hätten andere
@@ -107,6 +107,8 @@ man bekäme, wenn man alle Menschen befragen könnte, für die die Stichprobe
 steht. Es beschreibt, wie genau der Mittelwert geschätzt ist, und nicht, wo
 die einzelnen Antworten liegen; bei Oatly liegt keine einzige Bewertung
 zwischen 0,38 und 0,59, weil die Skala nur ganze Stufen kennt.
+
+![Video: Warum Mittelwerte schwanken](item:samples-and-averages)
 
 > [!NOTE]
 > Mittelwert ± 2 Standardfehler ist eine vereinfachte Faustregel und kein

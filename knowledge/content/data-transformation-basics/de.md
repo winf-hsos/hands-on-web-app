@@ -20,7 +20,7 @@ topics: [transforming-data]
 modules: [ea]
 areas: [ds]
 status: published
-updated: 2026-11-09
+updated: 2026-12-22
 ---
 
 ![Folien: Datentransformation mit R und dplyr](item:data-transformation-slides)
@@ -86,6 +86,8 @@ Auf dieser Plattform verwenden wir **R mit dem Paket dplyr**. Seine
 Funktionen heißen wie die Tätigkeit, die sie ausführen, und deshalb nennt man
 sie die **Verben** von dplyr. Wer sie einmal verstanden hat, findet sich auch
 in SQL oder pandas schnell zurecht, denn gedacht wird überall gleich.
+
+![Video: Sechs Verben formen eine Tabelle um](item:six-table-verbs)
 
 ## Ausprobieren, bevor man programmiert
 
