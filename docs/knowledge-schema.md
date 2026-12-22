@@ -68,6 +68,13 @@ phone and are unmistakable in a search box, where typing `4821` jumps straight
 to the item. Codes are assigned at random by a small tool, so that they imply
 no order, and the validator rejects duplicates.
 
+The code is also a **short link** (Nicolas, 2026-12-22):
+`hands-on-computer-science.de/4821` leads to the page in the language of the
+browser, `/de/4821` and `/en/4821` to a fixed language, and `/drafts/4821` to
+the page with drafts. Whatever follows `?` or `#` is kept. The build writes
+these pages for every item, path, course and project
+(`src/build/short-links.mjs`); the code in the details of a page links to them.
+
 ## 3. Two languages: lead file and translation
 
 Each item has a **lead file** and usually a **translation**. The lead file

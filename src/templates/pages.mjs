@@ -279,6 +279,9 @@ function tocBlock(body, lang) {
   </nav>`;
 }
 
+/** The code of a page as its short link, to copy or to say aloud (build/short-links.mjs). */
+const shortLink = (site, code, lang) => html`<a href="${site.base}/${code}/" title="${t(lang, 'short_link')}"><code>${code}</code></a>`;
+
 export function item(site, doc, lang) {
   const text = site.localize(doc, lang);
   const lead = doc.lead;
@@ -398,7 +401,7 @@ export function item(site, doc, lang) {
               ),
             ],
             inPaths.length > 0 && [t(lang, 'in_paths'), inPaths.map((p, i) => html`${i > 0 && ', '}<a href="${site.url(p, lang)}">${site.localize(p, lang).title}</a>`)],
-            [t(lang, 'code'), html`<code>${lead.code}</code>`],
+            [t(lang, 'code'), shortLink(site, lead.code, lang)],
             [t(lang, 'updated'), formatDate(lead.updated, lang)],
             [t(lang, 'status'), t(lang, lead.status)],
           ]),
@@ -703,7 +706,7 @@ export function path(site, doc, lang) {
               doc.lead.requires.map((id, i) => html`${i > 0 && ', '}<a href="${site.url(requirement(id), lang)}">${site.localize(requirement(id), lang).title}</a>`),
             ],
             time.optional > 0 && [t(lang, 'optional'), `${time.optional} ${t(lang, 'minutes')}`],
-            [t(lang, 'code'), html`<code>${doc.lead.code}</code>`],
+            [t(lang, 'code'), shortLink(site, doc.lead.code, lang)],
             [t(lang, 'status'), t(lang, doc.lead.status)],
           ])}`,
         )}
@@ -935,7 +938,7 @@ export function project(site, doc, lang) {
           facts([
             [t(lang, 'level'), v.levels[lead.level][lang], editable(site, 'level')],
             lead.modules?.length && [t(lang, 'modules'), lead.modules.map((k) => v.modules[k][lang]).join(', '), editable(site, 'modules')],
-            [t(lang, 'code'), html`<code>${lead.code}</code>`],
+            [t(lang, 'code'), shortLink(site, lead.code, lang)],
             [t(lang, 'updated'), formatDate(lead.updated, lang)],
             [t(lang, 'status'), t(lang, lead.status)],
           ]),
